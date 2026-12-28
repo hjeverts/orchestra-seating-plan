@@ -201,6 +201,9 @@ and for a version tag.
 2. After merging, run `scripts/release.sh` on `main`. It checks everything and sets the tag.
 3. GitHub makes a draft release with the downloads and `SHA256SUMS`. Read it through and publish it.
 
+`scripts/downloads.sh` shows how often each version was downloaded and keeps the numbers of every day
+in a CSV file. It needs [gh](https://cli.github.com).
+
 ## Privacy
 
 Arrangements contain the names of members. They are only on your own computer; the app never sends

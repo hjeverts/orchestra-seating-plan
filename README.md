@@ -207,6 +207,9 @@ en bij een versietag.
 2. Voer na het samenvoegen op `main` `scripts/release.sh` uit. Dat controleert alles en zet de tag.
 3. GitHub maakt een conceptrelease met de downloads en `SHA256SUMS`. Lees die na en publiceer hem.
 
+`scripts/downloads.sh` laat zien hoe vaak elke versie gedownload is en bewaart de aantallen per dag
+in een CSV-bestand. Hiervoor is [gh](https://cli.github.com) nodig.
+
 ## Privacy
 
 Opstellingen bevatten namen van leden. Ze staan alleen op je eigen computer; de app verstuurt ze
