@@ -1162,6 +1162,10 @@ msgid "Marimba"
 msgstr "Marimba"
 
 msgctxt "object"
+msgid "Vibraphone"
+msgstr "Vibrafoon"
+
+msgctxt "object"
 msgid "Xylophone"
 msgstr "Xylofoon"
 

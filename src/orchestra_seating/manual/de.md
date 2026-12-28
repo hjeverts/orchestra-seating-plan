@@ -45,7 +45,7 @@ Eine Aufstellung aus Version 2.2 oder älter behält die kleineren Abstände, mi
 
 Mit **Gegenstand hinzufügen** stellst du etwas auf die Bühne, das Platz braucht, maßstabsgetreu gezeichnet:
 
-- **Schlagwerk:** Pauken, Schlagzeug, große Trommel, Röhrenglocken, Marimba, Xylophon und Glockenspiel. Wer spielt, hat einen eigenen Stuhl; stelle ihn dahinter.
+- **Schlagwerk:** Pauken, Schlagzeug, große Trommel, Röhrenglocken, Marimba, Vibraphon, Xylophon und Glockenspiel. Wer spielt, hat einen eigenen Stuhl; stelle ihn dahinter.
 - **Hindernisse:** eine Treppe, eine Säule oder ein anderes Hindernis mit deinem eigenen Text, zum Beispiel ein Flügel oder ein Lautsprecher.
 
 Ziehe den Gegenstand an seinen Platz. Klicke mit rechts darauf, um ihn zu drehen, zu entfernen oder noch so einen hinzuzufügen. Mit **Ändern…** stellst du Größe und Drehung ein. Die Maße sind Durchschnittswerte, also miss dein eigenes Instrument. Pauken werden nach der Breite gezeichnet: 235 cm ergibt vier, 130 cm zwei. Der Stuhl zum Spielen passt dazwischen.

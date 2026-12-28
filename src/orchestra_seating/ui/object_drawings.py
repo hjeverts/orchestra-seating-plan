@@ -140,6 +140,14 @@ def _bars(octaves_per_metre: float, natural: QColor, sharp: QColor) -> Callable[
     return paint
 
 
+def _vibraphone(p: QPainter, w: float, d: float) -> None:
+    # The pedal, at the side of the player.
+    _box(p, -w * 0.02, -d * 0.4, w * 0.04, d * 0.4, _FRAME)
+    _box(p, -w * 0.12, -d / 2, w * 0.24, d * 0.09, _FRAME)
+    # Three octaves, whatever the size.
+    _bars(300 / w, _BRASS, _BRASS.darker(118))(p, w, d)
+
+
 def _stairs(p: QPainter, w: float, d: float) -> None:
     steps = max(2, round(d / 28))
     for k in range(steps):
@@ -170,6 +178,7 @@ _DRAWINGS: dict[ObjectKind, Callable[[QPainter, float, float], None]] = {
     ObjectKind.BASS_DRUM: _bass_drum,
     ObjectKind.TUBULAR_BELLS: _tubular_bells,
     ObjectKind.MARIMBA: _bars(2.0, _WOOD, _DARK_WOOD),
+    ObjectKind.VIBRAPHONE: _vibraphone,
     ObjectKind.XYLOPHONE: _bars(2.5, _WOOD.lighter(125), _WOOD),
     ObjectKind.GLOCKENSPIEL: _bars(3.3, _STEEL, _STEEL.darker(115)),
     ObjectKind.STAIRS: _stairs,

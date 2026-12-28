@@ -53,7 +53,8 @@ er in het Nederlands, Engels en Duits.
   en hoogte. Sleep ze naar hun plek. Podiumdelen van dezelfde hoogte die tegen elkaar staan, vormen
   samen één vloer. Een stoel die over een rand staat, krijgt een rode rand.
 - **Grote instrumenten en obstakels**: **Voorwerp toevoegen** zet pauken, een drumstel, grote trom,
-  buisklokken, marimba, xylofoon, klokkenspel, trap, kolom of een obstakel met eigen tekst op het podium.
+  buisklokken, marimba, vibrafoon, xylofoon, klokkenspel, trap, kolom of een obstakel met eigen tekst op
+  het podium.
   Ze zijn op schaal getekend, en je kunt ze draaien en van maat veranderen. Stoelen gaan eromheen.
 - **Ongedaan maken** (**Herstel** in de werkbalk, of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
   terug: musici toevoegen, wijzigen en verwijderen, stoelen toevoegen en verwijderen,

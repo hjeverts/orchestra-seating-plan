@@ -51,7 +51,7 @@ concert. The app is available in English, Dutch and German.
   Drag them to their place. Risers of the same height that stand against each other are one floor. A
   chair that stands over an edge gets a red edge.
 - **Large instruments and obstacles**: **Add object** puts timpani, a drum kit, bass drum, tubular
-  bells, marimba, xylophone, glockenspiel, stairs, a column or an obstacle with your own text on the
+  bells, marimba, vibraphone, xylophone, glockenspiel, stairs, a column or an obstacle with your own text on the
   stage. They are drawn to scale, and you can rotate them and change their size. Chairs go around them.
 - **Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
   adding, editing and removing musicians, adding and removing chairs, seating someone,

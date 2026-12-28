@@ -579,6 +579,7 @@ OBJECT_KINDS: dict[ObjectKind, Text] = {
     ObjectKind.BASS_DRUM: TC("object", "Bass drum"),
     ObjectKind.TUBULAR_BELLS: TC("object", "Tubular bells"),
     ObjectKind.MARIMBA: TC("object", "Marimba"),
+    ObjectKind.VIBRAPHONE: TC("object", "Vibraphone"),
     ObjectKind.XYLOPHONE: TC("object", "Xylophone"),
     ObjectKind.GLOCKENSPIEL: TC("object", "Glockenspiel"),
     ObjectKind.STAIRS: TC("object", "Stairs"),

@@ -20,6 +20,7 @@ class ObjectKind(Enum):
     BASS_DRUM = "bass-drum"
     TUBULAR_BELLS = "tubular-bells"
     MARIMBA = "marimba"
+    VIBRAPHONE = "vibraphone"
     XYLOPHONE = "xylophone"
     GLOCKENSPIEL = "glockenspiel"
     STAIRS = "stairs"
@@ -46,6 +47,7 @@ STANDARD_SIZES: dict[ObjectKind, _Standard] = {
     ObjectKind.BASS_DRUM: _Standard(110, 80, ("percussion",)),
     ObjectKind.TUBULAR_BELLS: _Standard(90, 60, ("percussion", "mallets")),
     ObjectKind.MARIMBA: _Standard(250, 100, ("mallets", "percussion")),
+    ObjectKind.VIBRAPHONE: _Standard(145, 80, ("mallets", "percussion")),
     ObjectKind.XYLOPHONE: _Standard(140, 75, ("mallets", "percussion")),
     ObjectKind.GLOCKENSPIEL: _Standard(80, 50, ("mallets", "percussion")),
     ObjectKind.STAIRS: _Standard(120, 90),

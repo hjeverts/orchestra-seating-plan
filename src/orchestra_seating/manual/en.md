@@ -45,7 +45,7 @@ An arrangement from version 2.2 or earlier keeps the smaller distances it was ma
 
 With **Add object** you put something on the stage that takes up room, drawn to scale:
 
-- **Percussion:** timpani, drum kit, bass drum, tubular bells, marimba, xylophone and glockenspiel. The player has a chair of their own; put it behind the instrument.
+- **Percussion:** timpani, drum kit, bass drum, tubular bells, marimba, vibraphone, xylophone and glockenspiel. The player has a chair of their own; put it behind the instrument.
 - **Obstacles:** stairs, a column, or another obstacle with your own text, such as a grand piano or a loudspeaker.
 
 Drag it to its place. Right-click it to rotate or remove it, or to add another one like it. With **Change…** you set the size and the rotation. The sizes are averages, so measure your own instrument. Timpani are drawn by their width: 235 cm gives four, 130 cm two. The chair of the player fits between them.
