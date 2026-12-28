@@ -23,9 +23,9 @@ from .catalog import InstrumentCatalog
 from .core import standard_arrangements
 from .core.alignment import align, chairs_without_room, cramped_chairs
 from .core.arrangement import Arrangement, Chair, Musician
-from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance
+from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance, rounded
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
-from .core.objects import STANDARD_SIZES, ObjectKind, StageObject
+from .core.objects import STANDARD_SIZES, ObjectKind, StageObject, timpani_layout
 from .core.placement import find_place
 from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
@@ -405,14 +405,25 @@ class Session(QObject):
             if chairs:
                 x = sum(c.x for c in chairs) / len(chairs)
                 y = max(c.y for c in chairs) + (CHAIR_DIAMETER + standard.depth) / 2
+                if kind is ObjectKind.TIMPANI:
+                    # Around the player, if there are no other objects; chairs can make room.
+                    player = timpani_layout(standard.width, standard.depth).player
+                    x, y = rounded((chairs[0].x - player[0], chairs[0].y - player[1]))
+                    item = self.stage.object_inside(StageObject(kind, x, y, standard.width, standard.depth))
+                    if self.stage.object_fits(item) and not any(item.overlaps(o) for o in self.stage.objects):
+                        self._add_object(item, move=False)
+                        return
                 break
         self._add_object(StageObject(kind, x, y, standard.width, standard.depth))
 
     def duplicate_object(self, index: int) -> None:
         self._add_object(self.stage.objects[index])
 
-    def _add_object(self, item: StageObject) -> None:
-        stage = self.stage.with_object(self.stage.place_for_object(item, self._positions()))
+    def _add_object(self, item: StageObject, move: bool = True) -> None:
+        """``move``: whether to look for a place without chairs."""
+        if move:
+            item = self.stage.place_for_object(item, self._positions())
+        stage = self.stage.with_object(item)
         self._change_stage(stage, texts.ACTION_ADD_OBJECT, texts.OBJECT_ADDED, tr(texts.OBJECT_KINDS[item.kind]))
 
     def edit_object(self, index: int, width: float, depth: float, rotation: float, label: str) -> None:

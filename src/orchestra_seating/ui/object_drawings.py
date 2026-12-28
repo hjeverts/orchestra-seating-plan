@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Drawings of the large percussion instruments and obstacles, from above and to scale.
+"""Drawings of the large percussion instruments and obstacles, from above (except the tubular bells)
+and to scale.
 
 Each function draws in centimetres around the middle, ``w`` wide and ``d`` deep. The player is at the
 back (the top of the drawing), so at the player's left hand is the right of the drawing.
@@ -12,7 +13,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 
-from ..core.objects import ObjectKind
+from ..core.objects import ObjectKind, timpani_layout
 
 _OUTLINE = QColor("#4A4A4A")
 _SKIN = QColor("#F7F3E8")
@@ -56,18 +57,8 @@ def _box(p: QPainter, x: float, y: float, w: float, d: float, color: QColor) -> 
 
 
 def _timpani(p: QPainter, w: float, d: float) -> None:
-    """In an arc around the player, the largest at the player's left; a narrower set has fewer."""
-    count = max(1, round(w / 65))
-    shares = [1 + 0.1 * k for k in range(count)]
-    widths = [w * share / sum(shares) for share in shares]
-    left = -w / 2
-    for width in widths:
-        r = min(width, d) / 2
-        x = left + width / 2
-        # The ones in the middle are further to the front.
-        y = (d / 2 - r) * (1 - 2 * (x / (w / 2)) ** 2) if count > 1 else 0
-        _drum(p, x, max(y, r - d / 2), r - 0.6, _COPPER)
-        left += width
+    for drum in timpani_layout(w, d).drums:
+        _drum(p, drum.x, drum.y, drum.radius - 0.6, _COPPER)
 
 
 def _drum_kit(p: QPainter, w: float, d: float) -> None:
@@ -98,17 +89,24 @@ def _bass_drum(p: QPainter, w: float, d: float) -> None:
 
 
 def _tubular_bells(p: QPainter, w: float, d: float) -> None:
-    """Two rows of tubes that hang in a frame."""
-    _box(p, -w / 2, -d / 2, w * 0.06, d, _FRAME)
-    _box(p, w / 2 - w * 0.06, -d / 2, w * 0.06, d, _FRAME)
-    _box(p, -w / 2, -d * 0.2, w, d * 0.4, _FRAME.lighter(130))
-    step = w * 0.86 / 11
-    r = min(step * 0.42, d * 0.08)
-    for k in range(11):
-        _disc(p, -w * 0.43 + (k + 0.5) * step, -d * 0.09, r, _BRASS)
-    for k in range(10):
-        if k % 7 not in (2, 6):
-            _disc(p, -w * 0.43 + (k + 1) * step, d * 0.09, r, _BRASS)
+    """The size is the real one, but the tubes are as seen from the front: from above they would only be
+    dots, and nobody would recognise them."""
+    post = w * 0.05
+    _box(p, -w / 2, d * 0.42, w, d * 0.08, _FRAME)
+    for x in (-w / 2, w / 2 - post):
+        _box(p, x, -d / 2, post, d, _FRAME)
+    count = 9
+    step = (w - 2 * post) / count
+    p.setPen(QPen(_OUTLINE, 0.8))
+    for k in range(count):
+        # The longest at the player's left.
+        length = d * (0.5 + 0.3 * (k + 1) / count)
+        tube = QRectF(-w / 2 + post + (k + 0.18) * step, -d * 0.42, step * 0.64, length)
+        p.setBrush(_BRASS)
+        p.drawRoundedRect(tube, step * 0.2, step * 0.2)
+        p.fillRect(QRectF(tube.left() + tube.width() * 0.25, tube.top() + 2, tube.width() * 0.2, length - 4), _SKIN)
+    p.setPen(QPen(_OUTLINE, 1.2))
+    _box(p, -w / 2, -d / 2, w, d * 0.12, _FRAME)
 
 
 def _bars(octaves_per_metre: float, natural: QColor, sharp: QColor) -> Callable[[QPainter, float, float], None]:

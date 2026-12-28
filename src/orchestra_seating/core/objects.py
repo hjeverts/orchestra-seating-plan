@@ -5,6 +5,7 @@
 import math
 from dataclasses import dataclass
 from enum import Enum
+from functools import cache
 from typing import NamedTuple
 
 from .geometry import CONDUCTOR, Point, distance
@@ -40,7 +41,7 @@ class _Standard(NamedTuple):
 
 #: Usual sizes, without the player. They differ per make, so the user can change them.
 STANDARD_SIZES: dict[ObjectKind, _Standard] = {
-    ObjectKind.TIMPANI: _Standard(260, 120, ("timpani",)),
+    ObjectKind.TIMPANI: _Standard(235, 135, ("timpani",)),
     ObjectKind.DRUM_KIT: _Standard(180, 120, ("drum-kit",)),
     ObjectKind.BASS_DRUM: _Standard(110, 80, ("percussion",)),
     ObjectKind.TUBULAR_BELLS: _Standard(90, 60, ("percussion", "mallets")),
@@ -51,6 +52,49 @@ STANDARD_SIZES: dict[ObjectKind, _Standard] = {
     ObjectKind.COLUMN: _Standard(50, 50),
     ObjectKind.OTHER: _Standard(100, 100),
 }
+
+
+#: The player of the timpani is in the middle of a circle through the middles of the drums.
+_TIMPANI_CIRCLE = 85.0
+_TIMPANI_RADII = (29.0, 33.0, 37.0, 41.0)
+
+
+class Drum(NamedTuple):
+    x: float
+    y: float
+    radius: float
+
+
+class TimpaniLayout(NamedTuple):
+    drums: list[Drum]
+    #: Where the player is.
+    player: Point
+
+
+@cache
+def timpani_layout(width: float, depth: float) -> TimpaniLayout:
+    """The drums around the player, seen from the middle of the object; a narrower set has fewer.
+
+    The largest is at the left hand of the player, who faces the front.
+    """
+    count = max(1, min(len(_TIMPANI_RADII), round(width / 60)))
+    radii = _TIMPANI_RADII[-count:]
+    # Against each other, with 2 cm between them.
+    turns = [2 * math.asin((a + b + 2) / 2 / _TIMPANI_CIRCLE) for a, b in zip(radii, radii[1:], strict=False)]
+    turn = -sum(turns) / 2
+    drums = []
+    for r, step in zip(radii, [*turns, 0.0], strict=True):
+        drums.append(Drum(_TIMPANI_CIRCLE * math.sin(turn), _TIMPANI_CIRCLE * math.cos(turn), r))
+        turn += step
+
+    left, right = min(x - r for x, _, r in drums), max(x + r for x, _, r in drums)
+    back, front = min(y - r for _, y, r in drums), max(y + r for _, y, r in drums)
+    scale = min(width / (right - left), depth / (front - back))
+    middle_x, middle_y = (left + right) / 2, (back + front) / 2
+    return TimpaniLayout(
+        [Drum((x - middle_x) * scale, (y - middle_y) * scale, r * scale) for x, y, r in drums],
+        (-middle_x * scale, -middle_y * scale),
+    )
 
 
 @dataclass(frozen=True)
@@ -84,11 +128,15 @@ class StageObject:
         """From a point to the edge of the object; 0 within it."""
         dx, dy = p[0] - self.x, p[1] - self.y
         turn = math.radians(self.rotation)
-        along = abs(dx * math.cos(turn) + dy * math.sin(turn))
-        across = abs(dy * math.cos(turn) - dx * math.sin(turn))
+        along = dx * math.cos(turn) + dy * math.sin(turn)
+        across = dy * math.cos(turn) - dx * math.sin(turn)
+        if self.kind is ObjectKind.TIMPANI:
+            # Not the whole rectangle: the player is between the drums.
+            drums = timpani_layout(self.width, self.depth).drums
+            return max(0.0, min(distance((along, across), (d.x, d.y)) - d.radius for d in drums))
         if self.kind is ObjectKind.COLUMN and self.width == self.depth:
             return max(0.0, distance(p, (self.x, self.y)) - self.width / 2)
-        return math.hypot(max(0.0, along - self.width / 2), max(0.0, across - self.depth / 2))
+        return math.hypot(max(0.0, abs(along) - self.width / 2), max(0.0, abs(across) - self.depth / 2))
 
     def overlaps(self, other: "StageObject") -> bool:
         """Whether the objects are in each other's way; touching does not count."""

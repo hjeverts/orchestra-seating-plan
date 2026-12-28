@@ -8,7 +8,7 @@ import pytest
 
 from orchestra_seating.core import standard_arrangements
 from orchestra_seating.core.alignment import align, chairs_without_room
-from orchestra_seating.core.objects import STANDARD_SIZES, ObjectKind, StageObject
+from orchestra_seating.core.objects import STANDARD_SIZES, ObjectKind, StageObject, timpani_layout
 from orchestra_seating.core.placement import find_place
 from orchestra_seating.core.stage import NEW_STAGE, Riser, Stage
 from orchestra_seating.core.standard_arrangements import OrchestraType
@@ -27,6 +27,16 @@ def test_distance_to_an_object():
     turned = replace(BOX, rotation=90)
     assert turned.distance_to((600, 200)) == pytest.approx(0) and turned.distance_to((730, 300)) == pytest.approx(80)
     assert COLUMN.distance_to((330, 390)) == 25, "a column is round"
+
+
+def test_the_player_fits_between_the_timpani():
+    for width, count in ((235, 4), (180, 3), (130, 2), (70, 1)):
+        assert len(timpani_layout(width, 135).drums) == count
+    for rotation in (0, 90, 200):
+        timpani = StageObject(ObjectKind.TIMPANI, 600, 200, 235, 135, rotation)
+        assert timpani.distance_to((600, 200)) < 30, "on the drums"
+    x, y = timpani_layout(235, 135).player
+    assert StageObject(ObjectKind.TIMPANI, 600, 200, 235, 135).distance_to((600 + x, 200 + y)) > 40
 
 
 def test_objects_overlap():
@@ -68,10 +78,16 @@ def test_a_new_instrument_goes_near_its_player(session):
     player = next(c for c in session.chairs if c.instrument_id == "timpani")
     session.add_object(ObjectKind.TIMPANI)
     [timpani] = session.stage.objects
-    assert 30 <= timpani.distance_to((player.x, player.y)) < 150
+    x, y = timpani_layout(timpani.width, timpani.depth).player
+    assert (timpani.x + x, timpani.y + y) == pytest.approx((player.x, player.y), abs=1)
+    place = player.x, player.y
+    session.align_chairs()
     assert all(map(session.is_safe, session.chairs))
+    assert (player.x, player.y) == pytest.approx(place, abs=20), "still between the drums"
+    session.add_object(ObjectKind.MARIMBA)
+    assert all(map(session.is_safe, session.chairs)), "in a place without chairs"
     session.add_object(ObjectKind.TIMPANI)
-    assert not timpani.overlaps(session.stage.objects[1])
+    assert not timpani.overlaps(session.stage.objects[2])
 
 
 def test_adding_an_object_can_be_undone_and_is_saved(session):
