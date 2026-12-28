@@ -8,7 +8,8 @@ version can always be read.
 
 - format 1 (up to app version 1.2): Dutch field names and instrument ids, no version number;
 - format 2 (from app version 1.3): English, with ``formatVersion``;
-- format 3 (from app version 2.3): an arrangement has a ``stage``, with its size and risers.
+- format 3 (from app version 2.3): an arrangement has a ``stage``, with its size, the distances
+  between chairs and rows, and the risers.
 
 To change the format: raise ``CURRENT_VERSION``, add a step to ``_UPGRADES`` that turns the JSON
 of the previous version into the new one, and add a test with a file written by the previous
@@ -29,9 +30,11 @@ from ..core.instruments import Instrument, InstrumentGroup
 from ..core.stage import (
     MAX_RISER_HEIGHT,
     MAX_RISER_SIZE,
+    MAX_SPACING,
     MAX_STAGE_SIZE,
     MIN_RISER_HEIGHT,
     MIN_RISER_SIZE,
+    MIN_SPACING,
     MIN_STAGE_SIZE,
     Riser,
     Stage,
@@ -42,10 +45,10 @@ CURRENT_VERSION = 3
 
 
 def _to_version_3(root: dict[str, Any]) -> dict[str, Any]:
-    """Until format 2 every stage was 12 by 7 metres, without risers."""
+    """Until format 2 every stage was 12 by 7 metres, without risers, and the distances were fixed."""
     if "instruments" in root and "chairs" not in root and "musicians" not in root:
         return root
-    return root | {"stage": {"width": 1200, "depth": 700, "risers": []}}
+    return root | {"stage": {"width": 1200, "depth": 700, "chairSpacing": 66, "rowSpacing": 80, "risers": []}}
 
 
 #: ``_UPGRADES[n]`` turns the JSON of format n into the JSON of format n + 1. Each step only
@@ -174,6 +177,8 @@ def _read_stage(obj: Any) -> Stage:
         width=_size(obj, "width", MIN_STAGE_SIZE, MAX_STAGE_SIZE, default.width),
         depth=_size(obj, "depth", MIN_STAGE_SIZE, MAX_STAGE_SIZE, default.depth),
         risers=tuple(_read_riser(r) for r in _objects(obj, "risers")),
+        chair_spacing=_size(obj, "chairSpacing", MIN_SPACING, MAX_SPACING, default.chair_spacing),
+        row_spacing=_size(obj, "rowSpacing", MIN_SPACING, MAX_SPACING, default.row_spacing),
     )
 
 
@@ -292,6 +297,8 @@ def write(data: Arrangement | list[Instrument]) -> str:
         root["stage"] = {
             "width": _plain(data.stage.width),
             "depth": _plain(data.stage.depth),
+            "chairSpacing": _plain(data.stage.chair_spacing),
+            "rowSpacing": _plain(data.stage.row_spacing),
             "risers": [
                 {
                     "x": _plain(r.x),

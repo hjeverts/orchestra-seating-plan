@@ -2,15 +2,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The size of the stage and the risers: no chair stands over an edge after aligning."""
 
+from dataclasses import replace
 from itertools import combinations
 
 import pytest
 
 from orchestra_seating.core import standard_arrangements
-from orchestra_seating.core.alignment import align, chairs_without_room
+from orchestra_seating.core.alignment import align, chairs_without_room, cramped_chairs
 from orchestra_seating.core.geometry import CONDUCTOR, distance
 from orchestra_seating.core.placement import find_place
-from orchestra_seating.core.stage import Riser, Stage
+from orchestra_seating.core.stage import NEW_STAGE, Riser, Stage
 from orchestra_seating.core.standard_arrangements import OrchestraType
 
 STAGES = {
@@ -110,24 +111,71 @@ def test_new_risers_form_rows_from_the_back():
     assert places == [(500, 300), (300, 300), (700, 300), (500, 400), (300, 400)]
 
 
+@every_orchestra
+@pytest.mark.parametrize("spacing", [(80, 120), (75, 100), (70, 90)], ids=str)
+def test_there_is_room_for_music_stands(orchestra, spacing):
+    stage = replace(NEW_STAGE, chair_spacing=spacing[0], row_spacing=spacing[1])
+    new = [(c.x, c.y) for c in standard_arrangements.create(orchestra, stage)]
+    # From the standard arrangement, and from one that was made with the distances of version 2.2.
+    for chairs in (new, positions(orchestra)):
+        aligned = align(chairs, stage)
+        assert all(map(stage.fits, aligned))
+        assert cramped_chairs(aligned, stage) == 0
+        assert max(distance(a, b) for a, b in zip(aligned, align(aligned, stage), strict=True)) <= 3
+
+
+def test_room_is_measured_along_and_across_a_row():
+    stage = NEW_STAGE
+    assert stage.have_room((600, 200), (680, 200)) and not stage.have_room((600, 200), (670, 200))
+    assert stage.have_room((600, 200), (600, 80)) and not stage.have_room((600, 200), (600, 100))
+    # At the side of an arc a row runs from the front to the back.
+    assert stage.have_room((200, 640), (200, 560))
+    assert Stage().have_room((600, 200), (600, 138)), "as in version 2.2"
+
+
 # --- In the session and the window ----------------------------------------------------
 
 
 def test_changing_the_stage_warns_and_aligning_solves_it(session):
     session.standard_arrangement(OrchestraType.CONCERT_BAND)
-    session.set_stage_size(1200, 600)
-    assert session.message == "Note: 5 chairs stand over an edge. “Align chairs” puts them in a safe place."
+    session.set_stage(1400, 800, 80, 120)
+    count = sum(not session.is_safe(c) for c in session.chairs)
+    assert count > 1
+    assert session.message == f"Note: {count} chairs stand over an edge. “Align chairs” puts them in a safe place."
     unsafe = next(c for c in session.chairs if not session.is_safe(c))
     assert session.chair_tooltip(unsafe).endswith("– empty (over an edge)")
     session.align_chairs()
-    assert session.message == "Chairs aligned. Not happy with it? Use Undo."
     assert all(map(session.is_safe, session.chairs))
 
     session.undo()
     session.undo()
-    assert session.stage == Stage()
-    session.set_stage_size(1200, 700)
+    assert session.stage == NEW_STAGE
+    session.set_stage(1400, 900, 80, 120)
     assert session.undo_tooltip() == "Undo: standard arrangement (Ctrl+Z)", "nothing changed"
+
+
+def test_larger_distances_warn_and_aligning_applies_them(session):
+    session.standard_arrangement(OrchestraType.BRASS_BAND)
+    before = [(c.x, c.y) for c in session.chairs]
+    session.set_stage(1400, 900, 90, 130)
+    assert [(c.x, c.y) for c in session.chairs] == before
+    assert "have less room than you chose. “Align chairs”" in session.message
+    session.align_chairs()
+    assert session.message == "Chairs aligned. Not happy with it? Use Undo."
+    assert cramped_chairs([(c.x, c.y) for c in session.chairs], session.stage) == 0
+
+
+def test_a_stage_that_is_too_small_for_the_distances_says_so(session):
+    session.set_stage(1200, 700, 80, 120)
+    session.standard_arrangement(OrchestraType.SYMPHONY_ORCHESTRA)
+    assert all(map(session.is_safe, session.chairs))
+    assert session.message.endswith("Make the stage larger or the distances smaller.")
+
+
+def test_an_old_arrangement_keeps_its_distances(session, fixtures):
+    file = fixtures / "format2/arrangements/Harmonie Zoë.json"
+    session.import_arrangement(session.read_import(file))
+    assert session.stage == Stage() and session.stage.has_old_spacing
 
 
 def test_risers_can_be_added_changed_moved_removed_and_undone(session):
@@ -135,18 +183,18 @@ def test_risers_can_be_added_changed_moved_removed_and_undone(session):
     session.add_riser(200, 100, 20)
     session.edit_riser(0, 300, 100, 40)
     session.move_riser(0, 5000, 300)
-    assert session.stage.risers == (Riser(900, 300, 300, 100, 40),)
+    assert session.stage.risers == (Riser(1000, 300, 300, 100, 40),)
     session.remove_riser(0)
     assert session.stage.risers == ()
-    for risers in ((900, 300), (500, 0), (500, 0)):
+    for risers in ((1000, 300), (500, -200), (500, -200)):
         session.undo()
         assert (session.stage.risers[0].x, session.stage.risers[0].y) == risers
     session.undo()
-    assert session.stage == Stage()
+    assert session.stage == NEW_STAGE
 
 
 def test_a_standard_arrangement_adapts_to_the_stage(session):
-    session.set_stage_size(1000, 600)
+    session.set_stage(1000, 700, 70, 90)
     session.add_riser(800, 200, 40)
     for orchestra in OrchestraType:
         session.standard_arrangement(orchestra)
@@ -155,13 +203,13 @@ def test_a_standard_arrangement_adapts_to_the_stage(session):
 
 
 def test_a_stage_without_room_says_so(session):
-    session.set_stage_size(300, 300)
+    session.set_stage(300, 300, 80, 120)
     session.align_chairs()
     assert session.message.startswith("Note: there is no room on the stage for ")
 
 
 def test_the_stage_is_saved_with_the_arrangement(session):
-    session.set_stage_size(1000, 800)
+    session.set_stage(1000, 800, 75, 110)
     session.add_riser(400, 100, 20)
     stage = session.stage
     session.rename("Kerk")

@@ -21,12 +21,12 @@ from PyQt6.QtCore import QCollator, QLocale, QObject, Qt, pyqtSignal
 from . import texts
 from .catalog import InstrumentCatalog
 from .core import standard_arrangements
-from .core.alignment import align, chairs_without_room
+from .core.alignment import align, chairs_without_room, cramped_chairs
 from .core.arrangement import Arrangement, Chair, Musician
 from .core.geometry import CONDUCTOR, distance
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
 from .core.placement import find_place
-from .core.stage import Riser, Stage
+from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
 from .i18n import Text, current_language, tr
 from .storage import seating_file
@@ -74,8 +74,9 @@ class Session(QObject):
         self.catalog = InstrumentCatalog()
         self.name = self._default_name
         self.musicians: list[Musician] = []
-        self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA)
-        self.stage = Stage()
+        self.stage = NEW_STAGE
+        self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA, self.stage)
+        self._place_safely()
         self.saved: list[str] = []
         self.selected_saved: str | None = None
         #: The name under which this arrangement was opened or saved last.
@@ -340,10 +341,9 @@ class Session(QObject):
 
     def standard_arrangement(self, orchestra: OrchestraType) -> None:
         self._remember(texts.ACTION_STANDARD_ARRANGEMENT)
-        self.chairs = standard_arrangements.create(orchestra)
-        # The stage stays as it is; the arrangement adapts to it where needed.
-        if not all(self.is_safe(c) for c in self.chairs):
-            self._place_chairs(align(self._positions(), self.stage))
+        # The stage and the distances stay as they are; the arrangement adapts to them.
+        self.chairs = standard_arrangements.create(orchestra, self.stage)
+        self._place_safely()
         self.changed.emit()
         if not self._say_no_room():
             self._say(texts.STANDARD_ARRANGEMENT_DONE, tr(texts.ORCHESTRA_TYPES_IN_SENTENCE[orchestra]))
@@ -357,6 +357,11 @@ class Session(QObject):
         if not self._say_no_room():
             self._say(texts.ALIGN_CHAIRS_DONE)
 
+    def _place_safely(self) -> None:
+        """Aligns the chairs, but only if one of them stands over an edge."""
+        if not all(self.is_safe(c) for c in self.chairs):
+            self._place_chairs(align(self._positions(), self.stage))
+
     def _positions(self) -> list[tuple[float, float]]:
         return [(c.x, c.y) for c in self.chairs]
 
@@ -366,10 +371,10 @@ class Session(QObject):
 
     # --- The stage ---------------------------------------------------------------------
 
-    def set_stage_size(self, width: float, depth: float) -> None:
-        """Changes the size (in cm); the chairs keep their place around the conductor."""
-        if (width, depth) != (self.stage.width, self.stage.depth):
-            self._change_stage(self.stage.resized(width, depth), texts.ACTION_STAGE_SIZE, texts.STAGE_SIZE_DONE)
+    def set_stage(self, width: float, depth: float, chair_spacing: float, row_spacing: float) -> None:
+        """Changes the size and the distances (in cm); the chairs stay where they are."""
+        stage = replace(self.stage.resized(width, depth), chair_spacing=chair_spacing, row_spacing=row_spacing)
+        self._change_stage(stage, texts.ACTION_STAGE, texts.STAGE_DONE)
 
     def add_riser(self, width: float, depth: float, height: float) -> None:
         """Adds a riser at the back of the stage, next to the ones that are there."""
@@ -396,7 +401,12 @@ class Session(QObject):
         self._remember(action)
         self.stage = stage
         self.changed.emit()
-        if not self._say_unsafe_chairs():
+        if self._say_unsafe_chairs():
+            return
+        cramped = cramped_chairs(self._positions(), stage)
+        if cramped:
+            self._say(texts.CHAIRS_CRAMPED, cramped, count=cramped)
+        else:
             self._say(done)
 
     def _say_unsafe_chairs(self) -> bool:
@@ -407,11 +417,15 @@ class Session(QObject):
         return count > 0
 
     def _say_no_room(self) -> bool:
-        """After aligning: warns about chairs there was no room for; False if there are none."""
-        count = chairs_without_room(self._positions(), self.stage)
-        if count:
-            self._say(texts.CHAIRS_NO_ROOM, count, count=count)
-        return count > 0
+        """After aligning: warns about chairs with no or little room; False if there are none."""
+        for count, message in (
+            (chairs_without_room(self._positions(), self.stage), texts.CHAIRS_NO_ROOM),
+            (cramped_chairs(self._positions(), self.stage), texts.CHAIRS_STILL_CRAMPED),
+        ):
+            if count:
+                self._say(message, count, count=count)
+                return True
+        return False
 
     # --- Instruments -------------------------------------------------------------------
 

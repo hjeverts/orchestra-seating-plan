@@ -43,8 +43,9 @@ concert. The app is available in English, Dutch and German.
   the outer chairs and the order stay the same. Chairs on their own stay where they are,
   unless they overlap another chair. A chair over the edge of the stage or a riser moves to a safe
   place, in its own row if possible.
-- **Stage**: with **Stage size…** you set the width and depth of the stage (12 by 7 metres to start
-  with). A grid of 1 metre, also in the PDF, shows where every chair goes; **View → Grid (1 metre)**
+- **Stage**: with **Stage and distances…** you set the width and depth of the stage (14 by 9 metres to
+  start with), and the distance between chairs (80 cm) and between rows (120 cm, with room for a music
+  stand). An arrangement from version 2.2 or earlier keeps its own, smaller distances. A grid of 1 metre, also in the PDF, shows where every chair goes; **View → Grid (1 metre)**
   switches it off.
 - **Risers**: with **Add riser…** you make raised platforms, each with its own width, depth and height.
   Drag them to their place. Risers of the same height that stand against each other are one floor. A
@@ -134,7 +135,7 @@ field names, and starts with a version number of the file format:
   "name": "Spring concert",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
-  "stage": { "width": 1200, "depth": 700, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
+  "stage": { "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
   "customInstruments": []
 }
 ```

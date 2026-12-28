@@ -97,12 +97,12 @@ msgstr "Die Stühle in jeder Reihe gleichmäßig verteilen, innerhalb der Kanten
 msgid "Manage instruments…"
 msgstr "Instrumente verwalten…"
 
-msgid "Stage size…"
-msgstr "Bühnengröße…"
+msgid "Stage and distances…"
+msgstr "Bühne und Abstände…"
 
 #. Tooltip
-msgid "Set the width and depth of the stage"
-msgstr "Breite und Tiefe der Bühne einstellen"
+msgid "Set the size of the stage and the distances between the chairs"
+msgstr "Die Größe der Bühne und die Abstände zwischen den Stühlen einstellen"
 
 #. A riser is a raised platform on the stage, for a row of players to sit higher
 msgid "Add riser…"
@@ -159,7 +159,7 @@ msgctxt "toolbar"
 msgid "Instruments"
 msgstr "Instrumente"
 
-#. Below an icon in the toolbar, short for “Stage size”
+#. Below an icon in the toolbar, short for “Stage and distances”
 msgctxt "toolbar"
 msgid "Stage"
 msgstr "Bühne"
@@ -269,11 +269,25 @@ msgid "Remove riser"
 msgstr "Podest entfernen"
 
 #. Window title
-msgid "Stage size"
-msgstr "Bühnengröße"
+msgid "Stage and distances"
+msgstr "Bühne und Abstände"
 
-msgid "The stage grows or shrinks at the sides and the back. The chairs stay where they are."
-msgstr "Die Bühne wird an den Seiten und hinten größer oder kleiner. Die Stühle bleiben stehen."
+msgid ""
+"The stage grows or shrinks at the sides and the back. The distances are from the middle of one "
+"chair to the middle of the next; the one between rows includes the music stands. The chairs stay "
+"where they are until you choose “Align chairs”."
+msgstr ""
+"Die Bühne wird an den Seiten und hinten größer oder kleiner. Die Abstände gelten von der Mitte "
+"eines Stuhls bis zur Mitte des nächsten; der zwischen den Reihen enthält die Notenpulte. Die "
+"Stühle bleiben stehen, bis du „Stühle ausrichten“ wählst."
+
+#. Label: the distance between two chairs in a row
+msgid "Between chairs"
+msgstr "Zwischen Stühlen"
+
+#. Label: the distance between one row of chairs and the next
+msgid "Between rows"
+msgstr "Zwischen Reihen"
 
 #. Window title
 msgid "Riser"
@@ -815,8 +829,8 @@ msgstr "Kein freier Stuhl für das eigene Instrument von: {0}."
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr "Stühle ausgerichtet. Nicht zufrieden? „Rückgängig“ verwenden."
 
-msgid "The size of the stage has been changed."
-msgstr "Die Größe der Bühne wurde geändert."
+msgid "The stage has been changed."
+msgstr "Die Bühne wurde geändert."
 
 msgid "Riser added; drag it to the right place."
 msgstr "Podest hinzugefügt; ziehe es an die richtige Stelle."
@@ -845,6 +859,28 @@ msgid "Note: there is no room on the stage for 1 chair."
 msgid_plural "Note: there is no room on the stage for {0} chairs."
 msgstr[0] "Achtung: Auf der Bühne ist kein Platz für 1 Stuhl."
 msgstr[1] "Achtung: Auf der Bühne ist kein Platz für {0} Stühle."
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart."
+msgid_plural "Note: {0} chairs have less room than you chose. “Align chairs” puts the chairs further apart."
+msgstr[0] ""
+"Achtung: 1 Stuhl hat weniger Platz, als du gewählt hast. „Stühle ausrichten“ stellt die Stühle "
+"weiter auseinander."
+msgstr[1] ""
+"Achtung: {0} Stühle haben weniger Platz, als du gewählt hast. „Stühle ausrichten“ stellt die "
+"Stühle weiter auseinander."
+
+#. Message after aligning the chairs; {0} = number of chairs
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. Make the stage larger or the distances smaller."
+msgid_plural "Note: {0} chairs have less room than you chose. Make the stage larger or the distances smaller."
+msgstr[0] ""
+"Achtung: 1 Stuhl hat weniger Platz, als du gewählt hast. Mach die Bühne größer oder die Abstände "
+"kleiner."
+msgstr[1] ""
+"Achtung: {0} Stühle haben weniger Platz, als du gewählt hast. Mach die Bühne größer oder die "
+"Abstände kleiner."
 
 #, python-brace-format
 msgid "Arrangement “{0}” saved."
@@ -968,8 +1004,8 @@ msgid "align chairs"
 msgstr "Stühle ausrichten"
 
 #. Action that can be undone
-msgid "change the stage size"
-msgstr "Bühnengröße ändern"
+msgid "change the stage"
+msgstr "Bühne ändern"
 
 #. Action that can be undone
 msgid "add riser"

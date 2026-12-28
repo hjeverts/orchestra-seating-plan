@@ -16,7 +16,7 @@ from orchestra_seating.ui import pdf, stage, style, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
-from orchestra_seating.ui.stage_dialogs import RiserDialog, StageSizeDialog
+from orchestra_seating.ui.stage_dialogs import RiserDialog, StageDialog
 from orchestra_seating.ui.widgets import ElidedLabel
 
 LANGUAGES = ["en", "nl", "de"]
@@ -85,7 +85,7 @@ def test_a_chair_stays_on_the_stage_and_a_click_does_nothing(window, session):
     QTest.mouseClick(window.stage.viewport(), LEFT, pos=position(window, chair))
     assert not session.can_undo
     drag(window, position(window, chair), QPoint(-500, -500))
-    assert (chair.x, chair.y) == (30, 30)
+    assert (chair.x, chair.y) == (-70, -170), "in the corner of a stage of 14 by 9 metres"
 
 
 def drop(window, row, target):
@@ -411,8 +411,8 @@ def test_suggested_file_name():
 def test_dragging_a_riser(window, session):
     session.chairs.clear()
     session.add_riser(200, 100, 20)
-    start = window.stage.mapFromScene(QPointF(600, 50))
-    # To a place 1.03 m to the right and 2.98 m to the front: the riser goes in steps of 10 cm.
+    start = window.stage.mapFromScene(QPointF(600, -150))
+    # To a place 1.03 m to the right and 4.98 m to the front: the riser goes in steps of 10 cm.
     drag(window, start, window.stage.mapFromScene(QPointF(703, 348)))
     [riser] = session.stage.risers
     assert (riser.x, riser.y) == (600, 300)
@@ -420,7 +420,7 @@ def test_dragging_a_riser(window, session):
     assert window.stage.riser_item(0).toolTip() == "Riser of 2.0 × 1.0 m, 20 cm high"
 
     drag(window, window.stage.mapFromScene(QPointF(700, 350)), QPoint(5000, 5000))
-    assert (session.stage.risers[0].x, session.stage.risers[0].y) == (1000, 600), "it stays on the stage"
+    assert (session.stage.risers[0].x, session.stage.risers[0].y) == (1100, 600), "it stays on the stage"
     session.undo()
     assert window.stage.riser_item(0).pos() == QPointF(600, 300)
 
@@ -461,15 +461,17 @@ def test_changing_the_size_of_the_stage(window, session, monkeypatch, language):
     window.switch_language(language)
 
     def fill_in(dialog):
-        assert dialog.stage_width.text() == ("12.0 m" if language == "en" else "12,0 m")
+        assert dialog.stage_width.text() == ("14.0 m" if language == "en" else "14,0 m")
         dialog.stage_width.setValue(9)
         dialog.stage_depth.setValue(8.3)
+        dialog.row_spacing.setValue(110)
         dialog.save_button.click()
         return dialog.result()
 
-    monkeypatch.setattr(StageSizeDialog, "exec", fill_in)
-    window.stage_size_action.trigger()
-    assert (session.stage.width, session.stage.depth) == (900, 830)
+    monkeypatch.setattr(StageDialog, "exec", fill_in)
+    window.stage_action.trigger()
+    stage_now = session.stage
+    assert (stage_now.width, stage_now.depth, stage_now.chair_spacing, stage_now.row_spacing) == (900, 830, 80, 110)
     # Everything is in the picture, also the chairs that are now next to the stage.
     assert all(window.stage.sceneRect().contains(QPointF(c.x, c.y)) for c in session.chairs)
     assert window.stage._floor.rect().getRect() == (150, -130, 900, 830)

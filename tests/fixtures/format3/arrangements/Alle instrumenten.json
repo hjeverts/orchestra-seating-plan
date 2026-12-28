@@ -327,6 +327,8 @@
   "stage": {
     "width": 1200,
     "depth": 700,
+    "chairSpacing": 66,
+    "rowSpacing": 80,
     "risers": []
   },
   "customInstruments": []

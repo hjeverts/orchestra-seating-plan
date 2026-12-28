@@ -30,13 +30,16 @@ De **Rondleiding** in het menu Help wijst deze stappen aan in het venster zelf.
 
 ## Podium en podiumdelen
 
-- **Podiumgrootte…** stelt de breedte en diepte van het podium in. De dirigent staat altijd vooraan in het midden; het podium wordt groter of kleiner aan de zijkanten en de achterkant.
+- **Podium en afstanden…** stelt de breedte en diepte van het podium in. De dirigent staat altijd vooraan in het midden; het podium wordt groter of kleiner aan de zijkanten en de achterkant.
+- Daar stel je ook de afstanden in, van het midden van de ene stoel tot het midden van de volgende: standaard 80 cm in een rij en 120 cm tussen de rijen, met ruimte voor een lessenaar. **Stoelen uitlijnen**, een nieuwe stoel en de standaardopstellingen gebruiken die. Is het podium krap, kies dan kleinere afstanden.
 - **Raster (1 meter)**, in het menu Beeld, toont of verbergt de lijnen op het podium. De getallen zijn meters: onderaan vanaf het midden, links vanaf de voorkant. Zo vind je met een rolmaat de plek van elke stoel. Het raster staat ook in de PDF.
 - **Podiumdeel toevoegen…** zet een verhoging op het podium, met een breedte, diepte en hoogte. Sleep hem naar zijn plek. Klik er met rechts op om hem te wijzigen of te verwijderen, of om er nog zo een toe te voegen.
 
 Podiumdelen van dezelfde hoogte die tegen elkaar staan, zijn samen één vloer: een stoel mag op de naad staan. Liggen podiumdelen over elkaar, dan telt het hoogste.
 
-Een stoel met een rode rand staat niet helemaal op het podium, of over de rand van een podiumdeel. **Stoelen uitlijnen** lost dat op. Eén stoel neemt 60 bij 60 cm in.
+Een stoel met een rode rand staat niet helemaal op het podium, of over de rand van een podiumdeel. **Stoelen uitlijnen** lost dat op. Alleen de stoel zelf (60 bij 60 cm) hoeft op het podiumdeel te passen: de lessenaar mag er lager voor staan.
+
+Een opstelling uit versie 2.2 of ouder houdt de krappere afstanden waarmee hij gemaakt is, 66 en 80 cm, tot je ze zelf wijzigt.
 
 ## Instrumenten
 

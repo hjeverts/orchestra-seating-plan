@@ -30,13 +30,16 @@ Der **Rundgang** im Menü Hilfe zeigt diese Schritte im Fenster selbst.
 
 ## Bühne und Podeste
 
-- **Bühnengröße…** legt die Breite und Tiefe der Bühne fest. Der Dirigent steht immer vorne in der Mitte; die Bühne wird an den Seiten und hinten größer oder kleiner.
+- **Bühne und Abstände…** legt die Breite und Tiefe der Bühne fest. Der Dirigent steht immer vorne in der Mitte; die Bühne wird an den Seiten und hinten größer oder kleiner.
+- Dort stellst du auch die Abstände ein, von der Mitte eines Stuhls bis zur Mitte des nächsten: anfangs 80 cm in einer Reihe und 120 cm zwischen den Reihen, mit Platz für ein Notenpult. **Stühle ausrichten**, ein neuer Stuhl und die Standardaufstellungen verwenden sie. Ist die Bühne klein, wähle kleinere Abstände.
 - **Raster (1 Meter)**, im Menü Ansicht, zeigt oder versteckt die Linien auf der Bühne. Die Zahlen sind Meter: unten von der Mitte aus, links von vorne aus. So findest du mit einem Maßband den Platz jedes Stuhls. Das Raster steht auch in der PDF.
 - **Podest hinzufügen…** stellt eine Erhöhung auf die Bühne, mit Breite, Tiefe und Höhe. Ziehe sie an ihren Platz. Klicke mit rechts darauf, um sie zu ändern oder zu entfernen, oder um noch so eine hinzuzufügen.
 
 Podeste gleicher Höhe, die aneinander stehen, sind zusammen eine Fläche: Ein Stuhl darf auf der Fuge stehen. Liegen Podeste übereinander, zählt das höchste.
 
-Ein Stuhl mit rotem Rand steht nicht ganz auf der Bühne oder über der Kante eines Podests. **Stühle ausrichten** löst das. Ein Stuhl braucht 60 mal 60 cm.
+Ein Stuhl mit rotem Rand steht nicht ganz auf der Bühne oder über der Kante eines Podests. **Stühle ausrichten** löst das. Nur der Stuhl selbst (60 mal 60 cm) muss auf das Podest passen: Das Notenpult darf tiefer davor stehen.
+
+Eine Aufstellung aus Version 2.2 oder älter behält die kleineren Abstände, mit denen sie gemacht wurde, 66 und 80 cm, bis du sie änderst.
 
 ## Instrumente
 

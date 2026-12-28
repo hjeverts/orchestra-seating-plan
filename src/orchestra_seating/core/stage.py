@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The floor the chairs stand on: the size of the stage and the risers on it.
+"""The floor the chairs stand on: the size of the stage, the risers on it, and the room per chair.
 
 All sizes are in centimetres. The conductor always has the same coordinates, at the front in the
 middle: a wider stage grows to the left and the right, a deeper one to the back. So the chairs keep
@@ -8,6 +8,7 @@ their place around the conductor when the size of the stage changes, and coordin
 """
 
 import heapq
+import math
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
@@ -26,6 +27,20 @@ RISER_STEP = 10.0
 
 #: A new or shifted chair may not be closer than this to another chair.
 CLEARANCE = CHAIR_DIAMETER + 2
+
+#: From one chair to the next in a row, and from one row to the next, centre to centre. Until version
+#: 2.2 there was no choice; those arrangements keep the distances they were made with.
+OLD_CHAIR_SPACING, OLD_ROW_SPACING = 66.0, 80.0
+
+#: For new arrangements: with room for a music stand in front of every chair. Wenger, a maker of
+#: orchestra risers, counts on 32 inch (81 cm) per chair and has risers 4 feet (122 cm) deep.
+CHAIR_SPACING, ROW_SPACING = 80.0, 120.0
+
+MIN_SPACING, MAX_SPACING = 65.0, 200.0
+
+#: The part of the wanted distance that will do: chairs are in whole centimetres, and next to each other
+#: in an arc they are a little closer than along the arc.
+_ENOUGH = 0.96
 
 _EDGE = CHAIR_DIAMETER / 2
 
@@ -60,6 +75,8 @@ class Stage:
     #: Risers against each other with the same height are one floor. Where risers overlap, the
     #: highest one counts.
     risers: tuple[Riser, ...] = ()
+    chair_spacing: float = OLD_CHAIR_SPACING
+    row_spacing: float = OLD_ROW_SPACING
 
     @property
     def left(self) -> float:
@@ -79,6 +96,29 @@ class Stage:
 
     # --- Chairs on the stage -----------------------------------------------------------
 
+    @property
+    def has_old_spacing(self) -> bool:
+        """The distances of version 2.2 and earlier: chairs only have to stay clear of each other."""
+        return (self.chair_spacing, self.row_spacing) == (OLD_CHAIR_SPACING, OLD_ROW_SPACING)
+
+    def have_room(self, a: Point, b: Point) -> bool:
+        """Whether two chairs are far enough apart: beside each other by the distance between chairs,
+        and in front of each other by the distance between rows."""
+        apart = distance(a, b)
+        if self.has_old_spacing or apart < CLEARANCE:
+            return apart >= CLEARANCE
+        if apart >= max(self.chair_spacing, self.row_spacing):
+            return True
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        # "In front" is towards the conductor in an arc, and towards the audience in a straight row.
+        x, y = CONDUCTOR[0] - (a[0] + b[0]) / 2, CONDUCTOR[1] - (a[1] + b[1]) / 2
+        length = math.hypot(x, y)
+        to_front = [(0.0, 1.0)] + ([(x / length, y / length)] if length else [])
+        return any(
+            math.hypot((dx * fy - dy * fx) / self.chair_spacing, (dx * fx + dy * fy) / self.row_spacing) >= _ENOUGH
+            for fx, fy in to_front
+        )
+
     def fits(self, chair: Point) -> bool:
         """Whether a chair stands safely: fully on the stage, and not over the edge of a riser."""
         left, back, right, front = chair[0] - _EDGE, chair[1] - _EDGE, chair[0] + _EDGE, chair[1] + _EDGE
@@ -93,27 +133,36 @@ class Stage:
 
     def is_free(self, position: Point, chairs: Iterable[Point]) -> bool:
         """Whether a new chair can stand here: safely, not in front of or on the conductor, and
-        not overlapping another chair."""
+        with enough room to the other chairs."""
+        return self._is_possible(position) and all(self.have_room(position, p) for p in chairs)
+
+    def _is_possible(self, position: Point) -> bool:
         return (
             position[1] <= CONDUCTOR[1]
             and distance(position, CONDUCTOR) >= CHAIR_DIAMETER + 10
-            and all(distance(position, p) >= CLEARANCE for p in chairs)
             and self.fits(position)
         )
 
     def nearest_free(self, target: Point, chairs: Sequence[Point]) -> Point | None:
-        """The free place closest to ``target`` (in steps of 10); None if the stage is full."""
+        """The free place closest to ``target`` (in steps of 10); None if the stage is full.
+
+        If there is no place with enough room, it is one where the chair just fits.
+        """
         places = [
             (distance((x, y), target), x, y)
             for x in _steps(self.left, self.right)
             for y in _steps(self.back, self.front)
         ]
         heapq.heapify(places)
+        just_fits = None
         while places:
             _, x, y = heapq.heappop(places)
-            if self.is_free((x, y), chairs):
+            if not self._is_possible((x, y)) or any(distance((x, y), p) < CLEARANCE for p in chairs):
+                continue
+            if all(self.have_room((x, y), p) for p in chairs):
                 return x, y
-        return None
+            just_fits = just_fits or (x, y)
+        return just_fits
 
     def keep_on(self, chair: Point) -> Point:
         """The position, or the nearest one that is within the edges of the stage."""
@@ -126,7 +175,7 @@ class Stage:
 
     def resized(self, width: float, depth: float) -> "Stage":
         """The stage with another size; risers that would stick out move or become smaller."""
-        stage = Stage(width, depth)
+        stage = replace(self, width=width, depth=depth, risers=())
         return replace(stage, risers=tuple(stage.inside(r) for r in self.risers))
 
     def with_riser(self, riser: Riser, index: int | None = None) -> "Stage":
@@ -164,6 +213,10 @@ class Stage:
                 if inside and not any(r.overlaps(x, y, x + width, y + depth) for r in self.risers):
                     return x, y
         return CONDUCTOR[0] - width / 2, self.back
+
+
+#: The stage of a new arrangement: with these distances an orchestra needs more than 12 by 7 metres.
+NEW_STAGE = Stage(1400.0, 900.0, chair_spacing=CHAIR_SPACING, row_spacing=ROW_SPACING)
 
 
 def _covers(risers: Sequence[Riser], left: float, back: float, right: float, front: float) -> bool:

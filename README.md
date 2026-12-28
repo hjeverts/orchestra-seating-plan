@@ -45,8 +45,9 @@ er in het Nederlands, Engels en Duits.
   Losse stoelen blijven staan, tenzij ze over een andere stoel heen liggen. Een stoel die over de
   rand van het podium of een podiumdeel staat, schuift naar een veilige plek, zo veel mogelijk in
   zijn eigen rij.
-- **Podium**: met **Podiumgrootte…** geef je de breedte en diepte van het podium op (standaard 12 bij
-  7 meter). Een raster van 1 meter, ook in de PDF, laat zien waar elke stoel moet staan; **Beeld →
+- **Podium**: met **Podium en afstanden…** geef je de breedte en diepte van het podium op (standaard 14
+  bij 9 meter), en de afstand tussen stoelen (80 cm) en tussen rijen (120 cm, met ruimte voor een
+  lessenaar). Een opstelling uit versie 2.2 of ouder houdt haar eigen, krappere afstanden. Een raster van 1 meter, ook in de PDF, laat zien waar elke stoel moet staan; **Beeld →
   Raster (1 meter)** zet het uit.
 - **Podiumdelen**: met **Podiumdeel toevoegen…** maak je verhogingen, elk met een eigen breedte, diepte
   en hoogte. Sleep ze naar hun plek. Podiumdelen van dezelfde hoogte die tegen elkaar staan, vormen
@@ -140,7 +141,7 @@ met Engelse veldnamen en begint met een versienummer van het bestandsformaat:
   "name": "Concert voorjaar",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
-  "stage": { "width": 1200, "depth": 700, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
+  "stage": { "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
   "customInstruments": []
 }
 ```

@@ -24,13 +24,7 @@ from .geometry import (
     radius,
     rounded,
 )
-from .stage import CLEARANCE, Stage
-
-#: Distance between two neighbours in a row, centre to centre.
-_SPACING = CHAIR_DIAMETER + 6
-
-#: Distance between two rows, as in the standard arrangements.
-_ROW_SPACING = 80
+from .stage import Stage
 
 #: Extra "cost" of a place in a different row than the neighbours, in pixels.
 _ROW_CHANGE_PENALTY = 40
@@ -78,7 +72,7 @@ def find_place(chairs: Sequence[Point], neighbours: Collection[int], stage: Stag
     front_row = min(radius(p) for p in chairs) - 10
     options = [
         _Option(position, positions, cost(position, positions, in_row))
-        for position, in_row in _free_places(chairs, [chairs[i] for i in neighbours])
+        for position, in_row in _free_places(stage, chairs, [chairs[i] for i in neighbours])
         if stage.is_free(position, chairs) and radius(position) >= front_row
     ]
     options += [
@@ -105,14 +99,14 @@ def _shift_within_row(
     The rest of the row shifts left, right or both ways. The cost of such an option is, at this
     point, only the total shift of the existing chairs.
     """
-    for row in find_rows(chairs):
+    for row in find_rows(chairs, stage):
         if not any(i in neighbours for i in row.chairs):
             continue
 
         # Position along the row: x for a straight row, the angle for an arc.
         along = [p[0] if row.straight else angle(p) for p in chairs]
         order = sorted(row.chairs, key=lambda i: along[i])
-        step = _SPACING if row.straight else _SPACING / mean(radius(chairs[i]) for i in row.chairs)
+        step = stage.chair_spacing if row.straight else stage.chair_spacing / mean(radius(chairs[i]) for i in row.chairs)
         places = [k for k, i in enumerate(order) if i in neighbours]
 
         for insert_at in (places[0], places[-1] + 1):
@@ -164,16 +158,19 @@ def _shift(
     # to something may not get any closer to it.
     in_row = set(row.chairs)
     others = [p for i, p in enumerate(chairs) if i not in in_row]
-    if not stage.is_free(new_chair, others) or any(distance(new_chair, positions[i]) < _SPACING - 1 for i in order):
+    if not stage.is_free(new_chair, others) or any(distance(new_chair, positions[i]) < stage.chair_spacing - 1 for i in order):
         return None
     for i in order:
         if positions[i] == chairs[i]:
             continue
-        allowed = min([CLEARANCE, *(distance(chairs[i], p) for p in others)])
+        nearest = min((distance(chairs[i], p) for p in others), default=0)
         # A chair that already stood over an edge does not stop the others.
         falls_off = stage.fits(chairs[i]) and not stage.fits(positions[i])
         too_low = positions[i][1] > max(chairs[i][1], CONDUCTOR[1])
-        if falls_off or too_low or any(distance(positions[i], p) < allowed for p in others):
+        too_close = any(
+            distance(positions[i], p) < nearest and not stage.have_room(positions[i], p) for p in others
+        )
+        if falls_off or too_low or too_close:
             return None
 
     return _Option(new_chair, positions, sum(distance(chairs[i], positions[i]) for i in order))
@@ -189,42 +186,44 @@ def _move(p: Point, straight: bool, delta: float) -> Point:
 # --- Free places without shifting --------------------------------------------------
 
 
-def _free_places(chairs: Sequence[Point], neighbours: Sequence[Point]) -> Iterator[tuple[Point, bool]]:
+def _free_places(
+    stage: Stage, chairs: Sequence[Point], neighbours: Sequence[Point]
+) -> Iterator[tuple[Point, bool]]:
     """Places next to each neighbour, with whether they are in the same row.
 
     First right next to the neighbour in its own row, then in the rows in front and behind.
     """
     for neighbour in neighbours:
         x, y = neighbour
-        straight = _in_straight_row(neighbour, chairs)
+        straight = _in_straight_row(stage, neighbour, chairs)
         own_radius, own_angle = radius(neighbour), angle(neighbour)
 
         if straight or own_radius:
             for k in (1, 2, 3):
                 for side in (-1, 1):
-                    offset = side * k * _SPACING
+                    offset = side * k * stage.chair_spacing
                     yield (x + offset, y) if straight else on_arc(own_radius, own_angle + offset / own_radius), True
 
         for row in (-1, 1):
-            row_radius = own_radius + row * _ROW_SPACING
+            row_radius = own_radius + row * stage.row_spacing
             if not straight and row_radius < CHAIR_DIAMETER:
                 continue
             for step in (-1, -0.5, 0, 0.5, 1):
-                offset = step * _SPACING
+                offset = step * stage.chair_spacing
                 yield (
-                    (x + offset, y - row * _ROW_SPACING)
+                    (x + offset, y - row * stage.row_spacing)
                     if straight
                     else on_arc(row_radius, own_angle + offset / row_radius)
                 ), False
 
 
-def _in_straight_row(chair: Point, chairs: Sequence[Point]) -> bool:
+def _in_straight_row(stage: Stage, chair: Point, chairs: Sequence[Point]) -> bool:
     """Whether the chair stands in a straight row (e.g. a big band).
 
     That is: at least two other chairs right next to it at exactly the same height, which never
     happens in an arc.
     """
-    near = [p for p in chairs if abs(p[1] - chair[1]) < 3 and abs(p[0] - chair[0]) < 2.5 * _SPACING]
+    near = [p for p in chairs if abs(p[1] - chair[1]) < 3 and abs(p[0] - chair[0]) < 2.5 * stage.chair_spacing]
     return len(near) >= 3
 
 

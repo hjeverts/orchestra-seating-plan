@@ -95,7 +95,7 @@ def test_positions_keep_their_decimals():
 
 def test_reads_the_stage_and_risers(fixtures):
     arrangement = seating_file.read_arrangement(text(fixtures / "format3/arrangements/Podium.json"))
-    assert arrangement.stage == Stage(1000, 850, (Riser(200, -150, 800, 200, 40), Riser(200, 50, 400, 100, 20)))
+    assert arrangement.stage == Stage(1000, 850, (Riser(200, -150, 800, 200, 40), Riser(200, 50, 400, 100, 20)), 80, 110)
 
 
 def test_empty_fields_get_their_default():

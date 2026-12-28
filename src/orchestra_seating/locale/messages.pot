@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 12:17+0100\n"
+"POT-Creation-Date: 2026-12-28 12:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -97,11 +97,11 @@ msgstr ""
 msgid "Manage instruments…"
 msgstr ""
 
-msgid "Stage size…"
+msgid "Stage and distances…"
 msgstr ""
 
 #. Tooltip
-msgid "Set the width and depth of the stage"
+msgid "Set the size of the stage and the distances between the chairs"
 msgstr ""
 
 #. A riser is a raised platform on the stage, for a row of players to sit higher
@@ -159,7 +159,7 @@ msgctxt "toolbar"
 msgid "Instruments"
 msgstr ""
 
-#. Below an icon in the toolbar, short for “Stage size”
+#. Below an icon in the toolbar, short for “Stage and distances”
 msgctxt "toolbar"
 msgid "Stage"
 msgstr ""
@@ -267,10 +267,21 @@ msgid "Remove riser"
 msgstr ""
 
 #. Window title
-msgid "Stage size"
+msgid "Stage and distances"
 msgstr ""
 
-msgid "The stage grows or shrinks at the sides and the back. The chairs stay where they are."
+msgid ""
+"The stage grows or shrinks at the sides and the back. The distances are from the middle of one "
+"chair to the middle of the next; the one between rows includes the music stands. The chairs stay "
+"where they are until you choose “Align chairs”."
+msgstr ""
+
+#. Label: the distance between two chairs in a row
+msgid "Between chairs"
+msgstr ""
+
+#. Label: the distance between one row of chairs and the next
+msgid "Between rows"
 msgstr ""
 
 #. Window title
@@ -784,7 +795,7 @@ msgstr ""
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr ""
 
-msgid "The size of the stage has been changed."
+msgid "The stage has been changed."
 msgstr ""
 
 msgid "Riser added; drag it to the right place."
@@ -810,6 +821,20 @@ msgstr[1] ""
 #, python-brace-format
 msgid "Note: there is no room on the stage for 1 chair."
 msgid_plural "Note: there is no room on the stage for {0} chairs."
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart."
+msgid_plural "Note: {0} chairs have less room than you chose. “Align chairs” puts the chairs further apart."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Message after aligning the chairs; {0} = number of chairs
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. Make the stage larger or the distances smaller."
+msgid_plural "Note: {0} chairs have less room than you chose. Make the stage larger or the distances smaller."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -933,7 +958,7 @@ msgid "align chairs"
 msgstr ""
 
 #. Action that can be undone
-msgid "change the stage size"
+msgid "change the stage"
 msgstr ""
 
 #. Action that can be undone

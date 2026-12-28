@@ -5,7 +5,9 @@
 Chairs that stand close together on (roughly) the same arc around the conductor form a row; that
 row is put on a single arc with equal spacing, keeping the outer chairs and the order as they
 were. Straight rows (e.g. a big band) are handled the same way, but horizontally. Loose chairs
-stay where they are, unless they overlap another chair.
+stay where they are, unless they overlap another chair or have less room than the user chose.
+
+Rows that are closer together than the distance the user chose move to the back.
 
 After that no chair may stand over the edge of the stage or a riser. A row where that happens keeps
 its shape and order: its chairs move along the row, to one side of the edge, or the whole row moves a
@@ -38,11 +40,11 @@ _MAX_ROUNDS = 8
 #: Chairs closer together than this belong to the same row.
 _NEIGHBOUR_DISTANCE = CHAIR_DIAMETER * 1.9
 
+#: The same, as part of the distance between chairs, if that is large.
+_NEIGHBOUR_SHARE = 1.4
+
 #: How far chairs in one row may deviate from the arc (or straight line).
 _ROW_TOLERANCE = 25
-
-#: Smallest distance between two chairs in a row, centre to centre.
-_MIN_SPACING = CHAIR_DIAMETER + 6
 
 #: How far a whole row may move to the front or the back to stay clear of an edge.
 _MAX_ROW_SHIFT = 60
@@ -77,12 +79,12 @@ def align(chairs: Sequence[Point], stage: Stage = Stage()) -> list[Point]:
 def _align_once(chairs: Sequence[Point], stage: Stage) -> tuple[list[Point], bool]:
     """The new positions, and whether chairs had to move away from an edge."""
     positions = list(chairs)
-    rows = find_rows(chairs)
-    for row in rows:
+    rows = find_rows(chairs, stage)
+    for row, line in zip(rows, _lines(chairs, rows, stage), strict=True):
         if row.straight:
-            _align_straight(chairs, positions, row.chairs, stage)
+            _align_straight(chairs, positions, row.chairs, line, stage)
         else:
-            _align_arc(chairs, positions, row.chairs, stage)
+            _align_arc(chairs, positions, row.chairs, line, stage)
 
     _push_loose_chairs(positions, {i for row in rows for i in row.chairs}, stage)
     positions = [rounded(p) for p in positions]
@@ -102,14 +104,25 @@ def chairs_without_room(aligned: Sequence[Point], stage: Stage) -> int:
     return len(aligned) - len(kept)
 
 
-def find_rows(chairs: Sequence[Point]) -> list[Row]:
+def cramped_chairs(aligned: Sequence[Point], stage: Stage) -> int:
+    """After aligning: how many chairs have less room than the user chose."""
+    if stage.has_old_spacing:
+        return 0
+    return sum(
+        any(i != j and not stage.have_room(p, other) for j, other in enumerate(aligned))
+        for i, p in enumerate(aligned)
+    )
+
+
+def find_rows(chairs: Sequence[Point], stage: Stage = Stage()) -> list[Row]:
     """Finds arcs (same distance to the conductor) and straight rows (same height).
 
     At the sides of an arc layout, chairs from different arcs are also at the same height; so per
     chair the largest row wins, and with equal size the arc.
     """
-    arcs = _find_connected(chairs, lambda a, b: abs(radius(a) - radius(b)) < _ROW_TOLERANCE)
-    lines = _find_connected(chairs, lambda a, b: abs(a[1] - b[1]) < _ROW_TOLERANCE)
+    near = max(_NEIGHBOUR_DISTANCE, _NEIGHBOUR_SHARE * stage.chair_spacing)
+    arcs = _find_connected(chairs, near, lambda a, b: abs(radius(a) - radius(b)) < _ROW_TOLERANCE)
+    lines = _find_connected(chairs, near, lambda a, b: abs(a[1] - b[1]) < _ROW_TOLERANCE)
     candidates = [Row(chairs, False) for chairs in arcs] + [Row(chairs, True) for chairs in lines]
     candidates.sort(key=lambda row: (-len(row.chairs), row.straight))
 
@@ -122,7 +135,9 @@ def find_rows(chairs: Sequence[Point]) -> list[Row]:
     return chosen
 
 
-def _find_connected(chairs: Sequence[Point], in_line: Callable[[Point, Point], bool]) -> list[list[int]]:
+def _find_connected(
+    chairs: Sequence[Point], near: float, in_line: Callable[[Point, Point], bool]
+) -> list[list[int]]:
     """Groups of two or more chairs linked through neighbours (close together and in line)."""
     parent = list(range(len(chairs)))
 
@@ -135,7 +150,7 @@ def _find_connected(chairs: Sequence[Point], in_line: Callable[[Point, Point], b
     for i, a in enumerate(chairs):
         for j in range(i + 1, len(chairs)):
             b = chairs[j]
-            if distance(a, b) < _NEIGHBOUR_DISTANCE and in_line(a, b):
+            if distance(a, b) < near and in_line(a, b):
                 parent[root(i)] = root(j)
 
     groups: dict[int, list[int]] = {}
@@ -144,13 +159,44 @@ def _find_connected(chairs: Sequence[Point], in_line: Callable[[Point, Point], b
     return [group for group in groups.values() if len(group) >= 2]
 
 
-def _align_arc(chairs: Sequence[Point], positions: list[Point], row: list[int], stage: Stage) -> None:
+def _lines(chairs: Sequence[Point], rows: Sequence[Row], stage: Stage) -> list[float]:
+    """The radius of each arc and the height of each straight row.
+
+    That is where the row is now, or further to the back if it is too close to the row before it.
+    """
+    lines = [median(chairs[i][1] if row.straight else radius(chairs[i]) for i in row.chairs) for row in rows]
+    if stage.has_old_spacing:
+        return lines
+
+    # As distances to the front, so both kinds of rows work the same. Arcs and straight rows do not
+    # push each other: which one is in front is not always clear.
+    for straight in (False, True):
+        done: list[tuple[float, float, float]] = []
+        sign = -1 if straight else 1
+        for k in sorted((k for k, row in enumerate(rows) if row.straight == straight), key=lambda k: sign * lines[k]):
+            along = [chairs[i][0] if straight else angle(chairs[i]) for i in rows[k].chairs]
+            line = sign * lines[k]
+            if not straight:
+                # A half circle has to be long enough for all chairs.
+                line = max(line, stage.chair_spacing * (len(along) - 1) / math.pi)
+            edge = stage.chair_spacing / 2 / (1 if straight else max(line, 1))
+            low, high = min(along) - edge, max(along) + edge
+            for other, other_low, other_high in done:
+                if low < other_high and other_low < high:
+                    line = max(line, other + stage.row_spacing)
+            done.append((line, low, high))
+            lines[k] = sign * line
+    return lines
+
+
+def _align_arc(
+    chairs: Sequence[Point], positions: list[Point], row: list[int], row_radius: float, stage: Stage
+) -> None:
     order = sorted(row, key=lambda i: angle(chairs[i]))
-    row_radius = median(radius(chairs[i]) for i in row)
     start, end = angle(chairs[order[0]]), angle(chairs[order[-1]])
 
     # Too tight? Then widen the row around its middle, but not past the conductor.
-    needed = _MIN_SPACING / row_radius * (len(order) - 1) if row_radius else math.inf
+    needed = stage.chair_spacing / row_radius * (len(order) - 1) if row_radius else math.inf
     if end - start < needed:
         start, end = _widen(start, end, needed, 0, math.pi)
 
@@ -159,12 +205,13 @@ def _align_arc(chairs: Sequence[Point], positions: list[Point], row: list[int], 
         positions[i] = stage.keep_on(on_arc(row_radius, start + k * step))
 
 
-def _align_straight(chairs: Sequence[Point], positions: list[Point], row: list[int], stage: Stage) -> None:
+def _align_straight(
+    chairs: Sequence[Point], positions: list[Point], row: list[int], y: float, stage: Stage
+) -> None:
     order = sorted(row, key=lambda i: chairs[i][0])
-    y = median(chairs[i][1] for i in row)
     start, end = chairs[order[0]][0], chairs[order[-1]][0]
 
-    needed = _MIN_SPACING * (len(order) - 1)
+    needed = stage.chair_spacing * (len(order) - 1)
     if end - start < needed:
         start, end = _widen(start, end, needed, stage.left + CHAIR_DIAMETER / 2, stage.right - CHAIR_DIAMETER / 2)
 
@@ -231,7 +278,7 @@ def _keep_from_falling(positions: list[Point], rows: Sequence[Row], stage: Stage
     in_row = {i for row in rows for i in row.chairs}
     for i, p in enumerate(positions):
         if i not in in_row:
-            if can_stay([p]):
+            if can_stay([p]) and (stage.has_old_spacing or all(stage.have_room(p, other) for other in kept)):
                 kept.append(p)
             else:
                 homeless.append(i)
@@ -269,8 +316,11 @@ def _fit_row(positions: Sequence[Point], row: Row, others: Sequence[Point], stag
     wanted = [along[i] for i in order]
     line = median(positions[i][1] if row.straight else radius(positions[i]) for i in order)
 
-    # As much space as in other rows, or if that is not possible just enough.
-    for spacing in (_MIN_SPACING, CLEARANCE):
+    # With the distances the user chose, or if that is not possible just enough.
+    for spacing, has_room in (
+        (stage.chair_spacing, stage.have_room),
+        (CLEARANCE, lambda a, b: distance(a, b) >= CLEARANCE),
+    ):
         best: list[Point] | None = None
         best_cost = math.inf
         for shift in sorted(range(-_MAX_ROW_SHIFT, _MAX_ROW_SHIFT + 1, 10), key=abs):
@@ -279,7 +329,7 @@ def _fit_row(positions: Sequence[Point], row: Row, others: Sequence[Point], stag
                 break
             if not row.straight and line + shift < CHAIR_DIAMETER:
                 continue
-            free = _free_places_in_row(row.straight, line + shift, wanted, others, stage)
+            free = _free_places_in_row(row.straight, line + shift, wanted, others, stage, has_room)
             # From here on everything is in centimetres along the row.
             scale = 1 if row.straight else line + shift
             found = _spread([w * scale for w in wanted], [a * scale for a, _ in free], spacing)
@@ -292,7 +342,12 @@ def _fit_row(positions: Sequence[Point], row: Row, others: Sequence[Point], stag
 
 
 def _free_places_in_row(
-    straight: bool, line: float, wanted: Sequence[float], others: Sequence[Point], stage: Stage
+    straight: bool,
+    line: float,
+    wanted: Sequence[float],
+    others: Sequence[Point],
+    stage: Stage,
+    has_room: Callable[[Point, Point], bool],
 ) -> list[tuple[float, Point]]:
     """All places in a row (each with its position along the row) where a chair can stand safely.
 
@@ -310,7 +365,7 @@ def _free_places_in_row(
         if (
             stage.fits(p)
             and distance(p, CONDUCTOR) >= CHAIR_DIAMETER + 10
-            and all(distance(p, other) >= CLEARANCE for other in others)
+            and all(has_room(p, other) for other in others)
         ):
             result.append((place, p))
     return result

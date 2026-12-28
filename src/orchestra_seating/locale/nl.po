@@ -99,12 +99,12 @@ msgstr ""
 msgid "Manage instruments…"
 msgstr "Instrumenten beheren…"
 
-msgid "Stage size…"
-msgstr "Podiumgrootte…"
+msgid "Stage and distances…"
+msgstr "Podium en afstanden…"
 
 #. Tooltip
-msgid "Set the width and depth of the stage"
-msgstr "De breedte en diepte van het podium instellen"
+msgid "Set the size of the stage and the distances between the chairs"
+msgstr "De grootte van het podium en de afstanden tussen de stoelen instellen"
 
 #. A riser is a raised platform on the stage, for a row of players to sit higher
 msgid "Add riser…"
@@ -161,7 +161,7 @@ msgctxt "toolbar"
 msgid "Instruments"
 msgstr "Instrumenten"
 
-#. Below an icon in the toolbar, short for “Stage size”
+#. Below an icon in the toolbar, short for “Stage and distances”
 msgctxt "toolbar"
 msgid "Stage"
 msgstr "Podium"
@@ -273,11 +273,25 @@ msgid "Remove riser"
 msgstr "Podiumdeel verwijderen"
 
 #. Window title
-msgid "Stage size"
-msgstr "Podiumgrootte"
+msgid "Stage and distances"
+msgstr "Podium en afstanden"
 
-msgid "The stage grows or shrinks at the sides and the back. The chairs stay where they are."
-msgstr "Het podium wordt groter of kleiner aan de zijkanten en de achterkant. De stoelen blijven staan."
+msgid ""
+"The stage grows or shrinks at the sides and the back. The distances are from the middle of one "
+"chair to the middle of the next; the one between rows includes the music stands. The chairs stay "
+"where they are until you choose “Align chairs”."
+msgstr ""
+"Het podium wordt groter of kleiner aan de zijkanten en de achterkant. De afstanden zijn van het "
+"midden van de ene stoel tot het midden van de volgende; in die tussen de rijen is de lessenaar "
+"meegerekend. De stoelen blijven staan tot je “Stoelen uitlijnen” kiest."
+
+#. Label: the distance between two chairs in a row
+msgid "Between chairs"
+msgstr "Tussen stoelen"
+
+#. Label: the distance between one row of chairs and the next
+msgid "Between rows"
+msgstr "Tussen rijen"
 
 #. Window title
 msgid "Riser"
@@ -816,8 +830,8 @@ msgstr "Geen vrije stoel voor het eigen instrument van: {0}."
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr "Stoelen uitgelijnd. Niet tevreden? Gebruik Ongedaan maken."
 
-msgid "The size of the stage has been changed."
-msgstr "De grootte van het podium is gewijzigd."
+msgid "The stage has been changed."
+msgstr "Het podium is gewijzigd."
 
 msgid "Riser added; drag it to the right place."
 msgstr "Podiumdeel toegevoegd; sleep het naar de juiste plek."
@@ -844,6 +858,28 @@ msgid "Note: there is no room on the stage for 1 chair."
 msgid_plural "Note: there is no room on the stage for {0} chairs."
 msgstr[0] "Let op: er is op het podium geen plaats voor 1 stoel."
 msgstr[1] "Let op: er is op het podium geen plaats voor {0} stoelen."
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart."
+msgid_plural "Note: {0} chairs have less room than you chose. “Align chairs” puts the chairs further apart."
+msgstr[0] ""
+"Let op: 1 stoel heeft minder ruimte dan je hebt gekozen. “Stoelen uitlijnen” zet de stoelen "
+"verder uit elkaar."
+msgstr[1] ""
+"Let op: {0} stoelen hebben minder ruimte dan je hebt gekozen. “Stoelen uitlijnen” zet de stoelen "
+"verder uit elkaar."
+
+#. Message after aligning the chairs; {0} = number of chairs
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. Make the stage larger or the distances smaller."
+msgid_plural "Note: {0} chairs have less room than you chose. Make the stage larger or the distances smaller."
+msgstr[0] ""
+"Let op: 1 stoel heeft minder ruimte dan je hebt gekozen. Maak het podium groter of de afstanden "
+"kleiner."
+msgstr[1] ""
+"Let op: {0} stoelen hebben minder ruimte dan je hebt gekozen. Maak het podium groter of de "
+"afstanden kleiner."
 
 #, python-brace-format
 msgid "Arrangement “{0}” saved."
@@ -965,8 +1001,8 @@ msgid "align chairs"
 msgstr "stoelen uitlijnen"
 
 #. Action that can be undone
-msgid "change the stage size"
-msgstr "podiumgrootte wijzigen"
+msgid "change the stage"
+msgstr "podium wijzigen"
 
 #. Action that can be undone
 msgid "add riser"

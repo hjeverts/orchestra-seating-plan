@@ -62,7 +62,13 @@ def test_reading_and_converting_files(case):
     else:
         assert result.pop("formatVersion") == 3
         if "chairs" in result:
-            assert result.pop("stage") == {"width": 1200, "depth": 700, "risers": []}
+            assert result.pop("stage") == {
+                "width": 1200,
+                "depth": 700,
+                "chairSpacing": 66,
+                "rowSpacing": 80,
+                "risers": [],
+            }
         written = case["written"]
         assert written.pop("formatVersion") == 2
         assert result == written
