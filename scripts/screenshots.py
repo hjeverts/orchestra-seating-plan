@@ -63,7 +63,8 @@ def main() -> None:
                 sys.exit(f"Could not write {picture}")
             print(picture)
             if folder:
-                plan = pdf.seating_plan(window.stage.scene(), session.name, session.summary())
+                with window.stage.on_paper() as scene:
+                    plan = pdf.seating_plan(scene, session.name, session.summary())
                 (folder / f"seating-plan.{language.code}.pdf").write_bytes(plan)
                 members = pdf.member_list(session.member_list(), session.name)
                 (folder / f"member-list.{language.code}.pdf").write_bytes(members)
