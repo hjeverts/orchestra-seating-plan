@@ -24,6 +24,7 @@ Der **Rundgang** im Menü Hilfe zeigt diese Schritte im Fenster selbst.
 
 - **Hinzufügen:** Wähle unten links ein Instrument und, wenn du möchtest, eine Stimme wie 1, 2 oder Solo. Wähle dann **Stuhl hinzufügen**. Der neue Stuhl kommt zu den Stühlen desselben Instruments.
 - **Verschieben:** Ziehe einen Stuhl an eine andere Stelle.
+- **Mehrere zugleich:** Ziehe von einer leeren Stelle aus einen Rahmen um Stühle und Instrumente, oder klicke sie mit gedrückter Strg-Taste an (auf einem Mac: Cmd). Ziehe eines davon und der Rest geht mit. Mit den Pfeiltasten verschiebst du die Auswahl um 5 cm, mit Umschalt um 1 cm. Entf entfernt die Auswahl und Esc hebt sie auf. Beginnt der Rahmen auf einem Podest, halte Umschalt gedrückt. Podeste selbst gehen nicht mit.
 - **Leeren oder entfernen:** Klicke mit rechts auf einen Stuhl und wähle **Stuhl leeren** oder **Stuhl entfernen**.
 
 **Stühle ausrichten** verteilt die Stühle in jeder Reihe gleichmäßig. Die Reihenfolge und die äußeren Stühle bleiben gleich. Steht ein Stuhl über der Kante der Bühne oder eines Podests, rückt er an einen sicheren Platz, möglichst in seiner eigenen Reihe.

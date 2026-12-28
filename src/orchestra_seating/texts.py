@@ -146,6 +146,8 @@ OBJECT_ROTATE_HANDLE = T("Drag to rotate")
 OBJECT_FACE_CONDUCTOR = T("Turn towards the conductor")
 # Translators: Context menu of an object: turns it an eighth of a circle
 OBJECT_ROTATE = T("Rotate 45°")
+# Translators: Context menu of several selected chairs and instruments
+SELECTION_REMOVE = T("Remove selection")
 # Translators: Context menu of an object
 OBJECT_REMOVE = T("Remove object")
 
@@ -471,6 +473,15 @@ CHAIRS_NO_ROOM = TN(
     "Note: there is no room on the stage for 1 chair.",
     "Note: there is no room on the stage for {0} chairs.",
 )
+# Translators: {0} = number of chairs, instruments and obstacles
+SELECTION_MADE = TN(
+    "{0} item selected. Drag it or use the arrow keys to move it; Delete removes it.",
+    "{0} items selected. Drag one of them or use the arrow keys to move them together; Delete removes them.",
+)
+# Translators: {0} = number of chairs, instruments and obstacles
+SELECTION_MOVED = TN("{0} item moved.", "{0} items moved together.")
+# Translators: {0} = number of chairs, instruments and obstacles
+SELECTION_REMOVED = TN("{0} item removed.", "{0} items removed together.")
 # Translators: {0} = number of chairs. “Align chairs” is the name of the menu item
 CHAIRS_CRAMPED = TN(
     "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart.",
@@ -527,6 +538,10 @@ ACTION_ADD_CHAIR = T("add chair")
 ACTION_REMOVE_CHAIR = T("remove chair")
 # Translators: Action that can be undone
 ACTION_MOVE_CHAIR = T("move chair")
+# Translators: Action that can be undone: several chairs and instruments at once
+ACTION_MOVE_SELECTION = T("move selection")
+# Translators: Action that can be undone: several chairs and instruments at once
+ACTION_REMOVE_SELECTION = T("remove selection")
 # Translators: Action that can be undone; {0} = musician
 ACTION_CLEAR_CHAIR = T("empty chair ({0})")
 # Translators: Action that can be undone

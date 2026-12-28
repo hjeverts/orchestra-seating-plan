@@ -304,6 +304,10 @@ msgstr "Naar de dirigent draaien"
 msgid "Rotate 45°"
 msgstr "45° draaien"
 
+#. Context menu of several selected chairs and instruments
+msgid "Remove selection"
+msgstr "Selectie verwijderen"
+
 #. Context menu of an object
 msgid "Remove object"
 msgstr "Voorwerp verwijderen"
@@ -938,6 +942,33 @@ msgid_plural "Note: there is no room on the stage for {0} chairs."
 msgstr[0] "Let op: er is op het podium geen plaats voor 1 stoel."
 msgstr[1] "Let op: er is op het podium geen plaats voor {0} stoelen."
 
+#. {0} = number of chairs, instruments and obstacles
+#, python-brace-format
+msgid "{0} item selected. Drag it or use the arrow keys to move it; Delete removes it."
+msgid_plural ""
+"{0} items selected. Drag one of them or use the arrow keys to move them together; Delete removes "
+"them."
+msgstr[0] ""
+"{0} onderdeel geselecteerd. Sleep het of gebruik de pijltjestoetsen om het te verplaatsen; Delete"
+" verwijdert het."
+msgstr[1] ""
+"{0} onderdelen geselecteerd. Sleep er een of gebruik de pijltjestoetsen om ze samen te "
+"verplaatsen; Delete verwijdert ze."
+
+#. {0} = number of chairs, instruments and obstacles
+#, python-brace-format
+msgid "{0} item moved."
+msgid_plural "{0} items moved together."
+msgstr[0] "{0} onderdeel verplaatst."
+msgstr[1] "{0} onderdelen samen verplaatst."
+
+#. {0} = number of chairs, instruments and obstacles
+#, python-brace-format
+msgid "{0} item removed."
+msgid_plural "{0} items removed together."
+msgstr[0] "{0} onderdeel verwijderd."
+msgstr[1] "{0} onderdelen samen verwijderd."
+
 #. {0} = number of chairs. “Align chairs” is the name of the menu item
 #, python-brace-format
 msgid "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart."
@@ -1061,6 +1092,14 @@ msgstr "stoel verwijderen"
 #. Action that can be undone
 msgid "move chair"
 msgstr "stoel verplaatsen"
+
+#. Action that can be undone: several chairs and instruments at once
+msgid "move selection"
+msgstr "selectie verplaatsen"
+
+#. Action that can be undone: several chairs and instruments at once
+msgid "remove selection"
+msgstr "selectie verwijderen"
 
 #. Action that can be undone; {0} = musician
 #, python-brace-format

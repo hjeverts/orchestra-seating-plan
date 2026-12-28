@@ -52,6 +52,8 @@ er in het Nederlands, Engels en Duits.
 - **Podiumdelen**: met **Podiumdeel toevoegen…** maak je verhogingen, elk met een eigen breedte, diepte
   en hoogte. Sleep ze naar hun plek. Podiumdelen van dezelfde hoogte die tegen elkaar staan, vormen
   samen één vloer. Een stoel die over een rand staat, krijgt een rode rand.
+- **Meer tegelijk verplaatsen**: trek een kader om stoelen en instrumenten, of klik ze aan met Ctrl
+  (op een Mac: Cmd). Sleep er dan een, of gebruik de pijltjestoetsen; Delete verwijdert ze.
 - **Grote instrumenten en obstakels**: **Voorwerp toevoegen** zet pauken, een drumstel, grote trom,
   buisklokken, marimba, vibrafoon, xylofoon, klokkenspel, trap, kolom of een obstakel met eigen tekst op
   het podium.

@@ -8,7 +8,7 @@ can be undone.
 
 import re
 from collections import deque
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from copy import deepcopy
 from dataclasses import replace
 from functools import cmp_to_key
@@ -75,6 +75,10 @@ class Session(QObject):
         super().__init__()
         self._store = store
         self._history: deque[_Remembered] = deque(maxlen=MAX_UNDO)
+        #: The last message about what is selected.
+        self._selected_message = ""
+        #: The action in the history that later steps with the keyboard belong to, and what they move.
+        self._last_steps: tuple[_Remembered, tuple[frozenset[UUID], frozenset[int]]] | None = None
         self._default_name = tr(texts.MAIN_DEFAULT_NAME)
         self.catalog = InstrumentCatalog()
         self.name = self._default_name
@@ -343,6 +347,71 @@ class Session(QObject):
         self._remember(texts.ACTION_REMOVE_CHAIR)
         self.chairs.remove(self.chair(chair_id))
         self.changed.emit()
+
+    # --- Several chairs and objects at once ----------------------------------------------
+
+    def limit_move(self, chair_ids: Collection[UUID], objects: Collection[int], dx: float, dy: float) -> Point:
+        """The part of a move, in whole centimetres, with which all of them stay on the stage."""
+        chairs = [(c.x, c.y) for c in self.chairs if c.id in chair_ids]
+        dx, dy = self.stage.limit_move(chairs, [self.stage.objects[i] for i in objects], round(dx), round(dy))
+        # Towards zero, so a chair does not end up over the edge.
+        return float(int(dx)), float(int(dy))
+
+    def move_together(
+        self, chair_ids: Collection[UUID], objects: Collection[int], dx: float, dy: float, in_steps: bool = False
+    ) -> None:
+        """Moves chairs and objects by the same distance.
+
+        ``in_steps``: with the keyboard; the steps that follow each other are one action for "Undo".
+        """
+        dx, dy = self.limit_move(chair_ids, objects, dx, dy)
+        if not (dx or dy):
+            return
+        selection = frozenset(chair_ids), frozenset(objects)
+        if not (in_steps and self._is_next_step(selection)):
+            self._remember(texts.ACTION_MOVE_SELECTION)
+        self._last_steps = (self._history[-1], selection) if in_steps else None
+
+        for chair in self.chairs:
+            if chair.id in chair_ids:
+                chair.x, chair.y = chair.x + dx, chair.y + dy
+        self.stage = replace(
+            self.stage,
+            objects=tuple(
+                replace(o, x=o.x + dx, y=o.y + dy) if i in objects else o for i, o in enumerate(self.stage.objects)
+            ),
+        )
+        self.changed.emit()
+        if not self._say_unsafe_chairs():
+            count = len(chair_ids) + len(objects)
+            self._say(texts.SELECTION_MOVED, count, count=count)
+
+    def _is_next_step(self, selection: tuple[frozenset[UUID], frozenset[int]]) -> bool:
+        if not self._history or self._last_steps is None:
+            return False
+        action, moved = self._last_steps
+        return action is self._history[-1] and moved == selection
+
+    def remove_together(self, chair_ids: Collection[UUID], objects: Collection[int]) -> None:
+        count = len(chair_ids) + len(objects)
+        if not count:
+            return
+        self._remember(texts.ACTION_REMOVE_SELECTION)
+        self.chairs = [c for c in self.chairs if c.id not in chair_ids]
+        self.stage = replace(
+            self.stage, objects=tuple(o for i, o in enumerate(self.stage.objects) if i not in objects)
+        )
+        self.changed.emit()
+        self._say(texts.SELECTION_REMOVED, count, count=count)
+
+    def say_selected(self, count: int) -> None:
+        if count:
+            self._say(texts.SELECTION_MADE, count, count=count)
+            self._selected_message = self.message
+        elif self.message == self._selected_message:
+            # It is no longer true.
+            self.message = self._selected_message = ""
+            self.message_changed.emit("")
 
     def standard_arrangement(self, orchestra: OrchestraType) -> None:
         self._remember(texts.ACTION_STANDARD_ARRANGEMENT)
