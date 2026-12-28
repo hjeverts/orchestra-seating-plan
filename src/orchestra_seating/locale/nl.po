@@ -252,6 +252,13 @@ msgstr ""
 "Er bestaat al een opstelling \"{0}\". Wil je die overschrijven, of de geïmporteerde opstelling "
 "opslaan als \"{1}\"?"
 
+#. {0} = existing name, {1} = suggested new name
+#, python-brace-format
+msgid ""
+"There is already another arrangement “{0}”. Do you want to overwrite it, or save this one as "
+"“{1}”?"
+msgstr "Er is al een andere opstelling “{0}”. Wil je die overschrijven, of deze opslaan als “{1}”?"
+
 msgid "Overwrite"
 msgstr "Overschrijven"
 

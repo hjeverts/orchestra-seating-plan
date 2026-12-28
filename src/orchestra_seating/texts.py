@@ -127,13 +127,17 @@ DATE_FORMAT = T("d MMMM yyyy")
 # Translators: Window title
 EDIT_MUSICIAN_TITLE = T("Edit musician")
 
-# --- Importing an arrangement with a name that exists ---
+# --- Saving or importing an arrangement with a name that exists ---
 
 # Translators: Window title
 NAME_EXISTS_TITLE = T("Arrangement already exists")
 # Translators: {0} = existing name, {1} = suggested new name
 NAME_EXISTS_QUESTION = T(
     "There is already an arrangement “{0}”. Do you want to overwrite it, or save the imported arrangement as “{1}”?"
+)
+# Translators: {0} = existing name, {1} = suggested new name
+NAME_EXISTS_SAVE_QUESTION = T(
+    "There is already another arrangement “{0}”. Do you want to overwrite it, or save this one as “{1}”?"
 )
 NAME_EXISTS_OVERWRITE = T("Overwrite")
 # Translators: {0} = suggested new name

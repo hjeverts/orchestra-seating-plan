@@ -51,7 +51,9 @@ er in het Nederlands, Engels en Duits.
   van de knop laat zien wat er ongedaan gemaakt wordt.
 - **Menu en werkbalk**: elke actie staat met de volledige naam in de menubalk, de meeste ook als icoon
   in de werkbalk. De woorden onder de iconen zet je uit met **Beeld → Tekst onder de iconen**.
-- Opstellingen worden op naam opgeslagen, bijvoorbeeld "Najaarsconcert 2026". Eigen
+- Opstellingen worden op naam opgeslagen, bijvoorbeeld "Najaarsconcert 2026". Is er al een andere
+  opstelling met die naam, dan vraagt de app of je die wilt overschrijven en stelt een vrije naam
+  voor, zoals "Najaarsconcert 2026 (2)". Eigen
   instrumenten die in een opstelling gebruikt worden, worden erin meegeslagen, zodat
   de opstelling ook op een andere computer te openen is.
 - Gebouwd met Python en [PyQt6](https://www.riverbankcomputing.com/software/pyqt/); draait op

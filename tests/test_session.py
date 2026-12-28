@@ -312,6 +312,55 @@ def test_free_name(session):
     assert session.free_name("Kerst") == "Kerst (3)"
 
 
+def test_free_name_does_not_pile_up_numbers(session):
+    session.saved = ["Kerst", "Kerst (2)"]
+    assert session.free_name("Kerst (2)") == "Kerst (3)"
+
+
+def test_saving_only_warns_about_another_arrangement(session):
+    assert not session.overwrites_another()
+    session.save()
+    assert not session.overwrites_another(), "saving again is saving the same arrangement"
+
+    session.name = " new ARRANGEMENT "
+    assert not session.overwrites_another()
+    session.name = "Kerst"
+    session.save()
+    session.name = "New arrangement"
+    assert session.overwrites_another()
+
+    session.open("New arrangement")
+    assert not session.overwrites_another()
+    session.undo()
+    session.name = "New arrangement"
+    assert session.overwrites_another(), "after undo it is Kerst again"
+    session.name = "Kerst"
+    assert not session.overwrites_another()
+
+    # Undoing something else does not forget that it was saved.
+    session.remove_chair(session.chairs[0].id)
+    session.name = "Voorjaar"
+    session.save()
+    session.undo()
+    session.name = "Voorjaar"
+    assert not session.overwrites_another()
+
+
+def test_a_new_session_warns_about_the_default_name(session, store):
+    session.save()
+    other = Session(store)
+    other.load()
+    assert other.overwrites_another()
+
+
+def test_a_renamed_file_opens_under_the_name_in_the_list(session, store):
+    session.save()
+    folder = store.base_folder / "arrangements"
+    (folder / "New arrangement.json").rename(folder / "Copy.json")
+    session.open("Copy")
+    assert (session.name, session.overwrites_another()) == ("Copy", False)
+
+
 def test_odd_ids_in_a_file_do_no_harm(session, store):
     """Two chairs with the same id, and a chair for a musician who is not there."""
     double, other = Chair(instrument_id="violin"), Musician(name="Anna", instrument_id="violin")

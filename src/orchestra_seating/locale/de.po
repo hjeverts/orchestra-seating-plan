@@ -250,6 +250,15 @@ msgstr ""
 "Es gibt bereits eine Aufstellung „{0}“. Soll sie überschrieben werden, oder soll die importierte "
 "Aufstellung als „{1}“ gespeichert werden?"
 
+#. {0} = existing name, {1} = suggested new name
+#, python-brace-format
+msgid ""
+"There is already another arrangement “{0}”. Do you want to overwrite it, or save this one as "
+"“{1}”?"
+msgstr ""
+"Es gibt bereits eine andere Aufstellung „{0}“. Möchtest du sie überschreiben oder diese als „{1}“"
+" speichern?"
+
 msgid "Overwrite"
 msgstr "Überschreiben"
 
