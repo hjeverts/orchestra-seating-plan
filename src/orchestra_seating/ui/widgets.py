@@ -5,8 +5,8 @@
 import sys
 from html import escape
 
-from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt
-from PyQt6.QtGui import QKeySequence, QPainter
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt
+from PyQt6.QtGui import QKeySequence, QPainter, QPen
 from PyQt6.QtWidgets import (
     QFrame,
     QLabel,
@@ -15,7 +15,6 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QSizePolicy,
     QStyle,
-    QStyleOption,
     QStyleOptionToolButton,
     QStylePainter,
     QToolButton,
@@ -75,11 +74,13 @@ class ToolButton(QToolButton):
             painter.setBrush(color)
             painter.drawRoundedRect(self.rect(), 5, 5)
         painter.drawControl(QStyle.ControlElement.CE_ToolButtonLabel, option)
-        if self.menu():
-            arrow = QStyleOption()
-            arrow.initFrom(self)
-            arrow.rect = QRect(self.width() - 10, self.height() - 10, 8, 8)
-            painter.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowDown, arrow)
+        if option.features & QStyleOptionToolButton.ToolButtonFeature.HasMenu:
+            # Drawn here, because the style of macOS leaves out the arrow.
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(self.palette().buttonText().color(), 1.3))
+            right, bottom = self.width() - 2, self.height() - 3
+            left_end, tip, right_end = (right - 5, bottom - 2.5), (right - 2.5, bottom), (right, bottom - 2.5)
+            painter.drawPolyline([QPointF(*left_end), QPointF(*tip), QPointF(*right_end)])
 
 
 class ElidedLabel(QLabel):

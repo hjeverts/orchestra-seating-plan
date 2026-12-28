@@ -281,6 +281,19 @@ def test_buttons_drawn_for_macos_have_no_border(window, monkeypatch):
         assert len(inside) > 5, "the icon and the word are there"
 
 
+def test_buttons_drawn_for_macos_show_which_one_has_a_menu(window, monkeypatch):
+    monkeypatch.setattr(widgets, "_DRAW_TOOL_BUTTONS", True)
+
+    def corner(button):
+        """The colours in the bottom right corner, where the arrow is."""
+        image = button.grab().toImage()
+        width, height = image.width(), image.height()
+        return {image.pixelColor(x, y).name() for x in range(width - 7, width) for y in range(height - 6, height)}
+
+    with_arrow = [b.defaultAction().text() for b in window.tool_buttons if len(corner(b)) > 1]
+    assert with_arrow == ["Standard arrangement"]
+
+
 def test_icons_follow_the_text_colour(window):
     def colour(action):
         """The colour of the most solid pixel."""
