@@ -120,3 +120,13 @@ def test_reads_a_format1_file_that_ends_up_in_the_new_folder(old_data):
     (old_data / "arrangements").mkdir()
     (old_data / "opstellingen/Harmonie Zoë.json").rename(old_data / "arrangements/Oud.json")
     assert JsonFileStore(old_data).load("Oud").musicians[0].instrument_id == "clarinet"
+
+
+def test_every_damaged_instruments_file_is_kept(tmp_path):
+    store = JsonFileStore(tmp_path)
+    for text in ("first", "second"):
+        (tmp_path / "instruments.json").write_text(text, encoding="utf-8")
+        store.save_custom_instruments([])
+    store.save_custom_instruments([])  # a good file needs no copy
+    copies = sorted(tmp_path.glob("instruments.damaged-*.json"))
+    assert [copy.read_text(encoding="utf-8") for copy in copies] == ["first", "second"]

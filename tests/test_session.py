@@ -309,6 +309,23 @@ def test_loading_reports_a_migration_and_problems(qapp, old_data):
     assert session.message == "Could not load the saved data: the file is not a valid seating plan."
 
 
+def test_damaged_instruments_do_not_hide_the_arrangements_and_are_kept(session, store):
+    store.save(Arrangement("Concert", chairs=[Chair(instrument_id="violin")]))
+    damaged = '{"formatVersion": 2, "instruments": [{"id": "custom-1", "name": "Kazoo"'
+    file = store.base_folder / "instruments.json"
+    file.write_text(damaged, encoding="utf-8")
+
+    session.load(store.migrate)
+    assert session.saved == ["Concert"]
+    assert session.name_exists("Concert")
+    assert session.message == "Could not load the saved data: the file is not a valid seating plan."
+
+    # Saving a new instrument replaces the damaged file, but not without keeping a copy.
+    session.add_instrument("Ocarina", "Oc", InstrumentGroup.OTHER, "#DDDDDD")
+    assert [i.name for i in store.custom_instruments()] == ["Ocarina"]
+    assert (store.base_folder / "instruments.damaged-1.json").read_text(encoding="utf-8") == damaged
+
+
 # --- Languages ---
 
 

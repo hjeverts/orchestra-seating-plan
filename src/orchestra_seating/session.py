@@ -75,15 +75,11 @@ class Session(QObject):
 
     def load(self, migrate: Callable[[], MigrationReport] | None = None) -> None:
         """Loads the saved data; ``migrate`` first converts data of an older version."""
-        report = MigrationReport()
-        try:
-            if migrate:
-                report = migrate()
-            for instrument in self._store.custom_instruments():
-                self.catalog.add(instrument)
-            self._refresh_saved()
-        except (OSError, SeatingFileError) as ex:
-            self._say(texts.MAIN_LOAD_FAILED, _describe(ex))
+        # One by one: a damaged list of instruments must not hide the saved arrangements.
+        report = (self._try_to_load(migrate) if migrate else None) or MigrationReport()
+        for instrument in self._try_to_load(self._store.custom_instruments) or []:
+            self.catalog.add(instrument)
+        self._try_to_load(self._refresh_saved)
         self.instruments_changed.emit()
         self.changed.emit()
 
@@ -91,6 +87,14 @@ class Session(QObject):
             self._say(texts.MIGRATION_PARTLY, ", ".join(report.failed), report.backup_folder)
         elif report.migrated:
             self._say(texts.MIGRATION_DONE, report.backup_folder)
+
+    def _try_to_load[T](self, load: Callable[[], T]) -> T | None:
+        """The result of ``load``; None if that fails, with a message in the status bar."""
+        try:
+            return load()
+        except (OSError, SeatingFileError) as ex:
+            self._say(texts.MAIN_LOAD_FAILED, _describe(ex))
+            return None
 
     def language_changed(self) -> None:
         """After a language switch: texts that were put together before get the new language."""
