@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The windows for the stage with the distances between chairs, and for a riser."""
+"""The windows for the stage with the distances between chairs, a riser, and an object."""
 
 from PyQt6.QtCore import QLocale
 from PyQt6.QtWidgets import (
@@ -16,6 +16,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .. import texts
+from ..core.objects import MAX_OBJECT_SIZE, MIN_OBJECT_SIZE, ObjectKind, StageObject
 from ..core.stage import (
     MAX_RISER_HEIGHT,
     MAX_RISER_SIZE,
@@ -28,6 +29,7 @@ from ..core.stage import (
     Stage,
 )
 from ..i18n import Text, current_language, tr
+from .widgets import LineEdit
 
 
 class _MetresBox(QDoubleSpinBox):
@@ -78,7 +80,7 @@ class _SizeDialog(QDialog):
         layout.addWidget(buttons)
         self.setFixedWidth(380)
 
-    def _add(self, label: Text, box: QAbstractSpinBox) -> None:
+    def _add(self, label: Text, box: QAbstractSpinBox | LineEdit) -> None:
         self.form.addRow(tr(label), box)
 
 
@@ -122,3 +124,32 @@ class RiserDialog(_SizeDialog):
 
     def size_in_cm(self) -> tuple[float, float, float]:
         return self.riser_width.centimetres(), self.riser_depth.centimetres(), float(self.riser_height.value())
+
+
+class ObjectDialog(_SizeDialog):
+    def __init__(self, parent: QWidget | None, item: StageObject) -> None:
+        super().__init__(parent, texts.OBJECT_KINDS[item.kind], texts.OBJECT_HELP, texts.COMMON_SAVE)
+        self.object_width = _CentimetresBox(item.width, MIN_OBJECT_SIZE, MAX_OBJECT_SIZE, 5)
+        self.object_depth = _CentimetresBox(item.depth, MIN_OBJECT_SIZE, MAX_OBJECT_SIZE, 5)
+        self.rotation = QSpinBox()
+        self.rotation.setRange(0, 359)
+        self.rotation.setWrapping(True)
+        self.rotation.setSingleStep(15)
+        self.rotation.setSuffix("°")
+        self.rotation.setValue(round(item.rotation) % 360)
+        self.label = LineEdit(item.label)
+        self._add(texts.SIZE_WIDTH, self.object_width)
+        self._add(texts.SIZE_DEPTH, self.object_depth)
+        self._add(texts.OBJECT_ROTATION, self.rotation)
+        if item.kind is ObjectKind.OTHER:
+            self._add(texts.OBJECT_LABEL, self.label)
+        self.object_width.selectAll()
+
+    def values(self) -> tuple[float, float, float, str]:
+        """Width and depth in centimetres, the rotation in degrees, and the text."""
+        return (
+            float(self.object_width.value()),
+            float(self.object_depth.value()),
+            float(self.rotation.value()),
+            self.label.text(),
+        )

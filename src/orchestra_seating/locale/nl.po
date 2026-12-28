@@ -114,6 +114,10 @@ msgstr "Podiumdeel toevoegen…"
 msgid "Add a raised platform to the stage"
 msgstr "Een verhoging op het podium zetten"
 
+#. Opens a list with large percussion instruments and obstacles, such as a column
+msgid "Add object"
+msgstr "Voorwerp toevoegen"
+
 #. Switches the grid of 1 by 1 metre on the stage on or off
 msgid "Grid (1 metre)"
 msgstr "Raster (1 meter)"
@@ -170,6 +174,11 @@ msgstr "Podium"
 msgctxt "toolbar"
 msgid "Riser"
 msgstr "Podiumdeel"
+
+#. Below an icon in the toolbar, short for “Add object”
+msgctxt "toolbar"
+msgid "Object"
+msgstr "Voorwerp"
 
 msgctxt "toolbar"
 msgid "Import"
@@ -242,10 +251,11 @@ msgstr "Stoel verwijderen"
 msgid "{0} – empty"
 msgstr "{0} – leeg"
 
-#. Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+#. Tooltip of a chair that is not fully on the stage or a riser, or stands on an object; {0} = what the
+#. tooltip says otherwise
 #, python-brace-format
-msgid "{0} (over an edge)"
-msgstr "{0} (over een rand)"
+msgid "{0} (over an edge or an object)"
+msgstr "{0} (over een rand of een voorwerp)"
 
 #. Fits in a small circle; keep it short
 msgid "Conductor"
@@ -271,6 +281,24 @@ msgstr "Nog zo een toevoegen"
 #. Context menu of a riser
 msgid "Remove riser"
 msgstr "Podiumdeel verwijderen"
+
+#. Tooltip of an object; {0} = e.g. “Marimba”, {1} = width and {2} = depth in centimetres
+#, python-brace-format
+msgid "{0}, {1} × {2} cm"
+msgstr "{0}, {1} × {2} cm"
+
+#. Tooltip of an object that stands partly on a riser; {0} = what the tooltip says otherwise
+#, python-brace-format
+msgid "{0} (over the edge of a riser)"
+msgstr "{0} (over de rand van een podiumdeel)"
+
+#. Context menu of an object: turns it an eighth of a circle
+msgid "Rotate 45°"
+msgstr "45° draaien"
+
+#. Context menu of an object
+msgid "Remove object"
+msgstr "Voorwerp verwijderen"
 
 #. Window title
 msgid "Stage and distances"
@@ -314,6 +342,20 @@ msgstr "Hoogte"
 
 msgid "Add"
 msgstr "Toevoegen"
+
+msgid ""
+"Measure your own instrument for the right size. Without rotation the player is at the back, "
+"facing the audience."
+msgstr ""
+"Meet je eigen instrument op voor de juiste maat. Zonder draaiing staat de speler aan de "
+"achterkant, met het gezicht naar het publiek."
+
+msgid "Rotation"
+msgstr "Draaiing"
+
+#. Label of the text shown on an obstacle
+msgid "Text"
+msgstr "Tekst"
 
 msgid "Cancel"
 msgstr "Annuleren"
@@ -845,12 +887,36 @@ msgstr "Podiumdeel verplaatst."
 msgid "Riser removed."
 msgstr "Podiumdeel verwijderd."
 
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} added; drag it to the right place."
+msgstr "{0} toegevoegd; sleep naar de juiste plek."
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} changed."
+msgstr "{0} gewijzigd."
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} moved."
+msgstr "{0} verplaatst."
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} removed."
+msgstr "{0} verwijderd."
+
 #. {0} = number of chairs. “Align chairs” is the name of the menu item
 #, python-brace-format
-msgid "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place."
-msgid_plural "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place."
-msgstr[0] "Let op: 1 stoel staat over een rand. “Stoelen uitlijnen” zet hem op een veilige plek."
-msgstr[1] "Let op: {0} stoelen staan over een rand. “Stoelen uitlijnen” zet ze op een veilige plek."
+msgid "Note: 1 chair stands over an edge or an object. “Align chairs” puts it in a safe place."
+msgid_plural "Note: {0} chairs stand over an edge or an object. “Align chairs” puts them in a safe place."
+msgstr[0] ""
+"Let op: 1 stoel staat over een rand of een voorwerp. “Stoelen uitlijnen” zet hem op een veilige "
+"plek."
+msgstr[1] ""
+"Let op: {0} stoelen staan over een rand of een voorwerp. “Stoelen uitlijnen” zet ze op een "
+"veilige plek."
 
 #. {0} = number of chairs
 #, python-brace-format
@@ -1020,6 +1086,22 @@ msgstr "podiumdeel verplaatsen"
 msgid "remove riser"
 msgstr "podiumdeel verwijderen"
 
+#. Action that can be undone
+msgid "add object"
+msgstr "voorwerp toevoegen"
+
+#. Action that can be undone
+msgid "change object"
+msgstr "voorwerp wijzigen"
+
+#. Action that can be undone
+msgid "move object"
+msgstr "voorwerp verplaatsen"
+
+#. Action that can be undone
+msgid "remove object"
+msgstr "voorwerp verwijderen"
+
 #. Action that can be undone; {0} = arrangement
 #, python-brace-format
 msgid "open “{0}”"
@@ -1058,6 +1140,52 @@ msgstr "het slagwerk"
 #. Fills {1} of “Chair for {0} added next to {1}.”
 msgid "the rhythm section"
 msgstr "de ritmesectie"
+
+msgctxt "object"
+msgid "Timpani"
+msgstr "Pauken"
+
+msgctxt "object"
+msgid "Drum kit"
+msgstr "Drumstel"
+
+msgctxt "object"
+msgid "Bass drum"
+msgstr "Grote trom"
+
+msgctxt "object"
+msgid "Tubular bells"
+msgstr "Buisklokken"
+
+msgctxt "object"
+msgid "Marimba"
+msgstr "Marimba"
+
+msgctxt "object"
+msgid "Vibraphone"
+msgstr "Vibrafoon"
+
+msgctxt "object"
+msgid "Xylophone"
+msgstr "Xylofoon"
+
+msgctxt "object"
+msgid "Glockenspiel"
+msgstr "Klokkenspel"
+
+msgctxt "object"
+msgid "Stairs"
+msgstr "Trap"
+
+#. A pillar in the hall
+msgctxt "object"
+msgid "Column"
+msgstr "Kolom"
+
+#. Anything else that is in the way on the stage
+msgctxt "object"
+msgid "Other obstacle"
+msgstr "Ander obstakel"
 
 msgid "Symphony orchestra"
 msgstr "Symfonieorkest"

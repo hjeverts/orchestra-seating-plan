@@ -52,6 +52,10 @@ er in het Nederlands, Engels en Duits.
 - **Podiumdelen**: met **Podiumdeel toevoegen…** maak je verhogingen, elk met een eigen breedte, diepte
   en hoogte. Sleep ze naar hun plek. Podiumdelen van dezelfde hoogte die tegen elkaar staan, vormen
   samen één vloer. Een stoel die over een rand staat, krijgt een rode rand.
+- **Grote instrumenten en obstakels**: **Voorwerp toevoegen** zet pauken, een drumstel, grote trom,
+  buisklokken, marimba, vibrafoon, xylofoon, klokkenspel, trap, kolom of een obstakel met eigen tekst op
+  het podium.
+  Ze zijn op schaal getekend, en je kunt ze draaien en van maat veranderen. Stoelen gaan eromheen.
 - **Ongedaan maken** (**Herstel** in de werkbalk, of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
   terug: musici toevoegen, wijzigen en verwijderen, stoelen toevoegen en verwijderen,
   iemand plaatsen, een stoel leegmaken
@@ -141,13 +145,18 @@ met Engelse veldnamen en begint met een versienummer van het bestandsformaat:
   "name": "Concert voorjaar",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
-  "stage": { "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
+  "stage": {
+    "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120,
+    "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ],
+    "objects": [ { "kind": "marimba", "x": 600, "y": -100, "width": 250, "depth": 100, "rotation": 45, "label": "" } ]
+  },
   "customInstruments": []
 }
 ```
 
 Alle maten zijn in centimeters. De dirigent staat altijd op (600, 640), en de voorkant van het podium
-is altijd y = 700. Bij een stoel zijn `x` en `y` het midden, bij een podiumdeel de hoek linksachter.
+is altijd y = 700. Bij een stoel zijn `x` en `y` het midden, bij een podiumdeel de hoek
+linksachter en bij een voorwerp (`objects`) het midden.
 
 Bij het inlezen kijkt de app eerst naar dat nummer en zet oudere bestanden stap voor stap om
 naar het huidige formaat (1 → 2 → 3 → …). Zo blijft een bestand van elke oudere versie altijd te

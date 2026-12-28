@@ -50,6 +50,9 @@ concert. The app is available in English, Dutch and German.
 - **Risers**: with **Add riser…** you make raised platforms, each with its own width, depth and height.
   Drag them to their place. Risers of the same height that stand against each other are one floor. A
   chair that stands over an edge gets a red edge.
+- **Large instruments and obstacles**: **Add object** puts timpani, a drum kit, bass drum, tubular
+  bells, marimba, vibraphone, xylophone, glockenspiel, stairs, a column or an obstacle with your own text on the
+  stage. They are drawn to scale, and you can rotate them and change their size. Chairs go around them.
 - **Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
   adding, editing and removing musicians, adding and removing chairs, seating someone,
   emptying or moving a chair, changing the stage or a riser, choosing a standard arrangement, and opening or importing an
@@ -135,13 +138,18 @@ field names, and starts with a version number of the file format:
   "name": "Spring concert",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
-  "stage": { "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
+  "stage": {
+    "width": 1400, "depth": 900, "chairSpacing": 80, "rowSpacing": 120,
+    "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ],
+    "objects": [ { "kind": "marimba", "x": 600, "y": -100, "width": 250, "depth": 100, "rotation": 45, "label": "" } ]
+  },
   "customInstruments": []
 }
 ```
 
 All sizes are in centimetres. The conductor is always at (600, 640), and the front of the stage is
-always y = 700. For a chair, `x` and `y` are its centre; for a riser, its left back corner.
+always y = 700. For a chair, `x` and `y` are its centre; for a riser, its left back corner;
+for an object, its centre.
 
 When reading a file, the app first looks at that number and converts older files step by step
 to the current format (1 → 2 → 3 → …). So a file from any older version can always be opened or

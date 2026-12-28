@@ -9,7 +9,7 @@ version can always be read.
 - format 1 (up to app version 1.2): Dutch field names and instrument ids, no version number;
 - format 2 (from app version 1.3): English, with ``formatVersion``;
 - format 3 (from app version 2.3): an arrangement has a ``stage``, with its size, the distances
-  between chairs and rows, and the risers.
+  between chairs and rows, the risers, and the objects: large instruments and obstacles.
 
 To change the format: raise ``CURRENT_VERSION``, add a step to ``_UPGRADES`` that turns the JSON
 of the previous version into the new one, and add a test with a file written by the previous
@@ -27,6 +27,7 @@ from uuid import UUID, uuid4
 
 from ..core.arrangement import Arrangement, Chair, Musician
 from ..core.instruments import Instrument, InstrumentGroup
+from ..core.objects import MAX_OBJECT_SIZE, MIN_OBJECT_SIZE, ObjectKind, StageObject
 from ..core.stage import (
     MAX_RISER_HEIGHT,
     MAX_RISER_SIZE,
@@ -48,7 +49,7 @@ def _to_version_3(root: dict[str, Any]) -> dict[str, Any]:
     """Until format 2 every stage was 12 by 7 metres, without risers, and the distances were fixed."""
     if "instruments" in root and "chairs" not in root and "musicians" not in root:
         return root
-    return root | {"stage": {"width": 1200, "depth": 700, "chairSpacing": 66, "rowSpacing": 80, "risers": []}}
+    return root | {"stage": {"width": 1200, "depth": 700, "chairSpacing": 66, "rowSpacing": 80, "risers": [], "objects": []}}
 
 
 #: ``_UPGRADES[n]`` turns the JSON of format n into the JSON of format n + 1. Each step only
@@ -179,6 +180,19 @@ def _read_stage(obj: Any) -> Stage:
         risers=tuple(_read_riser(r) for r in _objects(obj, "risers")),
         chair_spacing=_size(obj, "chairSpacing", MIN_SPACING, MAX_SPACING, default.chair_spacing),
         row_spacing=_size(obj, "rowSpacing", MIN_SPACING, MAX_SPACING, default.row_spacing),
+        objects=tuple(_read_object(o) for o in _objects(obj, "objects")),
+    )
+
+
+def _read_object(obj: dict[str, Any]) -> StageObject:
+    return StageObject(
+        kind=ObjectKind(_text(obj, "kind")),
+        x=_number(obj, "x"),
+        y=_number(obj, "y"),
+        width=_size(obj, "width", MIN_OBJECT_SIZE, MAX_OBJECT_SIZE),
+        depth=_size(obj, "depth", MIN_OBJECT_SIZE, MAX_OBJECT_SIZE),
+        rotation=_number(obj, "rotation") % 360,
+        label=_text(obj, "label"),
     )
 
 
@@ -308,6 +322,18 @@ def write(data: Arrangement | list[Instrument]) -> str:
                     "height": _plain(r.height),
                 }
                 for r in data.stage.risers
+            ],
+            "objects": [
+                {
+                    "kind": o.kind.value,
+                    "x": _plain(o.x),
+                    "y": _plain(o.y),
+                    "width": _plain(o.width),
+                    "depth": _plain(o.depth),
+                    "rotation": _plain(o.rotation),
+                    "label": o.label,
+                }
+                for o in data.stage.objects
             ],
         }
         root["customInstruments"] = [_write_instrument(i) for i in data.custom_instruments]
