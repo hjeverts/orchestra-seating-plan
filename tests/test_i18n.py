@@ -83,6 +83,6 @@ def test_unfinished_and_regional_languages(tmp_path, monkeypatch):
 
     assert Language("pt-BR", "pt-BR") in i18n.languages()
     i18n.set_language("pt_BR")
-    assert tr(texts.TOOLBAR_SAVE) == "Salvar"
+    assert tr(texts.MENU_SAVE) == "Salvar"
     # Not translated: shown in English.
     assert tr(texts.TOOLBAR_OPEN) == "Open"

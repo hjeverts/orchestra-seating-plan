@@ -1,21 +1,25 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The main window: toolbar, musicians and chairs on the left, the stage, and the status bar."""
+"""The main window: menus and toolbar, musicians and chairs on the left, the stage, and the status bar."""
 
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from uuid import UUID
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont, QKeySequence, QShortcut
+from PyQt6.QtCore import QEvent, QSize, Qt
+from PyQt6.QtGui import QAction, QActionGroup, QFont, QIcon, QKeySequence
 from PyQt6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMenu,
+    QMenuBar,
     QMessageBox,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -30,6 +34,7 @@ from . import pdf, style
 from .edit_musician import EditMusicianDialog
 from .manage_instruments import ManageInstrumentsDialog
 from .musician_list import MusicianList
+from .open_arrangement import OpenArrangementDialog
 from .stage import StageView
 from .updates import UpdateBar, UpdatesDialog
 from .widgets import ElidedLabel, FlowLayout, LineEdit, line, plain_tooltip
@@ -41,14 +46,20 @@ class MainWindow(QWidget):
         session: Session,
         choose_language: Callable[[str], None] = i18n.set_language,
         updates: Updates | None = None,
+        settings: Settings | None = None,
+        save_settings: Callable[[], None] = lambda: None,
     ) -> None:
         """``choose_language`` switches the language of the app when the user picks one."""
         super().__init__()
         self._session = session
         self._choose_language = choose_language
-        self._updates = updates or Updates(Settings())
+        self._settings = settings or Settings()
+        self._save_settings = save_settings
+        self._updates = updates or Updates(self._settings)
         #: What to do again after a language switch.
         self._texts: list[Callable[[], None]] = []
+        #: What has an icon, to draw it again when the colours of the system change.
+        self._icons: list[tuple[Callable[[QIcon], object], str]] = []
 
         # The product name, the same in every language.
         self.setWindowTitle("Orchestra Seating Plan")
@@ -67,9 +78,11 @@ class MainWindow(QWidget):
         middle.addWidget(line(QFrame.Shape.VLine))
         middle.addLayout(stage_area, 1)
 
+        self._make_actions()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
+        layout.setMenuBar(self._menu_bar())
         layout.addWidget(self._toolbar())
         layout.addWidget(line(QFrame.Shape.HLine))
         self.update_bar = UpdateBar(self._updates)
@@ -78,8 +91,6 @@ class MainWindow(QWidget):
         layout.addLayout(middle, 1)
         layout.addWidget(line(QFrame.Shape.HLine))
         layout.addWidget(self._status_bar())
-
-        QShortcut(QKeySequence(QKeySequence.StandardKey.Undo), self, session.undo)
 
         session.changed.connect(self._show_arrangement)
         session.saved_changed.connect(self._show_saved)
@@ -101,21 +112,126 @@ class MainWindow(QWidget):
         apply()
         self._texts.append(apply)
 
-    def _button(self, text: Text, action: Callable[[], object], tooltip: Text | None = None) -> QPushButton:
+    def _button(self, text: Text, action: Callable[[], object]) -> QPushButton:
         button = QPushButton()
         button.setAutoDefault(False)
         self._translate(button.setText, text)
-        if tooltip:
-            self._translate(button.setToolTip, tooltip)
         button.clicked.connect(lambda: action())
         return button
 
+    def _add_icon(self, setter: Callable[[QIcon], object], name: str) -> None:
+        setter(style.action_icon(name, self.palette()))
+        self._icons.append((setter, name))
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange:
+            for setter, name in self._icons:
+                setter(style.action_icon(name, self.palette()))
+
+    def _action(
+        self,
+        text: Text,
+        do: Callable[[], object],
+        icon: str | None = None,
+        tooltip: Text | None = None,
+        shortcut: QKeySequence.StandardKey | None = None,
+    ) -> QAction:
+        """Something the user can do, for the menus and the toolbar together."""
+        action = QAction(self)
+        self._translate(action.setText, text)
+        if tooltip:
+            self._translate(action.setToolTip, tooltip)
+        if icon:
+            self._add_icon(action.setIcon, icon)
+        if shortcut is not None:
+            action.setShortcuts(shortcut)
+        action.triggered.connect(lambda: do())
+        return action
+
+    def _make_actions(self) -> None:
+        session, keys = self._session, QKeySequence.StandardKey
+        self.open_action = self._action(texts.MENU_OPEN, self._open, "open", shortcut=keys.Open)
+        self.save_action = self._action(texts.MENU_SAVE, session.save, "save", shortcut=keys.Save)
+        self.import_action = self._action(texts.MENU_IMPORT, self._import, "import", texts.MENU_IMPORT_TIP)
+        self.export_action = self._action(texts.MENU_EXPORT, self._export, "export", texts.MENU_EXPORT_TIP)
+        self.pdf_action = self._action(texts.MENU_PDF, self._save_seating_plan, "pdf", texts.MENU_PDF_TIP)
+        self.member_list_action = self._action(
+            texts.MENU_MEMBER_LIST, self._save_member_list, "members", texts.MENU_MEMBER_LIST_TIP
+        )
+        self.quit_action = self._action(texts.MENU_QUIT, self.close, shortcut=keys.Quit)
+        self.quit_action.setMenuRole(QAction.MenuRole.QuitRole)
+
+        self.undo_action = self._action(texts.MENU_UNDO, session.undo, "undo", shortcut=keys.Undo)
+        self.add_musician_action = self._action(texts.MUSICIANS_ADD, self._add_musician, "add-musician")
+        self.add_chair_action = self._action(texts.CHAIRS_ADD, self._add_chair, "add-chair")
+
+        self.auto_seat_action = self._action(texts.MENU_AUTO_SEAT, session.seat_automatically, "seat")
+        self.align_action = self._action(
+            texts.MENU_ALIGN_CHAIRS, session.align_chairs, "align", texts.MENU_ALIGN_CHAIRS_TIP
+        )
+        self.instruments_action = self._action(
+            texts.MENU_MANAGE_INSTRUMENTS, self._manage_instruments, "instruments"
+        )
+
+        self.toolbar_text_action = self._action(texts.MENU_TOOLBAR_TEXT, self._switch_toolbar_text)
+        self.toolbar_text_action.setCheckable(True)
+        self.toolbar_text_action.setChecked(self._settings.toolbar_text is not False)
+        self.updates_action = self._action(texts.UPDATES_BUTTON, self._show_updates)
+
+    def _menu(self, parent: QMenuBar | QMenu, title: Text, *items: QAction | QMenu | None) -> QMenu:
+        """A menu with these items; None is a line between them."""
+        menu = parent.addMenu("")
+        self._translate(menu.setTitle, title)
+        for item in items:
+            if item is None:
+                menu.addSeparator()
+            else:
+                menu.addAction(item)
+        return menu
+
+    def _menu_bar(self) -> QMenuBar:
+        bar = QMenuBar(self)
+        self._menu(
+            bar,
+            texts.MENU_FILE,
+            *(self.open_action, self.save_action, None),
+            *(self.import_action, self.export_action, None),
+            *(self.pdf_action, self.member_list_action, None),
+            self.quit_action,
+        )
+        self._menu(
+            bar, texts.MENU_EDIT, self.undo_action, None, self.add_musician_action, self.add_chair_action
+        )
+
+        arrangement = self._menu(bar, texts.MENU_ARRANGEMENT)
+        self.standard_menu = self._menu(arrangement, texts.MENU_STANDARD_ARRANGEMENT)
+        self._add_icon(self.standard_menu.setIcon, "standard")
+        for orchestra in OrchestraType:
+            create = partial(self._session.standard_arrangement, orchestra)
+            self.standard_menu.addAction(self._action(texts.ORCHESTRA_TYPES[orchestra], create))
+        arrangement.addActions([self.auto_seat_action, self.align_action])
+        arrangement.addSeparator()
+        arrangement.addAction(self.instruments_action)
+
+        view = self._menu(bar, texts.MENU_VIEW, self.toolbar_text_action)
+        languages = self._menu(view, texts.MENU_LANGUAGE)
+        group = QActionGroup(self)
+        self.language_actions: dict[str, QAction] = {}
+        for language in i18n.languages():
+            action = languages.addAction(language.name, partial(self.switch_language, language.code))
+            action.setCheckable(True)
+            group.addAction(action)
+            self.language_actions[language.code] = action
+        self.language_actions[i18n.current_language()].setChecked(True)
+
+        self._menu(bar, texts.MENU_HELP, self.updates_action)
+        return bar
+
     def _toolbar(self) -> QWidget:
-        session = self._session
         bar = QWidget()
         flow = FlowLayout(bar)
-        flow.setContentsMargins(12, 8, 12, 8)
-
+        flow.setContentsMargins(12, 6, 12, 6)
         name_label = QLabel()
         self._translate(name_label.setText, texts.TOOLBAR_NAME)
         flow.add(name_label)
@@ -123,51 +239,54 @@ class MainWindow(QWidget):
         self.arrangement_name.setFixedWidth(220)
         self.arrangement_name.textEdited.connect(self._rename)
         flow.add(self.arrangement_name)
-        self.save_button = self._button(texts.TOOLBAR_SAVE, session.save)
-        flow.add(self.save_button)
 
-        self.saved = QComboBox()
-        self.saved.setFixedWidth(220)
-        self._translate(self.saved.setPlaceholderText, texts.TOOLBAR_SAVED_PLACEHOLDER)
-        self.saved.currentIndexChanged.connect(lambda index: self.open_button.setEnabled(index >= 0))
-        self.open_button = self._button(texts.TOOLBAR_OPEN, lambda: session.open(self.saved.currentText()))
-        flow.add(self.saved, gap=20)
-        flow.add(self.open_button)
-
-        flow.add(self._button(texts.TOOLBAR_EXPORT, self._export, texts.TOOLBAR_EXPORT_TIP), gap=20)
-        flow.add(self._button(texts.TOOLBAR_IMPORT, self._import, texts.TOOLBAR_IMPORT_TIP))
-        flow.add(self._button(texts.TOOLBAR_PDF, self._save_seating_plan, texts.TOOLBAR_PDF_TIP))
-        flow.add(self._button(texts.TOOLBAR_MEMBER_LIST, self._save_member_list, texts.TOOLBAR_MEMBER_LIST_TIP))
-
-        self.orchestra_type = QComboBox()
-        for orchestra in OrchestraType:
-            self.orchestra_type.addItem("", orchestra)
-        self._texts.append(self._show_orchestra_types)
-        self._show_orchestra_types()
-        self._translate(self.orchestra_type.setToolTip, texts.TOOLBAR_ORCHESTRA_TYPE_TIP)
-        flow.add(self.orchestra_type, gap=20)
-        flow.add(
-            self._button(
-                texts.TOOLBAR_STANDARD_ARRANGEMENT,
-                lambda: session.standard_arrangement(self.orchestra_type.currentData()),
-            )
-        )
-
-        self.undo_button = self._button(texts.TOOLBAR_UNDO, session.undo)
-        flow.add(self.undo_button, gap=20)
-
-        flow.add(self._button(texts.TOOLBAR_AUTO_SEAT, session.seat_automatically), gap=20)
-        flow.add(self._button(texts.TOOLBAR_ALIGN_CHAIRS, session.align_chairs, texts.TOOLBAR_ALIGN_CHAIRS_TIP))
-        flow.add(self._button(texts.TOOLBAR_MANAGE_INSTRUMENTS, self._manage_instruments))
-
-        self.language = QComboBox()
-        for language in i18n.languages():
-            self.language.addItem(language.name, language.code)
-        self.language.setCurrentIndex(self.language.findData(i18n.current_language()))
-        self.language.activated.connect(lambda: self.switch_language(self.language.currentData()))
-        self._translate(self.language.setToolTip, texts.TOOLBAR_LANGUAGE_TIP)
-        flow.add(self.language, gap=20)
+        self.tool_buttons: list[QToolButton] = []
+        standard = self.standard_menu.menuAction()
+        for group in (
+            ((self.save_action, texts.TOOLBAR_SAVE), (self.open_action, texts.TOOLBAR_OPEN)),
+            ((self.undo_action, texts.TOOLBAR_UNDO),),
+            (
+                (standard, texts.TOOLBAR_STANDARD_ARRANGEMENT),
+                (self.auto_seat_action, texts.TOOLBAR_AUTO_SEAT),
+                (self.align_action, texts.TOOLBAR_ALIGN_CHAIRS),
+                (self.instruments_action, texts.TOOLBAR_MANAGE_INSTRUMENTS),
+            ),
+            (
+                (self.import_action, texts.TOOLBAR_IMPORT),
+                (self.export_action, texts.TOOLBAR_EXPORT),
+                (self.pdf_action, texts.TOOLBAR_PDF),
+                (self.member_list_action, texts.TOOLBAR_MEMBER_LIST),
+            ),
+        ):
+            for position, (action, short) in enumerate(group):
+                flow.add(self._tool_button(action, short), gap=2 if position else 16)
+        self._show_toolbar_text()
         return bar
+
+    def _tool_button(self, action: QAction, short: Text) -> QToolButton:
+        """A button with the icon of the action and a short word; the tooltip tells more."""
+        self._translate(action.setIconText, short)
+        button = QToolButton()
+        button.setDefaultAction(action)
+        button.setAutoRaise(True)
+        button.setIconSize(QSize(24, 24))
+        button.setFont(style.font(12))
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self._texts.append(lambda: button.setAccessibleName(action.text()))
+        button.setAccessibleName(action.text())
+        self.tool_buttons.append(button)
+        return button
+
+    def _switch_toolbar_text(self) -> None:
+        self._settings.toolbar_text = self.toolbar_text_action.isChecked()
+        self._save_settings()
+        self._show_toolbar_text()
+
+    def _show_toolbar_text(self) -> None:
+        with_text = self.toolbar_text_action.isChecked()
+        look = Qt.ToolButtonStyle.ToolButtonTextUnderIcon if with_text else Qt.ToolButtonStyle.ToolButtonIconOnly
+        for button in self.tool_buttons:
+            button.setToolButtonStyle(look)
 
     def _side_panel(self) -> QWidget:
         panel = QWidget()
@@ -185,6 +304,7 @@ class MainWindow(QWidget):
         self.musician_instrument = self._instrument_picker()
         layout.addWidget(self.musician_instrument)
         self.add_musician_button = self._button(texts.MUSICIANS_ADD, self._add_musician)
+        self._add_icon(self.add_musician_button.setIcon, "add-musician")
         self.add_musician_button.setEnabled(False)
         layout.addWidget(self.add_musician_button)
         layout.addWidget(self._help(texts.MUSICIANS_HELP))
@@ -202,6 +322,7 @@ class MainWindow(QWidget):
         self.chair_part.returnPressed.connect(self._add_chair)
         layout.addWidget(self.chair_part)
         self.add_chair_button = self._button(texts.CHAIRS_ADD, self._add_chair)
+        self._add_icon(self.add_chair_button.setIcon, "add-chair")
         layout.addWidget(self.add_chair_button)
         layout.addWidget(self._help(texts.CHAIRS_HELP))
         return panel
@@ -237,7 +358,6 @@ class MainWindow(QWidget):
         layout.addWidget(self.message, 1)
         self.summary = QLabel()
         layout.addWidget(self.summary)
-        layout.addWidget(self._button(texts.UPDATES_BUTTON, self._show_updates))
         return bar
 
     # --- Showing the session -------------------------------------------------------------
@@ -245,16 +365,12 @@ class MainWindow(QWidget):
     def _show_arrangement(self) -> None:
         if self.arrangement_name.text() != self._session.name:
             self.arrangement_name.setText(self._session.name)
-        self.undo_button.setEnabled(self._session.can_undo)
-        self.undo_button.setToolTip(plain_tooltip(self._session.undo_tooltip()))
+        self.undo_action.setEnabled(self._session.can_undo)
+        self.undo_action.setToolTip(plain_tooltip(self._session.undo_tooltip()))
         self.summary.setText(self._session.summary())
 
     def _show_saved(self) -> None:
-        self.saved.clear()
-        self.saved.addItems(self._session.saved)
-        selected = self._session.selected_saved
-        self.saved.setCurrentIndex(self._session.saved.index(selected) if selected in self._session.saved else -1)
-        self.open_button.setEnabled(self.saved.currentIndex() >= 0)
+        self.open_action.setEnabled(bool(self._session.saved))
 
     def _show_instruments(self) -> None:
         for picker in (self.musician_instrument, self.chair_instrument):
@@ -264,16 +380,11 @@ class MainWindow(QWidget):
                 picker.addItem(self._session.catalog.name(instrument.id), instrument.id)
             picker.setCurrentIndex(max(0, picker.findData(chosen)))
 
-    def _show_orchestra_types(self) -> None:
-        for index in range(self.orchestra_type.count()):
-            orchestra = self.orchestra_type.itemData(index)
-            self.orchestra_type.setItemText(index, tr(texts.ORCHESTRA_TYPES[orchestra]))
-
     def switch_language(self, code: str) -> None:
         if code == i18n.current_language():
             return
         self._choose_language(code)
-        self.language.setCurrentIndex(self.language.findData(i18n.current_language()))
+        self.language_actions[i18n.current_language()].setChecked(True)
         for apply in self._texts:
             apply()
         self.stage.retranslate()
@@ -290,6 +401,9 @@ class MainWindow(QWidget):
             self._session.add_musician(self.musician_name.text(), self.musician_instrument.currentData())
             # Not clear(): that can be undone, and then Ctrl+Z would bring back the name.
             self.musician_name.setText("")
+        else:
+            # Chosen in the menu: show where to type the name.
+            self.musician_name.setFocus()
 
     def _add_chair(self) -> None:
         self._session.add_chair(self.chair_instrument.currentData(), self.chair_part.text())
@@ -311,6 +425,12 @@ class MainWindow(QWidget):
     def _show_updates(self) -> None:
         dialog = UpdatesDialog(self, self._updates)
         dialog.exec()
+        dialog.deleteLater()
+
+    def _open(self) -> None:
+        dialog = OpenArrangementDialog(self, self._session.saved, self._session.selected_saved)
+        if dialog.exec() and dialog.name is not None:
+            self._session.open(dialog.name)
         dialog.deleteLater()
 
     def _export(self) -> None:

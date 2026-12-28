@@ -10,7 +10,7 @@ def test_saves_and_loads(tmp_path):
     assert Settings.load(path) == Settings(language=None)
     Settings("de").save(path)
     assert Settings.load(path) == Settings("de")
-    everything = Settings("de", True, "2026-12-31", "2.2.0")
+    everything = Settings("de", True, "2026-12-31", "2.2.0", False)
     everything.save(path)
     assert Settings.load(path) == everything
 

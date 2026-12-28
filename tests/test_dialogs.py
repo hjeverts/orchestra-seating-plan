@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The windows to edit a musician and to manage the instruments, and the PDF buttons."""
+"""The windows to edit a musician and to manage the instruments, and saving a PDF."""
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -145,17 +145,17 @@ def test_texts_fit(qtbot, session, language):
     assert manage.list.widget().width() <= manage.list.viewport().width()
 
 
-# --- The PDF buttons ---
+# --- Saving a PDF ---
 
 
 @pytest.mark.parametrize(
-    ("label", "suggestion", "message"),
+    ("action", "suggestion", "message"),
     [
-        ("PDF…", "Spring 1-2.pdf", "Seating plan saved as PDF “out.pdf”."),
-        ("Member list…", "Member list Spring 1-2.pdf", "Member list saved as PDF “out.pdf”."),
+        ("pdf_action", "Spring 1-2.pdf", "Seating plan saved as PDF “out.pdf”."),
+        ("member_list_action", "Member list Spring 1-2.pdf", "Member list saved as PDF “out.pdf”."),
     ],
 )
-def test_saving_a_pdf(window, session, tmp_path, monkeypatch, label, suggestion, message):
+def test_saving_a_pdf(window, session, tmp_path, monkeypatch, action, suggestion, message):
     session.name = "Spring 1/2 "
     asked = []
 
@@ -165,14 +165,14 @@ def test_saving_a_pdf(window, session, tmp_path, monkeypatch, label, suggestion,
 
     monkeypatch.setattr(window, "_ask_path", answer)
     target = tmp_path / "out.pdf"
-    button(window, label).click()
+    getattr(window, action).trigger()
     assert asked == [suggestion]
     assert target.read_bytes().startswith(b"%PDF-")
     assert window.message.text() == message
 
     target = tmp_path / "missing" / "out.pdf"
-    button(window, label).click()
+    getattr(window, action).trigger()
     assert window.message.text().startswith("Creating the PDF failed: ")
 
     target = None
-    button(window, label).click()
+    getattr(window, action).trigger()

@@ -9,6 +9,7 @@ later (see [LICENSE](LICENSE)). It uses the software below, which keeps its own 
 | [PyQt6-sip](https://github.com/Python-SIP/sip) (Riverbank Computing) | BSD-2-Clause, see [LICENSES/PyQt6-sip.txt](LICENSES/PyQt6-sip.txt) |
 | [Qt 6](https://www.qt.io/) (The Qt Company and contributors) | LGPL-3.0, see [LICENSES/LGPL-3.0.txt](LICENSES/LGPL-3.0.txt) |
 | [Inter](https://rsms.me/inter/) font (The Inter Project Authors) | OFL-1.1, see [LICENSES/OFL-1.1-Inter.txt](LICENSES/OFL-1.1-Inter.txt) |
+| [Lucide](https://lucide.dev/) icons (Lucide Icons and Contributors); some icons in the toolbar are our own | ISC, and MIT for the icons from Feather, see [LICENSES/Lucide.txt](LICENSES/Lucide.txt) |
 
 ## Also in the downloads
 

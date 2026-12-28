@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Fonts and colours."""
+"""Fonts, colours and icons."""
 
 from pathlib import Path
 
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon
+from PyQt6.QtCore import QBuffer, QByteArray, QSize
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QIcon, QImageReader, QPalette, QPixmap
 
 ASSETS = Path(__file__).parents[1] / "assets"
 
@@ -32,6 +33,27 @@ def font(size: int, weight: QFont.Weight = QFont.Weight.Normal) -> QFont:
 
 def icon() -> QIcon:
     return QIcon(str(ASSETS / "icon.png"))
+
+
+def action_icon(name: str, palette: QPalette) -> QIcon:
+    """An icon from assets/icons in the text colour of ``palette``, so it fits a dark theme too."""
+    svg = (ASSETS / "icons" / f"{name}.svg").read_text(encoding="utf-8")
+    result = QIcon()
+    for mode, group in (
+        (QIcon.Mode.Normal, QPalette.ColorGroup.Active),
+        (QIcon.Mode.Disabled, QPalette.ColorGroup.Disabled),
+    ):
+        color = palette.color(group, QPalette.ColorRole.ButtonText).name()
+        buffer = QBuffer()
+        buffer.setData(QByteArray(svg.replace("currentColor", color).encode()))
+        # For menus (16) and the toolbar (24), also on screens with a scale of 2 or 3.
+        for size in (16, 24, 32, 48, 72):
+            buffer.open(QBuffer.OpenModeFlag.ReadOnly)
+            reader = QImageReader(buffer, b"svg")
+            reader.setScaledSize(QSize(size, size))
+            result.addPixmap(QPixmap.fromImage(reader.read()), mode)
+            buffer.close()
+    return result
 
 
 def instrument_color(value: str) -> QColor:

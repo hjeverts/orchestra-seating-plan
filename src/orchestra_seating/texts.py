@@ -10,38 +10,69 @@ from .core.instruments import InstrumentGroup
 from .core.standard_arrangements import OrchestraType
 from .i18n import TC, TN, T, Text
 
+# --- Menus ---
+
+# Translators: Menu titles. "&" comes before the letter that opens the menu together with Alt; use a different one in each title
+MENU_FILE = TC("menu", "&File")
+MENU_EDIT = TC("menu", "&Edit")
+MENU_ARRANGEMENT = TC("menu", "&Arrangement")
+MENU_VIEW = TC("menu", "&View")
+MENU_HELP = TC("menu", "&Help")
+
+MENU_OPEN = T("Open…")
+MENU_SAVE = T("Save")
+MENU_IMPORT = T("Import…")
+# Translators: Tooltip
+MENU_IMPORT_TIP = T("Add a shared arrangement from a file")
+MENU_EXPORT = T("Export…")
+# Translators: Tooltip
+MENU_EXPORT_TIP = T("Save this arrangement as a file to share")
+MENU_PDF = T("Seating plan as PDF…")
+# Translators: Tooltip
+MENU_PDF_TIP = T("Save the seating plan as a PDF, to print or send")
+MENU_MEMBER_LIST = T("Member list as PDF…")
+# Translators: Tooltip
+MENU_MEMBER_LIST_TIP = T("Save the list of musicians (by instrument, part and name) as a PDF")
+MENU_QUIT = T("Quit")
+MENU_UNDO = T("Undo")
+# Translators: Opens a list with the types of orchestra
+MENU_STANDARD_ARRANGEMENT = T("Standard arrangement")
+# Translators: Puts every musician without a chair on a free chair for their instrument
+MENU_AUTO_SEAT = T("Seat automatically")
+MENU_ALIGN_CHAIRS = T("Align chairs")
+# Translators: Tooltip
+MENU_ALIGN_CHAIRS_TIP = T("Space the chairs in each row evenly, without changing their order")
+MENU_MANAGE_INSTRUMENTS = T("Manage instruments…")
+# Translators: Switches the words below the icons in the toolbar on or off
+MENU_TOOLBAR_TEXT = T("Text below the icons")
+MENU_LANGUAGE = T("Language")
+
 # --- Toolbar ---
 
 # Translators: Label before the arrangement name
 TOOLBAR_NAME = T("Name:")
-TOOLBAR_SAVE = T("Save")
-# Translators: Placeholder of the list of saved arrangements
-TOOLBAR_SAVED_PLACEHOLDER = T("Saved arrangement…")
-TOOLBAR_OPEN = T("Open")
-TOOLBAR_EXPORT = T("Export…")
-# Translators: Tooltip
-TOOLBAR_EXPORT_TIP = T("Save this arrangement as a file to share")
-TOOLBAR_IMPORT = T("Import…")
-# Translators: Tooltip
-TOOLBAR_IMPORT_TIP = T("Add a shared arrangement from a file")
-TOOLBAR_PDF = T("PDF…")
-# Translators: Tooltip
-TOOLBAR_PDF_TIP = T("Save the seating plan as a PDF, to print or send")
-TOOLBAR_MEMBER_LIST = T("Member list…")
-# Translators: Tooltip
-TOOLBAR_MEMBER_LIST_TIP = T("Save the list of musicians (by instrument, part and name) as a PDF")
-# Translators: Tooltip
-TOOLBAR_ORCHESTRA_TYPE_TIP = T("Type of orchestra for the standard arrangement")
-TOOLBAR_STANDARD_ARRANGEMENT = T("Standard arrangement")
-TOOLBAR_UNDO = T("↶ Undo")
-# Translators: Puts every musician without a chair on a free chair for their instrument
-TOOLBAR_AUTO_SEAT = T("Seat automatically")
-TOOLBAR_ALIGN_CHAIRS = T("Align chairs")
-# Translators: Tooltip
-TOOLBAR_ALIGN_CHAIRS_TIP = T("Space the chairs in each row evenly, without changing their order")
-TOOLBAR_MANAGE_INSTRUMENTS = T("Manage instruments…")
-# Translators: Tooltip of the language picker
-TOOLBAR_LANGUAGE_TIP = T("Language")
+# Translators: Below an icon in the toolbar: one short word. The tooltip has the full name
+TOOLBAR_OPEN = TC("toolbar", "Open")
+TOOLBAR_SAVE = TC("toolbar", "Save")
+TOOLBAR_UNDO = TC("toolbar", "Undo")
+# Translators: Below an icon in the toolbar, short for “Standard arrangement”
+TOOLBAR_STANDARD_ARRANGEMENT = TC("toolbar", "Standard")
+# Translators: Below an icon in the toolbar, short for “Seat automatically”
+TOOLBAR_AUTO_SEAT = TC("toolbar", "Seat")
+# Translators: Below an icon in the toolbar, short for “Align chairs”
+TOOLBAR_ALIGN_CHAIRS = TC("toolbar", "Align")
+TOOLBAR_MANAGE_INSTRUMENTS = TC("toolbar", "Instruments")
+TOOLBAR_IMPORT = TC("toolbar", "Import")
+TOOLBAR_EXPORT = TC("toolbar", "Export")
+TOOLBAR_PDF = TC("toolbar", "PDF")
+# Translators: Below an icon in the toolbar, short for “Member list”
+TOOLBAR_MEMBER_LIST = TC("toolbar", "Members")
+
+# --- Opening an arrangement ---
+
+# Translators: Window title
+OPEN_TITLE = T("Open arrangement")
+OPEN_BUTTON = T("Open")
 
 # --- Side panel: musicians ---
 
@@ -185,7 +216,7 @@ LANGUAGE_CHANGED = T("The language is now English.")
 
 # --- Updates ---
 
-# Translators: Button at the right of the status bar
+# Translators: In the Help menu
 UPDATES_BUTTON = T("Updates…")
 # Translators: Title of the window with the update settings
 UPDATES_TITLE = T("Updates")

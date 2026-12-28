@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- SPDX-FileCopyrightText: 2026 Hans Everts
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+  <circle cx="4.2" cy="17.0" r="2.9"/>
+  <circle cx="12.0" cy="8.0" r="2.9"/>
+  <circle cx="19.8" cy="17.0" r="2.9"/>
+  <path d="M5 14.2Q6.3 10.6 9.2 8.9M14.8 8.9Q17.7 10.6 19 14.2"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- SPDX-FileCopyrightText: 2026 Hans Everts
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+  <circle cx="5.3" cy="17.4" r="1.9"/>
+  <circle cx="12.0" cy="13.1" r="1.9"/>
+  <circle cx="18.7" cy="17.4" r="1.9"/>
+  <circle cx="3.1" cy="9.1" r="1.9"/>
+  <circle cx="8.7" cy="6.4" r="1.9"/>
+  <circle cx="15.3" cy="6.4" r="1.9"/>
+  <circle cx="20.9" cy="9.1" r="1.9"/>
+  <circle cx="12" cy="20.5" r="1.4" fill="currentColor"/>
+</svg>
