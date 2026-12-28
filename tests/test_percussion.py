@@ -8,7 +8,7 @@ import pytest
 
 from orchestra_seating.core.alignment import cramped_chairs
 from orchestra_seating.core.geometry import CONDUCTOR, distance
-from orchestra_seating.core.objects import ObjectKind, StageObject
+from orchestra_seating.core.objects import ObjectKind, StageObject, towards_conductor
 from orchestra_seating.core.percussion import INSTRUMENTS, PLAYERS
 from orchestra_seating.core.stage import NEW_STAGE, Stage
 from orchestra_seating.core.standard_arrangements import OrchestraType, create
@@ -37,7 +37,14 @@ def test_a_standard_arrangement_has_its_percussion(session, orchestra, stage):
     others = [c for c in session.chairs if c.instrument_id not in PLAYERS]
     for player, item in zip(players, objects, strict=True):
         assert 30 <= item.distance_to((player.x, player.y)) < 60, "the player is at the instrument"
-        assert player.y < item.y, "behind it"
+        assert distance((player.x, player.y), item.player) < 2, "behind it"
+        if orchestra is OrchestraType.BIG_BAND:
+            assert item.rotation == 0
+        else:
+            # In the arc of the orchestra: the conductor is straight ahead.
+            assert item.rotation == towards_conductor((player.x, player.y))
+        if item.kind is ObjectKind.DRUM_KIT:
+            assert distance((item.x, item.y), (player.x, player.y)) < 60, "the drummer is between the drums"
         if stage == NEW_STAGE:
             assert all(item.distance_to((c.x, c.y)) >= 40 for c in others), "not against the chairs of others"
     # The others are where they were without percussion, or a few centimetres from there if one of
@@ -82,3 +89,11 @@ def test_an_instrument_without_room_is_left_out_and_mentioned(session):
     assert session.stage.objects == ()
     assert session.message == "Standard arrangement set out, but there is no room on the stage for: Drum kit."
     assert all(map(session.is_safe, session.chairs))
+
+
+def test_a_small_stage_mentions_the_instruments_and_the_chairs(session):
+    session.set_stage(1200, 700, 80, 120)
+    session.standard_arrangement(OrchestraType.CONCERT_BAND)
+    assert 0 < len(session.stage.objects) < len(INSTRUMENTS[OrchestraType.CONCERT_BAND])
+    assert "there is no room on the stage for: " in session.message
+    assert session.message.endswith("Make the stage larger or the distances smaller.")

@@ -23,11 +23,11 @@ from .catalog import InstrumentCatalog
 from .core import standard_arrangements
 from .core.alignment import align, chairs_without_room, cramped_chairs
 from .core.arrangement import Arrangement, Chair, Musician
-from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance, rounded
+from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, Point, distance, rounded
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
-from .core.objects import STANDARD_SIZES, ObjectKind, StageObject, timpani_layout
-from .core.placement import find_place
+from .core.objects import OBSTACLES, STANDARD_SIZES, ObjectKind, StageObject, player_place
 from .core.percussion import PLAYERS, add_percussion, without_instruments
+from .core.placement import find_place
 from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
 from .i18n import Text, current_language, tr
@@ -38,6 +38,9 @@ from .storage.store import ArrangementStore, InvalidArrangementNameError
 
 #: How many actions "Undo" can take back.
 MAX_UNDO = 10
+
+#: A chair this close to where the player of an instrument belongs (in cm) is that of its player.
+PLAYER_REACH = 25.0
 
 
 class MemberListEntry(NamedTuple):
@@ -345,11 +348,14 @@ class Session(QObject):
         self._remember(texts.ACTION_STANDARD_ARRANGEMENT)
         left_out = self._set_out(orchestra)
         self.changed.emit()
-        if self._say_no_room():
-            return
+        no_room = self._say_no_room()
         if left_out:
+            chairs_message = self.message if no_room else ""
             self._say(texts.PERCUSSION_NO_ROOM, ", ".join(tr(texts.OBJECT_KINDS[kind]) for kind in left_out))
-        else:
+            if chairs_message:
+                self.message += " " + chairs_message
+                self.message_changed.emit(self.message)
+        elif not no_room:
             self._say(texts.STANDARD_ARRANGEMENT_DONE, tr(texts.ORCHESTRA_TYPES_IN_SENTENCE[orchestra]))
 
     def _set_out(self, orchestra: OrchestraType) -> list[ObjectKind]:
@@ -422,9 +428,9 @@ class Session(QObject):
             if chairs:
                 x = sum(c.x for c in chairs) / len(chairs)
                 y = max(c.y for c in chairs) + (CHAIR_DIAMETER + standard.depth) / 2
-                if kind is ObjectKind.TIMPANI:
+                if kind in (ObjectKind.TIMPANI, ObjectKind.DRUM_KIT):
                     # Around the player, if there are no other objects; chairs can make room.
-                    player = timpani_layout(standard.width, standard.depth).player
+                    player = player_place(kind, standard.width, standard.depth)
                     x, y = rounded((chairs[0].x - player[0], chairs[0].y - player[1]))
                     item = self.stage.object_inside(StageObject(kind, x, y, standard.width, standard.depth))
                     if self.stage.object_fits(item) and not any(item.overlaps(o) for o in self.stage.objects):
@@ -447,7 +453,24 @@ class Session(QObject):
         item = replace(
             self.stage.objects[index], width=width, depth=depth, rotation=rotation % 360, label=label.strip()
         )
-        self._replace_object(index, item, texts.ACTION_EDIT_OBJECT, texts.OBJECT_EDITED)
+        old, stage = self.stage.objects[index], self.stage.with_object(item, index)
+        new = stage.objects[index]
+        # The player stays at the instrument.
+        player = min(self.chairs, key=lambda c: distance((c.x, c.y), old.player), default=None)
+        if old.kind in OBSTACLES or not player or distance((player.x, player.y), old.player) > PLAYER_REACH:
+            player = None
+        kind = tr(texts.OBJECT_KINDS[item.kind])
+        self._change_stage(
+            stage,
+            texts.ACTION_EDIT_OBJECT,
+            texts.OBJECT_EDITED,
+            kind,
+            player=(player, rounded(stage.keep_on(new.player))) if player else None,
+        )
+
+    def rotate_object(self, index: int, rotation: float) -> None:
+        item = self.stage.objects[index]
+        self.edit_object(index, item.width, item.depth, rotation, item.label)
 
     def move_object(self, index: int, x: float, y: float) -> None:
         item = replace(self.stage.objects[index], x=x, y=y)
@@ -461,11 +484,14 @@ class Session(QObject):
         kind = tr(texts.OBJECT_KINDS[self.stage.objects[index].kind])
         self._change_stage(self.stage.without_object(index), texts.ACTION_REMOVE_OBJECT, texts.OBJECT_REMOVED, kind)
 
-    def _change_stage(self, stage: Stage, action: Text, done: Text, *args: object) -> None:
+    def _change_stage(self, stage: Stage, action: Text, done: Text, *args: object, player: tuple[Chair, Point] | None = None) -> None:
+        """``player``: a chair that moves along, and its new place."""
         if stage == self.stage:
             return
         self._remember(action)
         self.stage = stage
+        if player:
+            chair, (chair.x, chair.y) = player
         self.changed.emit()
         if self._say_unsafe_chairs():
             return

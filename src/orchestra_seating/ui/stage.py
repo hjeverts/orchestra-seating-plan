@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The stage with the risers, objects and chairs. Those can be dragged, and musicians can be dropped on a chair."""
 
+import math
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
@@ -14,8 +15,8 @@ from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView
 
 from .. import texts
 from ..core.arrangement import Chair
-from ..core.geometry import CHAIR_DIAMETER, CONDUCTOR
-from ..core.objects import OBSTACLES, ObjectKind, StageObject
+from ..core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance
+from ..core.objects import OBSTACLES, ObjectKind, StageObject, towards_conductor
 from ..core.stage import MAX_RISER_HEIGHT, RISER_STEP, Riser, Stage
 from ..i18n import current_language, tr
 from ..session import Session
@@ -58,6 +59,13 @@ _WARNING = QColor("#D32F2F")
 
 #: Objects are moved in steps of this size.
 OBJECT_STEP = 5
+
+#: While dragging the handle, the object snaps to the direction of the conductor and to every 45
+#: degrees from this many degrees away.
+ROTATION_SNAP = 3
+
+HANDLE_RADIUS = 13.0
+_HANDLE = QColor("#1565C0")
 
 
 def label_font() -> QFont:
@@ -264,6 +272,8 @@ class ObjectItem(QGraphicsItem):
         self._grabbed_at: QPointF | None = None
         self.setZValue(_OBJECT_LEVEL)
         self.setCursor(Qt.CursorShape.SizeAllCursor)
+        self.setAcceptHoverEvents(True)
+        self.handle = RotateHandle(self)
 
     def show_object(self, item: StageObject) -> None:
         self.prepareGeometryChange()
@@ -274,8 +284,48 @@ class ObjectItem(QGraphicsItem):
         text = tr(texts.OBJECT_TOOL_TIP, name, f"{item.width:g}", f"{item.depth:g}")
         self.setToolTip(plain_tooltip(text if self._level else tr(texts.OBJECT_TOOL_TIP_UNSAFE, text)))
         self.setRotation(item.rotation)
+        self.handle.setToolTip(plain_tooltip(tr(texts.OBJECT_ROTATE_HANDLE)))
         self.setPos(item.x, item.y)
+        if self.handle.isVisible():
+            self._place_handle()
         self.update()
+
+    def _place_handle(self) -> None:
+        """Puts the handle on a corner, if possible one without a chair on it and within the stage."""
+        x, y = self._object.width / 2, self._object.depth / 2
+        stage, chairs = self._session.stage, self._session.chairs
+
+        def is_free(corner: QPointF) -> bool:
+            p = self.mapToScene(corner)
+            on_stage = stage.left <= p.x() <= stage.right and stage.back <= p.y() <= stage.front
+            room = CHAIR_DIAMETER / 2 + HANDLE_RADIUS
+            return on_stage and all(distance((p.x(), p.y()), (c.x, c.y)) >= room for c in chairs)
+
+        corners = [QPointF(x, y), QPointF(-x, y), QPointF(x, -y), QPointF(-x, -y)]
+        self.handle.setPos(next(filter(is_free, corners), corners[0]))
+
+    def rotate(self, rotation: float) -> None:
+        self._session.rotate_object(self.index, rotation)
+
+    # --- The handle, only while the mouse is on the object ---
+
+    def hoverEnterEvent(self, event) -> None:
+        self._show_handle()
+
+    def hoverMoveEvent(self, event) -> None:
+        # After dragging the handle, the mouse can still be on the object.
+        self._show_handle()
+
+    def _show_handle(self) -> None:
+        # A round column looks the same from all sides.
+        if self.handle.isVisible():
+            return
+        if self._object.kind is not ObjectKind.COLUMN or self._object.width != self._object.depth:
+            self._place_handle()
+            self.handle.show()
+
+    def hoverLeaveEvent(self, event) -> None:
+        self.handle.hide()
 
     def _area(self) -> QRectF:
         width, depth = self._object.width, self._object.depth
@@ -318,6 +368,61 @@ class ObjectItem(QGraphicsItem):
             # Only an actual move counts, not a click.
             if (self.x(), self.y()) != (self._object.x, self._object.y):
                 self._session.move_object(self.index, self.x(), self.y())
+
+
+class RotateHandle(QGraphicsItem):
+    """A round handle on the corner of an object: drag it around the object to rotate that."""
+
+    def __init__(self, parent: ObjectItem) -> None:
+        super().__init__(parent)
+        self._item = parent
+        #: The rotation of the object minus the direction of the mouse, while dragging.
+        self._offset: float | None = None
+        self._before = 0.0
+        self.setAcceptHoverEvents(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.hide()
+
+    def boundingRect(self) -> QRectF:
+        r = HANDLE_RADIUS + 2
+        return QRectF(-r, -r, 2 * r, 2 * r)
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        painter.setPen(QPen(QColor("white"), 2))
+        painter.setBrush(_HANDLE)
+        painter.drawEllipse(QPointF(0, 0), HANDLE_RADIUS, HANDLE_RADIUS)
+        # An arrow that goes round.
+        r = HANDLE_RADIUS * 0.5
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawArc(QRectF(-r, -r, 2 * r, 2 * r), 0, 270 * 16)
+        painter.drawPolyline([QPointF(-r * 0.7, r * 0.4), QPointF(0, r), QPointF(-r * 0.7, r * 1.6)])
+
+    def _direction(self, position: QPointF) -> float:
+        middle = self._item.scenePos()
+        return math.degrees(math.atan2(position.y() - middle.y(), position.x() - middle.x()))
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._before = self._item.rotation()
+            self._offset = self._before - self._direction(event.scenePos())
+        else:
+            event.ignore()
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._offset is not None:
+            rotation = self._direction(event.scenePos()) + self._offset
+            middle = self._item.scenePos()
+            for target in (towards_conductor((middle.x(), middle.y())), *range(0, 360, 45)):
+                if abs((rotation - target + 180) % 360 - 180) <= ROTATION_SNAP:
+                    rotation = target
+                    break
+            self._item.setRotation(round(rotation) % 360)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._offset is not None:
+            self._offset = None
+            if self._item.rotation() != self._before:
+                self._item.rotate(self._item.rotation())
 
 
 class GridItem(QGraphicsItem):
@@ -450,6 +555,8 @@ class StageView(QGraphicsView):
         on chairs over an edge."""
         self._show_colors(_LIGHT)
         self._show_warnings(False)
+        for item in self._objects:
+            item.handle.hide()
         try:
             yield self.scene()
         finally:
@@ -571,8 +678,13 @@ class StageView(QGraphicsView):
         menu.addAction(tr(texts.RISER_EDIT), lambda: self.object_edit_requested.emit(index))
         menu.addAction(
             tr(texts.OBJECT_ROTATE),
-            lambda: self._session.edit_object(index, item.width, item.depth, item.rotation + 45, item.label),
+            lambda: self._session.rotate_object(index, item.rotation + 45),
         )
+        if item.kind not in OBSTACLES:
+            menu.addAction(
+                tr(texts.OBJECT_FACE_CONDUCTOR),
+                lambda: self._session.rotate_object(index, towards_conductor((item.x, item.y))),
+            )
         menu.addAction(tr(texts.RISER_DUPLICATE), lambda: self._session.duplicate_object(index))
         menu.addAction(tr(texts.OBJECT_REMOVE), lambda: self._session.remove_object(index))
         return menu

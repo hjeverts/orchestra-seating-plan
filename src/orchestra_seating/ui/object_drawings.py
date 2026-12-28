@@ -14,7 +14,18 @@ from collections.abc import Callable
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QPainter, QPen
 
-from ..core.objects import ObjectKind, timpani_layout
+from ..core.objects import (
+    CRASH,
+    DRUM_KIT_SIZE,
+    FLOOR_TOM,
+    HI_HAT,
+    KICK_DRUM,
+    RIDE,
+    SNARE_DRUM,
+    TOMS,
+    ObjectKind,
+    timpani_layout,
+)
 
 _OUTLINE = QColor("#4A4A4A")
 _SKIN = QColor("#F7F3E8")
@@ -64,16 +75,15 @@ def _timpani(p: QPainter, w: float, d: float) -> None:
 
 def _drum_kit(p: QPainter, w: float, d: float) -> None:
     p.save()
-    p.scale(w / 180, d / 120)
-    _box(p, -28, 10, 56, 49, _SHELL)  # bass drum
+    p.scale(w / DRUM_KIT_SIZE[0], d / DRUM_KIT_SIZE[1])
+    _box(p, *KICK_DRUM, _SHELL)
     _box(p, -30, 54, 60, 5, _SHELL.darker(120))
-    _drum(p, -58, -22, 21, _SHELL)  # floor tom
-    _drum(p, 38, -28, 18, _STEEL)  # snare drum
-    _drum(p, -17, 6, 15, _SHELL)
-    _drum(p, 17, 6, 14, _SHELL)
-    _cymbal(p, 71, -20, 18)  # hi-hat
-    _cymbal(p, 58, 32, 22)  # crash
-    _cymbal(p, -62, 30, 27)  # ride
+    _drum(p, *FLOOR_TOM, _SHELL)
+    _drum(p, *SNARE_DRUM, _STEEL)
+    for tom in TOMS:
+        _drum(p, *tom, _SHELL)
+    for cymbal in (HI_HAT, CRASH, RIDE):
+        _cymbal(p, *cymbal)
     p.restore()
 
 

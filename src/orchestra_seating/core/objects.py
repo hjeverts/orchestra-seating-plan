@@ -8,7 +8,7 @@ from enum import Enum
 from functools import cache
 from typing import NamedTuple
 
-from .geometry import CONDUCTOR, Point, distance
+from .geometry import CHAIR_DIAMETER, CONDUCTOR, Point, distance
 
 #: The smallest and largest width and depth of an object, in centimetres.
 MIN_OBJECT_SIZE, MAX_OBJECT_SIZE = 20.0, 1000.0
@@ -99,6 +99,45 @@ def timpani_layout(width: float, depth: float) -> TimpaniLayout:
     )
 
 
+#: The drums and cymbals of a drum kit of the usual size, seen from its middle; the player is
+#: between the floor tom and the snare drum.
+DRUM_KIT_SIZE = (180.0, 120.0)
+FLOOR_TOM, SNARE_DRUM = Drum(-58, -22, 21), Drum(38, -28, 18)
+TOMS = (Drum(-17, 6, 15), Drum(17, 6, 14))
+HI_HAT, CRASH, RIDE = Drum(71, -20, 18), Drum(58, 32, 22), Drum(-62, 30, 27)
+#: Left, back, width and depth.
+KICK_DRUM = (-28.0, 10.0, 56.0, 49.0)
+_DRUMMER = (-10.0, -46.0)
+
+
+def _distance_to_drum_kit(p: Point, width: float, depth: float) -> float:
+    wider, deeper = width / DRUM_KIT_SIZE[0], depth / DRUM_KIT_SIZE[1]
+    x, y = p[0] / wider, p[1] / deeper
+    left, back, kick_width, kick_depth = KICK_DRUM
+    to_kick = math.hypot(max(left - x, 0.0, x - left - kick_width), max(back - y, 0.0, y - back - kick_depth))
+    to_drums = (distance((x, y), (d.x, d.y)) - d.radius for d in (FLOOR_TOM, SNARE_DRUM, *TOMS, HI_HAT, CRASH, RIDE))
+    # The smallest scale: a kit that is stretched in one direction is at least this far away.
+    return max(0.0, min(to_kick, *to_drums)) * min(wider, deeper)
+
+
+def player_place(kind: ObjectKind, width: float, depth: float) -> Point:
+    """Where the chair of the player is, seen from the middle of the object without rotation."""
+    if kind is ObjectKind.TIMPANI:
+        return timpani_layout(width, depth).player
+    if kind is ObjectKind.DRUM_KIT:
+        wider, deeper = width / DRUM_KIT_SIZE[0], depth / DRUM_KIT_SIZE[1]
+        place = (_DRUMMER[0] * wider, _DRUMMER[1] * deeper)
+        # Between the drums of a small kit there is no room.
+        if _distance_to_drum_kit(place, width, depth) >= CHAIR_DIAMETER / 2:
+            return place
+    return 0.0, -depth / 2 - CHAIR_DIAMETER / 2 - 2
+
+
+def towards_conductor(p: Point) -> float:
+    """The rotation, in whole degrees, with which something here faces the conductor."""
+    return float(round(math.degrees(math.atan2(p[0] - CONDUCTOR[0], CONDUCTOR[1] - p[1]))) % 360)
+
+
 @dataclass(frozen=True)
 class StageObject:
     """``x`` and ``y`` are its centre. Without rotation the player is at the back, facing the
@@ -126,6 +165,13 @@ class StageObject:
         half_width, half_depth = self.half_size
         return self.x - half_width, self.y - half_depth, self.x + half_width, self.y + half_depth
 
+    @property
+    def player(self) -> Point:
+        """Where the chair of the player is."""
+        x, y = player_place(self.kind, self.width, self.depth)
+        turn = math.radians(self.rotation)
+        return self.x + x * math.cos(turn) - y * math.sin(turn), self.y + x * math.sin(turn) + y * math.cos(turn)
+
     def distance_to(self, p: Point) -> float:
         """From a point to the edge of the object; 0 within it."""
         dx, dy = p[0] - self.x, p[1] - self.y
@@ -136,6 +182,8 @@ class StageObject:
             # Not the whole rectangle: the player is between the drums.
             drums = timpani_layout(self.width, self.depth).drums
             return max(0.0, min(distance((along, across), (d.x, d.y)) - d.radius for d in drums))
+        if self.kind is ObjectKind.DRUM_KIT:
+            return _distance_to_drum_kit((along, across), self.width, self.depth)
         if self.kind is ObjectKind.COLUMN and self.width == self.depth:
             return max(0.0, distance(p, (self.x, self.y)) - self.width / 2)
         return math.hypot(max(0.0, abs(along) - self.width / 2), max(0.0, abs(across) - self.depth / 2))

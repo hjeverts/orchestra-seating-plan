@@ -288,6 +288,14 @@ msgstr "{0}, {1} × {2} cm"
 msgid "{0} (over the edge of a riser)"
 msgstr "{0} (über der Kante eines Podests)"
 
+#. Tooltip of the round handle at the corner of an object
+msgid "Drag to rotate"
+msgstr "Zum Drehen ziehen"
+
+#. Context menu of an instrument: turns it so the player faces the conductor
+msgid "Turn towards the conductor"
+msgstr "Zum Dirigenten drehen"
+
 #. Context menu of an object: turns it an eighth of a circle
 msgid "Rotate 45°"
 msgstr "Um 45° drehen"

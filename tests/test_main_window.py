@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The main window, used as a user would: with the mouse and the keyboard."""
 
+import math
+
 import pytest
 from PyQt6.QtCore import QPoint, QPointF, QSize, Qt
 from PyQt6.QtGui import QColor, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetricsF, QIcon, QPalette
@@ -561,3 +563,69 @@ def test_dragging_and_changing_an_object(window, session, monkeypatch):
     assert second.label == "Grand piano" and not first.overlaps(second)
     window.stage.object_menu(0).actions()[3].trigger()
     assert session.stage.objects == (second,)
+
+
+def test_rotating_an_object_with_its_handle(window, session):
+    session.chairs.clear()
+    session.stage = NEW_STAGE
+    session.add_object(ObjectKind.MARIMBA)
+    session.move_object(0, 600, 300)
+    item = window.stage.object_item(0)
+    assert not item.handle.isVisible()
+
+    def at(x, y):
+        return window.stage.mapFromScene(QPointF(x, y))
+
+    QTest.mouseMove(window.stage.viewport(), at(600, 300))
+    assert item.handle.isVisible() and item.handle.toolTip() == "Drag to rotate"
+    corner = item.handle.scenePos()
+    assert (corner.x(), corner.y()) == (725, 350)
+    QTest.mouseClick(window.stage.viewport(), LEFT, pos=at(725, 350))
+    assert session.undo_tooltip() == "Undo: move object (Ctrl+Z)", "a click is not a rotation"
+    # A quarter of a circle, clockwise; it snaps from a few degrees away.
+    drag(window, at(725, 350), at(546, 425))
+    [marimba] = session.stage.objects
+    assert (marimba.x, marimba.y, marimba.rotation) == (600, 300, 90)
+    assert session.message == "Marimba changed."
+    session.undo()
+    assert session.stage.objects[0].rotation == item.rotation() == 0
+    with window.stage.on_paper():
+        assert not item.handle.isVisible()
+    QTest.mouseMove(window.stage.viewport(), at(900, 600))
+    assert not item.handle.isVisible()
+
+
+def test_the_handle_is_not_under_a_chair(window, session):
+    session.stage = NEW_STAGE
+    del session.chairs[1:]
+    session.add_object(ObjectKind.MARIMBA)
+    session.move_object(0, 600, 300)
+    session.move_chair(session.chairs[0].id, 725, 385)
+    QTest.mouseMove(window.stage.viewport(), window.stage.mapFromScene(QPointF(600, 300)))
+    corner = window.stage.object_item(0).handle.scenePos()
+    assert (corner.x(), corner.y()) == (475, 350)
+
+
+def test_an_instrument_can_follow_the_arc_of_the_orchestra(window, session):
+    session.chairs.clear()
+    session.stage = NEW_STAGE
+    session.add_object(ObjectKind.MARIMBA)
+    session.move_object(0, 900, 240)
+    turn = next(a for a in window.stage.object_menu(0).actions() if a.text() == "Turn towards the conductor")
+    turn.trigger()
+    assert session.stage.objects[0].rotation == 37
+    session.undo()
+    # With the handle, to about 38 and to 20 degrees.
+    for rotation, expected in ((38.5, 37), (20, 20)):
+        # Qt skips the first movement after a mouse button is released.
+        for x in (880, 900):
+            QTest.mouseMove(window.stage.viewport(), window.stage.mapFromScene(QPointF(x, 240)))
+        handle = window.stage.object_item(0).handle.scenePos()
+        angle = math.atan2(handle.y() - 240, handle.x() - 900) + math.radians(rotation)
+        end = QPointF(900 + 300 * math.cos(angle), 240 + 300 * math.sin(angle))
+        drag(window, window.stage.mapFromScene(handle), window.stage.mapFromScene(end))
+        assert session.stage.objects[0].rotation == pytest.approx(expected, abs=0 if expected == 37 else 1)
+        session.undo()
+    session.stage = NEW_STAGE
+    session.add_object(ObjectKind.COLUMN)
+    assert "Turn towards the conductor" not in [a.text() for a in window.stage.object_menu(0).actions()]

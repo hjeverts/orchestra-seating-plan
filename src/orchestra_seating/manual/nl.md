@@ -48,7 +48,7 @@ Met **Voorwerp toevoegen** zet je iets op het podium dat plaats inneemt, op scha
 - **Slagwerk:** pauken, drumstel, grote trom, buisklokken, marimba, vibrafoon, xylofoon en klokkenspel. De speler heeft een eigen stoel; zet die erachter. Een **Standaardopstelling** zet het gebruikelijke slagwerk er al bij, zolang er plaats voor is. Kies je een andere, dan wordt het slagwerk vervangen, maar het houdt de maten die je hebt ingesteld; obstakels blijven staan.
 - **Obstakels:** een trap, een kolom, of een ander obstakel met je eigen tekst, bijvoorbeeld een vleugel of een luidspreker.
 
-Sleep het naar zijn plek. Klik er met rechts op om het te draaien, te verwijderen of er nog zo een toe te voegen. Met **Wijzigen…** stel je de maat en de draaiing in. De maten zijn gemiddelden, dus meet je eigen instrument op. Pauken worden getekend naar de breedte: 235 cm geeft er vier, 130 cm twee. De stoel van de paukenist past ertussen.
+Sleep het naar zijn plek. Ga er met de muis op staan en sleep de blauwe ronde greep op de hoek om het te draaien; de speler draait mee. Klik er met rechts op om het naar de dirigent te richten, zodat het de boog van het orkest volgt, om het 45° te draaien, te verwijderen of er nog zo een toe te voegen. Met **Wijzigen…** stel je de maat en de draaiing in. De maten zijn gemiddelden, dus meet je eigen instrument op. Pauken worden getekend naar de breedte: 235 cm geeft er vier, 130 cm twee. De stoel van de paukenist past ertussen, en die van de drummer tussen de trommels van een drumstel van gewone grootte.
 
 Er kan geen stoel op een voorwerp staan: **Stoelen uitlijnen** en **Stoel toevoegen** gaan eromheen. Voorwerpen zelf blijven altijd staan waar je ze neerzet. Een instrument met een rode rand staat over de rand van een podiumdeel.
 
