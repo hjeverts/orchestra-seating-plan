@@ -3,7 +3,9 @@
 """The place where arrangements (by name) and custom instruments are kept."""
 
 import os
+import shutil
 import unicodedata
+from itertools import count
 from pathlib import Path
 from typing import Protocol
 
@@ -75,7 +77,19 @@ class JsonFileStore:
         return seating_file.read_instruments(seating_file.read_text(self._instruments))
 
     def save_custom_instruments(self, instruments: list[Instrument]) -> None:
+        self._keep_unreadable_instruments()
         seating_file.write_text(self._instruments, seating_file.write(instruments))
+
+    def _keep_unreadable_instruments(self) -> None:
+        """Copies a damaged list to ``instruments.damaged-1.json`` before it is replaced.
+
+        The instruments in it are not in the app, so saving would lose them for good.
+        """
+        try:
+            self.custom_instruments()
+        except seating_file.SeatingFileError:
+            copies = (self._instruments.with_suffix(f".damaged-{number}.json") for number in count(1))
+            shutil.copy2(self._instruments, next(copy for copy in copies if not copy.exists()))
 
     def _path_for(self, name: str) -> Path:
         """The file for an arrangement; a name that could point outside the folder is refused."""
