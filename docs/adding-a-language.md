@@ -46,6 +46,7 @@ The lines with `#.` tell you where a text appears. Things to watch:
   chair and can be at most 5 characters long.
 - **Orchestra types** are the usual names of these kinds of orchestra in your country. For example,
   the Dutch "harmonieorkest" is a "concert band" in English and a "Blasorchester" in German.
+- **Menu titles.** The letter after `&` opens the menu with Alt; use a different one in each title.
 - **Length.** Keep button and label texts about as short as the English ones.
 - **Missing texts** appear in English, and so do texts marked `fuzzy`: those are guesses that
   someone still has to check. A finished language has neither.
@@ -56,7 +57,7 @@ The lines with `#.` tell you where a text appears. Things to watch:
 uv run orchestra-seating-plan
 ```
 
-Pick your language at the right of the toolbar. It takes effect right away. Open every window and
+Pick your language with **View → Language**. It takes effect right away. Open every window and
 look for texts that are odd in context. Then make a picture of the main window and both PDFs in every
 language, with a made-up orchestra, in a folder of your choice:
 

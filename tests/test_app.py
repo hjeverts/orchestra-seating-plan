@@ -22,7 +22,7 @@ def test_app_starts_and_stops(tmp_path):
         "        super().showEvent(event)\n"
         "        QTimer.singleShot(200, self.finish)\n"
         "    def finish(self):\n"
-        "        print(self.saved.count(), self.save_button.text(), self.message.text())\n"
+        "        print(len(self._session.saved), self.save_action.text(), self.message.text())\n"
         "        self.close()\n"
         "app.MainWindow = Window\n"
         "sys.exit(app.run(Path(sys.argv[1])))\n"

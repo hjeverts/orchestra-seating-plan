@@ -42,11 +42,13 @@ concert. The app is available in English, Dutch and German.
   row (an arc around the conductor, or a straight row) are put on one line with equal spacing;
   the outer chairs and the order stay the same. Chairs on their own stay where they are,
   unless they overlap another chair.
-- **↶ Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
+- **Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
   adding, editing and removing musicians, adding and removing chairs, seating someone,
   emptying or moving a chair, choosing a standard arrangement, and opening or importing an
   arrangement. **Seat automatically** and **Align chairs** each count as one action. The
   tooltip of the button shows what will be undone.
+- **Menus and toolbar**: every action is in the menu bar with its full name, and most are in the
+  toolbar as an icon too. **View → Text below the icons** switches the words below them off.
 - Arrangements are saved by name, for example "Autumn concert 2026". Custom instruments used
   in an arrangement are saved with it, so the arrangement also opens on another computer.
 - Built with Python and [PyQt6](https://www.riverbankcomputing.com/software/pyqt/); runs on Linux,
@@ -56,7 +58,7 @@ concert. The app is available in English, Dutch and German.
 
 The app is available in Dutch, English and German. The first time it starts, the app picks the
 language of the system (English if it doesn't have that language). You choose another
-language at the right of the toolbar. It takes effect right away, without restarting, and is
+language with **View → Language**. It takes effect right away, without restarting, and is
 remembered in `settings.json` in the data folder.
 
 The names and abbreviations of the standard instruments follow the language too (Violin/Vn,
@@ -72,8 +74,8 @@ list of saved arrangements and opened right away. Custom instruments used in the
 travel with it. If there is already an arrangement with the same name, the app asks whether
 to overwrite it or to save the import under a new name (e.g. "Concert (2)").
 
-**PDF…** saves the seating plan as it is on the screen as a PDF (A4 landscape, with the name
-of the arrangement as title), to print or send to the musicians. **Member list…** saves a
+**File → Seating plan as PDF…** saves the seating plan as it is on the screen as a PDF (A4 landscape, with the name
+of the arrangement as title), to print or send to the musicians. **File → Member list as PDF…** saves a
 numbered list of all musicians (instrument, part and name) as a PDF (A4 portrait, in a
 monospace font), sorted by instrument, part and name. The part is the part of the chair a
 musician is seated on; musicians who aren't seated yet have no part.
@@ -82,7 +84,7 @@ musician is seated on; musicians who aren't seated yet have no part.
 
 The first time, the app asks whether it may look on GitHub for a new version once a day. If there is
 one, a bar appears with **Download…**, **Later** and **Skip this version**. The app doesn't replace
-itself: **Download…** opens the page with the new version. With **Updates…** at the bottom right you
+itself: **Download…** opens the page with the new version. With **Help → Updates…** you
 switch this on or off, or check right away.
 
 ## Where your data is
@@ -95,7 +97,7 @@ switch this on or off, or check right away.
 
 - `arrangements/` – one JSON file per arrangement;
 - `instruments.json` – the custom instruments (the standard instruments are built into the app);
-- `settings.json` – settings for this computer (the chosen language, and those for new versions).
+- `settings.json` – settings for this computer (such as the chosen language, and those for new versions).
 
 At the first start, version 2.0 copies your data of version 1.3 or earlier (folder
 `Orkest.Stoelenplan`) to this folder. The old folder is left unchanged; what you save in one

@@ -61,15 +61,18 @@ def run(folder: Path | None = None) -> int:
     switcher = LanguageSwitcher(app)
     switcher.switch(i18n.start_language(settings.language, QLocale.system().name()))
 
+    def save_settings() -> None:
+        settings.save(settings_path)
+
     def choose_language(code: str) -> None:
         switcher.switch(code)
         settings.language = code
-        settings.save(settings_path)
+        save_settings()
 
     store = JsonFileStore(folder)
     session = Session(store)
-    updates = Updates(settings, lambda: settings.save(settings_path))
-    window = MainWindow(session, choose_language, updates)
+    updates = Updates(settings, save_settings)
+    window = MainWindow(session, choose_language, updates, settings, save_settings)
     window.show()
     # Data of version 1.2 and earlier is converted first, once the window is there.
     QTimer.singleShot(0, lambda: session.load(store.migrate))

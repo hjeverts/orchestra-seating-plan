@@ -3,16 +3,18 @@
 """The main window, used as a user would: with the mouse and the keyboard."""
 
 import pytest
-from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetricsF
+from PyQt6.QtCore import QPoint, QPointF, QSize, Qt
+from PyQt6.QtGui import QColor, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetricsF, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QMessageBox, QPushButton
+from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QMenuBar, QMessageBox, QPushButton, QToolButton
 
 from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.standard_arrangements import OrchestraType
+from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
 from orchestra_seating.ui import stage
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
+from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
 from orchestra_seating.ui.widgets import ElidedLabel
 
@@ -55,7 +57,7 @@ def test_adding_a_musician_with_the_keyboard_and_undo(window, session):
     # The cursor is still in the name field, but there is no typing to undo there.
     QTest.keyClick(window.musician_name, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
     assert (session.musicians, window.musicians.count()) == ([], 0)
-    assert not window.undo_button.isEnabled()
+    assert not window.undo_action.isEnabled()
 
     # With typing to undo, Ctrl+Z is for the field.
     session.add_musician("Bram", "violin")
@@ -129,21 +131,27 @@ def test_context_menus(window, session):
     assert session.musicians == []
 
 
-def test_saving_and_opening(window, session):
-    assert not window.open_button.isEnabled()
+def test_saving_and_opening(window, session, monkeypatch):
+    assert not window.open_action.isEnabled()
     window.arrangement_name.clear()
     QTest.keyClicks(window.arrangement_name, "Kerst & Co")
-    window.save_button.click()
-    assert (window.saved.currentText(), window.open_button.isEnabled()) == ("Kerst & Co", True)
+    QTest.keyClick(window.arrangement_name, Qt.Key.Key_S, Qt.KeyboardModifier.ControlModifier)
+    assert (session.saved, window.open_action.isEnabled()) == (["Kerst & Co"], True)
     session.remove_chair(session.chairs[0].id)
-    window.open_button.click()
+
+    def choose(dialog):
+        assert dialog.name == "Kerst & Co"
+        dialog.open_button.click()
+        return dialog.result()
+
+    monkeypatch.setattr(OpenArrangementDialog, "exec", choose)
+    QTest.keyClick(window.arrangement_name, Qt.Key.Key_O, Qt.KeyboardModifier.ControlModifier)
     assert len(session.chairs) == 68
     assert window.message.text() == "Arrangement “Kerst & Co” opened."
 
 
 def test_standard_arrangement(window, session):
-    window.orchestra_type.setCurrentIndex(window.orchestra_type.findData(OrchestraType.BIG_BAND))
-    next(b for b in window.findChildren(QPushButton) if b.text() == "Standard arrangement").click()
+    next(a for a in window.standard_menu.actions() if a.text() == "Big band").trigger()
     assert len(session.chairs) == len(window.stage._chairs) == 18
 
 
@@ -179,15 +187,74 @@ def test_switching_the_language_updates_the_open_window_at_once(window, session)
     session.add_musician("Anna", "trumpet")
     window.chair_instrument.setCurrentIndex(window.chair_instrument.findData("harp"))
     window.switch_language("nl")
-    assert window.save_button.text() == "Opslaan"
+    assert (window.save_action.text(), window.save_action.iconText()) == ("Opslaan", "Opslaan")
+    assert window.pdf_action.text() == "Stoelenplan als PDF…"
     assert window.arrangement_name.text() == "Nieuwe opstelling"
-    assert window.orchestra_type.currentText() == "Symfonieorkest"
+    assert window.standard_menu.actions()[0].text() == "Symfonieorkest"
     assert window.summary.text() == "0 van 1 musici geplaatst · 0 van 68 stoelen bezet"
     assert window.message.text() == "De taal is nu Nederlands."
-    assert window.language.currentText() == "Nederlands"
+    assert [code for code, a in window.language_actions.items() if a.isChecked()] == ["nl"]
     assert (window.chair_instrument.currentText(), window.chair_instrument.currentData()) == ("Harp", "harp")
     assert window.musicians.item(0).toolTip() == "Anna – Trompet"
     assert window.stage.chair_item(session.chairs[0].id).toolTip() == "Viool (1) – leeg"
+
+
+def test_every_toolbar_button_is_in_a_menu_with_an_icon_and_a_full_name(window):
+    def items(menu):
+        for action in menu.actions():
+            yield action
+            if action.menu():
+                yield from items(action.menu())
+
+    in_menus = list(items(window.findChild(QMenuBar)))
+    assert len(window.tool_buttons) == 11
+    for button in window.tool_buttons:
+        action = button.defaultAction()
+        assert action in in_menus
+        assert not action.icon().isNull(), action.text()
+        assert button.text() == action.iconText()
+        assert button.accessibleName() == action.text()
+        assert button.toolTip()
+
+
+def test_menu_titles_have_different_shortcut_letters(window):
+    for language in LANGUAGES:
+        window.switch_language(language)
+        titles = [action.text() for action in window.findChild(QMenuBar).actions()]
+        letters = {title[title.index("&") + 1].lower() for title in titles}
+        assert len(letters) == len(titles) == 5, titles
+
+
+def test_words_below_the_icons_can_be_switched_off(qtbot, session):
+    settings, saved = Settings(), []
+    window = MainWindow(session, settings=settings, save_settings=lambda: saved.append(settings.toolbar_text))
+    qtbot.addWidget(window)
+    window.toolbar_text_action.trigger()
+    assert saved == [False]
+    assert {b.toolButtonStyle() for b in window.tool_buttons} == {Qt.ToolButtonStyle.ToolButtonIconOnly}
+    again = MainWindow(session, settings=settings)
+    qtbot.addWidget(again)
+    assert not again.toolbar_text_action.isChecked()
+    assert again.tool_buttons[0].toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonIconOnly
+
+
+def test_icons_follow_the_text_colour(window):
+    def colour(action):
+        """The colour of the most solid pixel."""
+        image = action.icon().pixmap(QSize(24, 24)).toImage()
+        pixels = (image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height()))
+        return max(pixels, key=lambda pixel: pixel.alpha()).name()
+
+    palette = window.palette()
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor("#ffeedd"))
+    window.setPalette(palette)
+    assert colour(window.save_action) == "#ffeedd"
+
+
+def test_adding_a_musician_from_the_menu_starts_with_the_name(window, session):
+    window.stage.setFocus()
+    window.add_musician_action.trigger()
+    assert window.musician_name.hasFocus() and session.musicians == []
 
 
 def test_names_that_look_like_html_are_shown_as_they_are(window, session):
@@ -205,12 +272,12 @@ def test_texts_fit(window, session, language, size):
     assert (window.width(), window.height()) == size
 
     cut_off = []
-    for widget in window.findChildren((QPushButton, QLabel, QComboBox)):
+    for widget in window.findChildren((QPushButton, QToolButton, QLabel, QComboBox)):
         if isinstance(widget, ElidedLabel) or not widget.isVisible():
             continue
         if isinstance(widget, QLabel) and widget.wordWrap():
             fits = widget.height() >= widget.heightForWidth(widget.width())
-        elif widget in (window.saved, window.musician_instrument, window.chair_instrument):
+        elif widget in (window.musician_instrument, window.chair_instrument):
             continue  # a fixed width; the list that opens shows the whole text
         else:
             fits = widget.width() >= widget.sizeHint().width() and widget.height() >= widget.sizeHint().height()

@@ -17,26 +17,33 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#. Label before the arrangement name
-msgid "Name:"
-msgstr "Name:"
+#. Menu titles. "&" comes before the letter that opens the menu together with Alt; use a different one
+#. in each title
+msgctxt "menu"
+msgid "&File"
+msgstr "&Datei"
+
+msgctxt "menu"
+msgid "&Edit"
+msgstr "&Bearbeiten"
+
+msgctxt "menu"
+msgid "&Arrangement"
+msgstr "&Aufstellung"
+
+msgctxt "menu"
+msgid "&View"
+msgstr "A&nsicht"
+
+msgctxt "menu"
+msgid "&Help"
+msgstr "&Hilfe"
+
+msgid "Open…"
+msgstr "Öffnen…"
 
 msgid "Save"
 msgstr "Speichern"
-
-#. Placeholder of the list of saved arrangements
-msgid "Saved arrangement…"
-msgstr "Gespeicherte Aufstellung…"
-
-msgid "Open"
-msgstr "Öffnen"
-
-msgid "Export…"
-msgstr "Exportieren…"
-
-#. Tooltip
-msgid "Save this arrangement as a file to share"
-msgstr "Diese Aufstellung als Datei speichern, um sie weiterzugeben"
 
 msgid "Import…"
 msgstr "Importieren…"
@@ -45,29 +52,36 @@ msgstr "Importieren…"
 msgid "Add a shared arrangement from a file"
 msgstr "Eine weitergegebene Aufstellung aus einer Datei hinzufügen"
 
-msgid "PDF…"
-msgstr "PDF…"
+msgid "Export…"
+msgstr "Exportieren…"
+
+#. Tooltip
+msgid "Save this arrangement as a file to share"
+msgstr "Diese Aufstellung als Datei speichern, um sie weiterzugeben"
+
+msgid "Seating plan as PDF…"
+msgstr "Sitzplan als PDF…"
 
 #. Tooltip
 msgid "Save the seating plan as a PDF, to print or send"
 msgstr "Den Sitzplan als PDF speichern, zum Drucken oder Versenden"
 
-msgid "Member list…"
-msgstr "Mitgliederliste…"
+msgid "Member list as PDF…"
+msgstr "Mitgliederliste als PDF…"
 
 #. Tooltip
 msgid "Save the list of musicians (by instrument, part and name) as a PDF"
 msgstr "Die Liste der Musiker (nach Instrument, Stimme und Name) als PDF speichern"
 
-#. Tooltip
-msgid "Type of orchestra for the standard arrangement"
-msgstr "Orchesterart für die Standardaufstellung"
+msgid "Quit"
+msgstr "Beenden"
 
+msgid "Undo"
+msgstr "Rückgängig machen"
+
+#. Opens a list with the types of orchestra
 msgid "Standard arrangement"
 msgstr "Standardaufstellung"
-
-msgid "↶ Undo"
-msgstr "↶ Rückgängig"
 
 #. Puts every musician without a chair on a free chair for their instrument
 msgid "Seat automatically"
@@ -83,9 +97,72 @@ msgstr "Die Stühle jeder Reihe gleichmäßig verteilen, ohne die Reihenfolge zu
 msgid "Manage instruments…"
 msgstr "Instrumente verwalten…"
 
-#. Tooltip of the language picker
+#. Switches the words below the icons in the toolbar on or off
+msgid "Text below the icons"
+msgstr "Text unter den Symbolen"
+
 msgid "Language"
 msgstr "Sprache"
+
+#. Label before the arrangement name
+msgid "Name:"
+msgstr "Name:"
+
+#. Below an icon in the toolbar: one short word. The tooltip has the full name
+msgctxt "toolbar"
+msgid "Open"
+msgstr "Öffnen"
+
+msgctxt "toolbar"
+msgid "Save"
+msgstr "Speichern"
+
+msgctxt "toolbar"
+msgid "Undo"
+msgstr "Rückgängig"
+
+#. Below an icon in the toolbar, short for “Standard arrangement”
+msgctxt "toolbar"
+msgid "Standard"
+msgstr "Standard"
+
+#. Below an icon in the toolbar, short for “Seat automatically”
+msgctxt "toolbar"
+msgid "Seat"
+msgstr "Einteilen"
+
+#. Below an icon in the toolbar, short for “Align chairs”
+msgctxt "toolbar"
+msgid "Align"
+msgstr "Ausrichten"
+
+msgctxt "toolbar"
+msgid "Instruments"
+msgstr "Instrumente"
+
+msgctxt "toolbar"
+msgid "Import"
+msgstr "Import"
+
+msgctxt "toolbar"
+msgid "Export"
+msgstr "Export"
+
+msgctxt "toolbar"
+msgid "PDF"
+msgstr "PDF"
+
+#. Below an icon in the toolbar, short for “Member list”
+msgctxt "toolbar"
+msgid "Members"
+msgstr "Mitglieder"
+
+#. Window title
+msgid "Open arrangement"
+msgstr "Aufstellung öffnen"
+
+msgid "Open"
+msgstr "Öffnen"
 
 msgid "Musicians"
 msgstr "Musiker"
@@ -325,7 +402,7 @@ msgstr "Deutsch"
 msgid "The language is now English."
 msgstr "Die Sprache ist jetzt Deutsch."
 
-#. Button at the right of the status bar
+#. In the Help menu
 msgid "Updates…"
 msgstr "Updates…"
 

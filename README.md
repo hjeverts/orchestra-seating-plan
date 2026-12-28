@@ -43,12 +43,14 @@ er in het Nederlands, Engels en Duits.
   stoelen die samen een rij vormen (een boog rond de dirigent, of een rechte rij) komen
   op één lijn met gelijke afstanden; de buitenste stoelen en de volgorde blijven gelijk.
   Losse stoelen blijven staan, tenzij ze over een andere stoel heen liggen.
-- **↶ Ongedaan maken** (of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
+- **Ongedaan maken** (**Herstel** in de werkbalk, of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
   terug: musici toevoegen, wijzigen en verwijderen, stoelen toevoegen en verwijderen,
   iemand plaatsen, een stoel leegmaken
   of verslepen, een standaardopstelling, en een opstelling openen of importeren.
   **Automatisch indelen** en **Stoelen uitlijnen** tellen elk als één actie. De tooltip
   van de knop laat zien wat er ongedaan gemaakt wordt.
+- **Menu en werkbalk**: elke actie staat met de volledige naam in de menubalk, de meeste ook als icoon
+  in de werkbalk. De woorden onder de iconen zet je uit met **Beeld → Tekst onder de iconen**.
 - Opstellingen worden op naam opgeslagen, bijvoorbeeld "Najaarsconcert 2026". Eigen
   instrumenten die in een opstelling gebruikt worden, worden erin meegeslagen, zodat
   de opstelling ook op een andere computer te openen is.
@@ -58,7 +60,7 @@ er in het Nederlands, Engels en Duits.
 ## Taal
 
 De app is er in het Nederlands, Engels en Duits. Bij de eerste start kiest de app de taal van
-het systeem (anders Engels); rechts in de werkbalk kies je een andere taal. Die gaat meteen
+het systeem (anders Engels); met **Beeld → Taal** kies je een andere. Die gaat meteen
 in, zonder opnieuw te starten, en wordt onthouden in `settings.json` in de gegevensmap.
 
 Ook de namen en afkortingen van de standaardinstrumenten volgen de taal (Viool/Vl, Violin/Vn,
@@ -75,9 +77,9 @@ de opstelling gebruikt worden, reizen mee. Bestaat er al een opstelling met deze
 dan vraagt de app of die overschreven moet worden of dat de import een nieuwe naam krijgt
 (bv. "Concert (2)").
 
-Met **PDF…** bewaar je het stoelenplan zoals het op het scherm staat als PDF (A4 liggend,
+Met **Bestand → Stoelenplan als PDF…** bewaar je het stoelenplan zoals het op het scherm staat als PDF (A4 liggend,
 met de naam van de opstelling als titel), om te printen of naar de musici te sturen.
-Met **Ledenlijst…** bewaar je een genummerde lijst van alle musici (instrument, stem en naam)
+Met **Bestand → Ledenlijst als PDF…** bewaar je een genummerde lijst van alle musici (instrument, stem en naam)
 als PDF (A4 staand, in een monospace lettertype), gesorteerd op instrument, stem en naam. De
 stem is de partij van de stoel waar iemand op zit; wie nog niet geplaatst is, heeft geen stem.
 
@@ -85,8 +87,8 @@ stem is de partij van de stoel waar iemand op zit; wie nog niet geplaatst is, he
 
 De eerste keer vraagt de app of hij één keer per dag op GitHub mag kijken of er een nieuwe versie
 is. Zo ja, dan verschijnt er een balk met **Downloaden…**, **Later** en **Deze versie overslaan**. De
-app vervangt zichzelf niet: **Downloaden…** opent de pagina met de nieuwe versie. Met **Updates…**
-rechtsonder zet je dit aan of uit, of controleer je het meteen.
+app vervangt zichzelf niet: **Downloaden…** opent de pagina met de nieuwe versie. Met **Help → Updates…**
+zet je dit aan of uit, of controleer je het meteen.
 
 ## Waar je gegevens staan
 
@@ -98,7 +100,7 @@ rechtsonder zet je dit aan of uit, of controleer je het meteen.
 
 - `arrangements/` – één JSON-bestand per opstelling;
 - `instruments.json` – de eigen instrumenten (de standaardinstrumenten zitten in de app zelf);
-- `settings.json` – instellingen van deze computer (de gekozen taal en die voor nieuwe versies).
+- `settings.json` – instellingen van deze computer (zoals de gekozen taal en die voor nieuwe versies).
 
 Bij de eerste start kopieert versie 2.0 je gegevens van versie 1.3 of eerder (map
 `Orkest.Stoelenplan`) hierheen. De oude map blijft ongewijzigd staan; wat je daarna in de ene
