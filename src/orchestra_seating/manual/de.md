@@ -26,7 +26,17 @@ Der **Rundgang** im Menü Hilfe zeigt diese Schritte im Fenster selbst.
 - **Verschieben:** Ziehe einen Stuhl an eine andere Stelle.
 - **Leeren oder entfernen:** Klicke mit rechts auf einen Stuhl und wähle **Stuhl leeren** oder **Stuhl entfernen**.
 
-**Stühle ausrichten** verteilt die Stühle in jeder Reihe gleichmäßig. Die Reihenfolge und die äußeren Stühle bleiben gleich.
+**Stühle ausrichten** verteilt die Stühle in jeder Reihe gleichmäßig. Die Reihenfolge und die äußeren Stühle bleiben gleich. Steht ein Stuhl über der Kante der Bühne oder eines Podests, rückt er an einen sicheren Platz, möglichst in seiner eigenen Reihe.
+
+## Bühne und Podeste
+
+- **Bühnengröße…** legt die Breite und Tiefe der Bühne fest. Der Dirigent steht immer vorne in der Mitte; die Bühne wird an den Seiten und hinten größer oder kleiner.
+- **Raster (1 Meter)**, im Menü Ansicht, zeigt oder versteckt die Linien auf der Bühne. Die Zahlen sind Meter: unten von der Mitte aus, links von vorne aus. So findest du mit einem Maßband den Platz jedes Stuhls. Das Raster steht auch in der PDF.
+- **Podest hinzufügen…** stellt eine Erhöhung auf die Bühne, mit Breite, Tiefe und Höhe. Ziehe sie an ihren Platz. Klicke mit rechts darauf, um sie zu ändern oder zu entfernen, oder um noch so eine hinzuzufügen.
+
+Podeste gleicher Höhe, die aneinander stehen, sind zusammen eine Fläche: Ein Stuhl darf auf der Fuge stehen. Liegen Podeste übereinander, zählt das höchste.
+
+Ein Stuhl mit rotem Rand steht nicht ganz auf der Bühne oder über der Kante eines Podests. **Stühle ausrichten** löst das. Ein Stuhl braucht 60 mal 60 cm.
 
 ## Instrumente
 

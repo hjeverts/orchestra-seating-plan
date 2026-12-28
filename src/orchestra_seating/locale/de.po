@@ -91,11 +91,30 @@ msgid "Align chairs"
 msgstr "Stühle ausrichten"
 
 #. Tooltip
-msgid "Space the chairs in each row evenly, without changing their order"
-msgstr "Die Stühle jeder Reihe gleichmäßig verteilen, ohne die Reihenfolge zu ändern"
+msgid "Space the chairs in each row evenly, within the edges of the stage and the risers"
+msgstr "Die Stühle in jeder Reihe gleichmäßig verteilen, innerhalb der Kanten von Bühne und Podesten"
 
 msgid "Manage instruments…"
 msgstr "Instrumente verwalten…"
+
+msgid "Stage size…"
+msgstr "Bühnengröße…"
+
+#. Tooltip
+msgid "Set the width and depth of the stage"
+msgstr "Breite und Tiefe der Bühne einstellen"
+
+#. A riser is a raised platform on the stage, for a row of players to sit higher
+msgid "Add riser…"
+msgstr "Podest hinzufügen…"
+
+#. Tooltip
+msgid "Add a raised platform to the stage"
+msgstr "Eine Erhöhung auf die Bühne stellen"
+
+#. Switches the grid of 1 by 1 metre on the stage on or off
+msgid "Grid (1 metre)"
+msgstr "Raster (1 Meter)"
 
 #. Switches the words below the icons in the toolbar on or off
 msgid "Text below the icons"
@@ -139,6 +158,16 @@ msgstr "Ausrichten"
 msgctxt "toolbar"
 msgid "Instruments"
 msgstr "Instrumente"
+
+#. Below an icon in the toolbar, short for “Stage size”
+msgctxt "toolbar"
+msgid "Stage"
+msgstr "Bühne"
+
+#. Below an icon in the toolbar, short for “Add riser”
+msgctxt "toolbar"
+msgid "Riser"
+msgstr "Podest"
 
 msgctxt "toolbar"
 msgid "Import"
@@ -209,6 +238,11 @@ msgstr "Stuhl entfernen"
 msgid "{0} – empty"
 msgstr "{0} – frei"
 
+#. Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+#, python-brace-format
+msgid "{0} (over an edge)"
+msgstr "{0} (über einer Kante)"
+
 #. Fits in a small circle; keep it short
 msgid "Conductor"
 msgstr "Dirigent"
@@ -216,6 +250,52 @@ msgstr "Dirigent"
 #. Below the stage
 msgid "▼ audience ▼"
 msgstr "▼ Publikum ▼"
+
+#. Tooltip of a riser; {0} = width and {1} = depth in metres, {2} = height in centimetres
+#, python-brace-format
+msgid "Riser of {0} × {1} m, {2} cm high"
+msgstr "Podest von {0} × {1} m, {2} cm hoch"
+
+#. Context menu of a riser
+msgid "Change…"
+msgstr "Ändern…"
+
+#. Context menu of a riser: adds another one with the same size and height
+msgid "Add another one like this"
+msgstr "Noch so eins hinzufügen"
+
+#. Context menu of a riser
+msgid "Remove riser"
+msgstr "Podest entfernen"
+
+#. Window title
+msgid "Stage size"
+msgstr "Bühnengröße"
+
+msgid "The stage grows or shrinks at the sides and the back. The chairs stay where they are."
+msgstr "Die Bühne wird an den Seiten und hinten größer oder kleiner. Die Stühle bleiben stehen."
+
+#. Window title
+msgid "Riser"
+msgstr "Podest"
+
+msgid "Drag a riser to its place on the stage. Right-click it to change or remove it."
+msgstr ""
+"Ziehe ein Podest an seinen Platz auf der Bühne. Mit einem Rechtsklick änderst oder entfernst du "
+"es."
+
+msgid "Width"
+msgstr "Breite"
+
+#. From the front of the stage (the audience) to the back
+msgid "Depth"
+msgstr "Tiefe"
+
+msgid "Height"
+msgstr "Höhe"
+
+msgid "Add"
+msgstr "Hinzufügen"
 
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -735,6 +815,37 @@ msgstr "Kein freier Stuhl für das eigene Instrument von: {0}."
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr "Stühle ausgerichtet. Nicht zufrieden? „Rückgängig“ verwenden."
 
+msgid "The size of the stage has been changed."
+msgstr "Die Größe der Bühne wurde geändert."
+
+msgid "Riser added; drag it to the right place."
+msgstr "Podest hinzugefügt; ziehe es an die richtige Stelle."
+
+msgid "Riser changed."
+msgstr "Podest geändert."
+
+msgid "Riser moved."
+msgstr "Podest verschoben."
+
+msgid "Riser removed."
+msgstr "Podest entfernt."
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place."
+msgid_plural "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place."
+msgstr[0] "Achtung: 1 Stuhl steht über einer Kante. „Stühle ausrichten“ stellt ihn an einen sicheren Platz."
+msgstr[1] ""
+"Achtung: {0} Stühle stehen über einer Kante. „Stühle ausrichten“ stellt sie an einen sicheren "
+"Platz."
+
+#. {0} = number of chairs
+#, python-brace-format
+msgid "Note: there is no room on the stage for 1 chair."
+msgid_plural "Note: there is no room on the stage for {0} chairs."
+msgstr[0] "Achtung: Auf der Bühne ist kein Platz für 1 Stuhl."
+msgstr[1] "Achtung: Auf der Bühne ist kein Platz für {0} Stühle."
+
 #, python-brace-format
 msgid "Arrangement “{0}” saved."
 msgstr "Aufstellung „{0}“ gespeichert."
@@ -855,6 +966,26 @@ msgstr "automatisch einteilen"
 #. Action that can be undone
 msgid "align chairs"
 msgstr "Stühle ausrichten"
+
+#. Action that can be undone
+msgid "change the stage size"
+msgstr "Bühnengröße ändern"
+
+#. Action that can be undone
+msgid "add riser"
+msgstr "Podest hinzufügen"
+
+#. Action that can be undone
+msgid "change riser"
+msgstr "Podest ändern"
+
+#. Action that can be undone
+msgid "move riser"
+msgstr "Podest verschieben"
+
+#. Action that can be undone
+msgid "remove riser"
+msgstr "Podest entfernen"
 
 #. Action that can be undone; {0} = arrangement
 #, python-brace-format

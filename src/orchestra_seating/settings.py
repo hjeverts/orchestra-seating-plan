@@ -22,6 +22,8 @@ class Settings:
     skipped_version: str | None = None
     #: Whether the buttons in the toolbar have a word below the icon; None (never changed) means yes.
     toolbar_text: bool | None = None
+    #: Whether the stage shows a grid of 1 metre; None (never changed) means yes.
+    grid: bool | None = None
     #: Whether the user has answered the offer of the tour; None means not yet.
     tour_offered: bool | None = None
 
@@ -44,6 +46,7 @@ class Settings:
             last_update_check=value("lastUpdateCheck", str),
             skipped_version=value("skippedVersion", str),
             toolbar_text=value("toolbarText", bool),
+            grid=value("grid", bool),
             tour_offered=value("tourOffered", bool),
         )
 
@@ -55,6 +58,7 @@ class Settings:
             "lastUpdateCheck": self.last_update_check,
             "skippedVersion": self.skipped_version,
             "toolbarText": self.toolbar_text,
+            "grid": self.grid,
             "tourOffered": self.tour_offered,
         }
         try:

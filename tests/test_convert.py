@@ -25,8 +25,8 @@ def test_converts_a_folder_into_a_converted_copy(old_data, tmp_path, capsys):
     assert convert_command.run(["data"]) == 0
 
     converted = tmp_path / "data-converted"
-    assert version(converted / "opstellingen/Harmonie Zoë.json") == 2
-    assert version(converted / "instrumenten.json") == 2
+    assert version(converted / "opstellingen/Harmonie Zoë.json") == seating_file.CURRENT_VERSION
+    assert version(converted / "instrumenten.json") == seating_file.CURRENT_VERSION
     assert {p: p.read_bytes() for p in old_data.rglob("*.json")} == originals
     output = capsys.readouterr().out
     assert "3 converted, 0 already up to date, 0 failed." in output
@@ -39,16 +39,16 @@ def test_converts_in_place_keeping_a_backup(old_data, capsys):
 
     assert convert_command.run(["--in-place", str(file)]) == 0
 
-    assert version(file) == 2
+    assert version(file) == seating_file.CURRENT_VERSION
     assert file.with_name(file.name + ".bak").read_bytes() == original
     assert "extension .bak" in capsys.readouterr().out
 
 
 def test_single_file_goes_next_to_the_original_or_into_the_output_folder(old_data, tmp_path):
     assert convert_command.run(["data/instrumenten.json"]) == 0
-    assert version(old_data / "instrumenten-converted.json") == 2
+    assert version(old_data / "instrumenten-converted.json") == seating_file.CURRENT_VERSION
     assert convert_command.run(["--output", "out", "data/instrumenten.json"]) == 0
-    assert version(tmp_path / "out/instrumenten.json") == 2
+    assert version(tmp_path / "out/instrumenten.json") == seating_file.CURRENT_VERSION
 
 
 def test_current_files_are_skipped_in_place_and_copied_otherwise(tmp_path, capsys):

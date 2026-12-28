@@ -7,7 +7,8 @@ and brings older files up to the current format one step at a time, so a file of
 version can always be read.
 
 - format 1 (up to app version 1.2): Dutch field names and instrument ids, no version number;
-- format 2 (from app version 1.3): English, with ``formatVersion``.
+- format 2 (from app version 1.3): English, with ``formatVersion``;
+- format 3 (from app version 2.3): an arrangement has a ``stage``, with its size and risers.
 
 To change the format: raise ``CURRENT_VERSION``, add a step to ``_UPGRADES`` that turns the JSON
 of the previous version into the new one, and add a test with a file written by the previous
@@ -25,13 +26,31 @@ from uuid import UUID, uuid4
 
 from ..core.arrangement import Arrangement, Chair, Musician
 from ..core.instruments import Instrument, InstrumentGroup
+from ..core.stage import (
+    MAX_RISER_HEIGHT,
+    MAX_RISER_SIZE,
+    MAX_STAGE_SIZE,
+    MIN_RISER_HEIGHT,
+    MIN_RISER_SIZE,
+    MIN_STAGE_SIZE,
+    Riser,
+    Stage,
+)
 from . import format_v1
 
-CURRENT_VERSION = 2
+CURRENT_VERSION = 3
+
+
+def _to_version_3(root: dict[str, Any]) -> dict[str, Any]:
+    """Until format 2 every stage was 12 by 7 metres, without risers."""
+    if "instruments" in root and "chairs" not in root and "musicians" not in root:
+        return root
+    return root | {"stage": {"width": 1200, "depth": 700, "risers": []}}
+
 
 #: ``_UPGRADES[n]`` turns the JSON of format n into the JSON of format n + 1. Each step only
 #: knows those two formats, never the current model classes.
-_UPGRADES: dict[int, Callable[[Any], dict[str, Any]]] = {1: format_v1.to_version_2}
+_UPGRADES: dict[int, Callable[[Any], dict[str, Any]]] = {1: format_v1.to_version_2, 2: _to_version_3}
 
 
 class SeatingFileError(Exception):
@@ -141,6 +160,30 @@ def _read_current(obj: dict[str, Any]) -> Arrangement | list[Instrument]:
         musicians=[_read_musician(m) for m in _objects(obj, "musicians")],
         chairs=[_read_chair(c) for c in _objects(obj, "chairs")],
         custom_instruments=[_read_instrument(i) for i in _objects(obj, "customInstruments")],
+        stage=_read_stage(obj.get("stage")),
+    )
+
+
+def _read_stage(obj: Any) -> Stage:
+    if obj is None:
+        return Stage()
+    if not isinstance(obj, dict):
+        raise ValueError('"stage" should be an object.')
+    default = Stage()
+    return Stage(
+        width=_size(obj, "width", MIN_STAGE_SIZE, MAX_STAGE_SIZE, default.width),
+        depth=_size(obj, "depth", MIN_STAGE_SIZE, MAX_STAGE_SIZE, default.depth),
+        risers=tuple(_read_riser(r) for r in _objects(obj, "risers")),
+    )
+
+
+def _read_riser(obj: dict[str, Any]) -> Riser:
+    return Riser(
+        x=_number(obj, "x"),
+        y=_number(obj, "y"),
+        width=_size(obj, "width", MIN_RISER_SIZE, MAX_RISER_SIZE),
+        depth=_size(obj, "depth", MIN_RISER_SIZE, MAX_RISER_SIZE),
+        height=_size(obj, "height", MIN_RISER_HEIGHT, MAX_RISER_HEIGHT),
     )
 
 
@@ -197,6 +240,14 @@ def _number(obj: dict[str, Any], key: str) -> float:
     return number
 
 
+def _size(obj: dict[str, Any], key: str, low: float, high: float, default: float = 0.0) -> float:
+    """A number that has to be between ``low`` and ``high``."""
+    size = default if obj.get(key) is None else _number(obj, key)
+    if not low <= size <= high:
+        raise ValueError(f'"{key}" should be between {low:g} and {high:g}.')
+    return size
+
+
 def _uuid(obj: dict[str, Any], key: str) -> UUID | None:
     text = _text(obj, key)
     if key not in obj or obj[key] is None:
@@ -238,6 +289,20 @@ def write(data: Arrangement | list[Instrument]) -> str:
             }
             for c in data.chairs
         ]
+        root["stage"] = {
+            "width": _plain(data.stage.width),
+            "depth": _plain(data.stage.depth),
+            "risers": [
+                {
+                    "x": _plain(r.x),
+                    "y": _plain(r.y),
+                    "width": _plain(r.width),
+                    "depth": _plain(r.depth),
+                    "height": _plain(r.height),
+                }
+                for r in data.stage.risers
+            ],
+        }
         root["customInstruments"] = [_write_instrument(i) for i in data.custom_instruments]
     else:
         root["instruments"] = [_write_instrument(i) for i in data]

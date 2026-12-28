@@ -3,7 +3,8 @@
 """This app gives the same results as version 1.3, the .NET app.
 
 The files in fixtures/reference/ were made with that app (ReferenceTests.cs in commit ee33f84) and
-stay as they are: they show what users of version 1.3 are used to.
+stay as they are: they show what users of version 1.3 are used to. That app wrote file format 2; what
+format 3 adds is left out of the comparison.
 """
 
 import json
@@ -50,6 +51,8 @@ def test_placing_a_new_chair(case):
 
 @cases("conversion.json")
 def test_reading_and_converting_files(case):
+    if case["name"] == "version 3":
+        pytest.skip("a format this version does know")
     try:
         result = json.loads(seating_file.write(seating_file.read(case["file"]).data))
     except seating_file.NewerFormatError:
@@ -57,4 +60,9 @@ def test_reading_and_converting_files(case):
     except seating_file.SeatingFileError:
         assert case.get("error") == "Invalid"
     else:
-        assert result == case.get("written")
+        assert result.pop("formatVersion") == 3
+        if "chairs" in result:
+            assert result.pop("stage") == {"width": 1200, "depth": 700, "risers": []}
+        written = case["written"]
+        assert written.pop("formatVersion") == 2
+        assert result == written

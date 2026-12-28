@@ -1,20 +1,22 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The stage with the chairs. Chairs can be dragged, and musicians can be dropped on them."""
+"""The stage with the risers and chairs. Those can be dragged, and musicians can be dropped on a chair."""
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import NamedTuple
 from uuid import UUID
 
-from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt
+from PyQt6.QtCore import QEvent, QLocale, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPen, QTextLayout, QTextOption
 from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView, QMenu
 
 from .. import texts
 from ..core.arrangement import Chair
-from ..core.geometry import CHAIR_DIAMETER, CONDUCTOR, STAGE_HEIGHT, STAGE_WIDTH, clamp
-from ..i18n import tr
+from ..core.geometry import CHAIR_DIAMETER, CONDUCTOR
+from ..core.stage import MAX_RISER_HEIGHT, RISER_STEP, Riser, Stage
+from ..i18n import current_language, tr
 from ..session import Session
 from . import style
 from .widgets import plain_tooltip
@@ -28,16 +30,26 @@ _CIRCLE = QRectF(-_RADIUS, -_RADIUS, CHAIR_DIAMETER, CHAIR_DIAMETER)
 #: Room for text on a chair, left and right of its centre.
 TEXT_WIDTH = CHAIR_DIAMETER - 8
 
+#: Distance between the lines of the grid: 1 metre.
+GRID_STEP = 100
+
+#: Room for the numbers of the grid, on the left of the stage and below it.
+_GRID_MARGIN = 24
+
+# What is on top of what; the chairs are at 0.
+_FLOOR_LEVEL, _GRID_LEVEL, _RISER_LEVEL, _TEXT_LEVEL = -4, -3, -2, -1
+
 
 class _Colors(NamedTuple):
     floor: str
     conductor: str
     conductor_text: str
     audience: str
+    grid: str
 
 
-_LIGHT = _Colors("#F4EFE6", "#3A3A3A", "white", "#8A8070")
-_DARK = _Colors("#2B2824", "#D8D2C8", "black", "#A89E8E")
+_LIGHT = _Colors("#F4EFE6", "#3A3A3A", "white", "#8A8070", "#D3C9B6")
+_DARK = _Colors("#2B2824", "#D8D2C8", "black", "#A89E8E", "#4A453D")
 
 
 def label_font() -> QFont:
@@ -50,6 +62,13 @@ def name_font() -> QFont:
 
 def conductor_font() -> QFont:
     return style.font(11)
+
+
+def riser_color(floor: str, height: float) -> QColor:
+    """The higher a riser, the more its colour differs from the floor."""
+    color = QColor(floor)
+    share = min(height, 100) / 100
+    return color.darker(round(104 + 18 * share)) if color.lightness() > 128 else color.lighter(round(120 + 60 * share))
 
 
 def wrap_name(name: str, font: QFont, width: float, max_lines: int = 2) -> list[str]:
@@ -85,6 +104,9 @@ class ChairItem(QGraphicsItem):
         self._color = QColor()
         self._label = ""
         self._name_lines: list[str] = []
+        self._safe = True
+        #: Whether to mark the chair if it stands over an edge.
+        self.show_warning = True
         self.setCursor(Qt.CursorShape.SizeAllCursor)
 
     def show_chair(self, chair: Chair) -> None:
@@ -93,6 +115,7 @@ class ChairItem(QGraphicsItem):
         self._color = style.instrument_color(self._session.catalog.find(chair.instrument_id).color)
         self._label = self._session.chair_label(chair)
         self._name_lines = wrap_name(musician.name, name_font(), TEXT_WIDTH) if musician else []
+        self._safe = self._session.is_safe(chair)
         self.setToolTip(plain_tooltip(self._session.chair_tooltip(chair)))
         self.setPos(chair.x, chair.y)
         self.update()
@@ -104,9 +127,11 @@ class ChairItem(QGraphicsItem):
         return point.x() ** 2 + point.y() ** 2 <= _RADIUS**2
 
     def paint(self, painter: QPainter, option, widget=None) -> None:
-        painter.setPen(QPen(QColor(0, 0, 0, 0x55), 1))
+        warn = self.show_warning and not self._safe
+        painter.setPen(QPen(QColor("#D32F2F"), 4) if warn else QPen(QColor(0, 0, 0, 0x55), 1))
         painter.setBrush(QBrush(self._color))
-        painter.drawEllipse(_CIRCLE.adjusted(0.5, 0.5, -0.5, -0.5))
+        inset = painter.pen().widthF() / 2
+        painter.drawEllipse(_CIRCLE.adjusted(inset, inset, -inset, -inset))
 
         rows = [(self._label, label_font(), QColor("#555555"))]
         rows += [(text, name_font(), QColor("black")) for text in self._name_lines]
@@ -134,10 +159,7 @@ class ChairItem(QGraphicsItem):
     def mouseMoveEvent(self, event) -> None:
         if self._grabbed_at is not None:
             target = event.scenePos() - self._grabbed_at
-            self.setPos(
-                clamp(target.x(), _RADIUS, STAGE_WIDTH - _RADIUS),
-                clamp(target.y(), _RADIUS, STAGE_HEIGHT - _RADIUS),
-            )
+            self.setPos(*self._session.stage.keep_on((target.x(), target.y())))
 
     def mouseReleaseEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton and self._grabbed_at is not None:
@@ -146,14 +168,157 @@ class ChairItem(QGraphicsItem):
             self._session.move_chair(self.chair_id, self.x(), self.y())
 
 
+class RiserItem(QGraphicsItem):
+    """A riser on the stage; its position is the left back corner."""
+
+    def __init__(self, session: Session, index: int) -> None:
+        super().__init__()
+        self.index = index
+        self._session = session
+        self._riser = session.stage.risers[index]
+        self._grabbed_at: QPointF | None = None
+        self._fill = QColor()
+        self._line = QColor()
+        self._grid_color = QColor()
+        self.grid = True
+        self.setCursor(Qt.CursorShape.SizeAllCursor)
+
+    def show_riser(self, riser: Riser) -> None:
+        self.prepareGeometryChange()
+        self._riser = riser
+        locale = QLocale(current_language())
+        width, depth = (locale.toString(size / 100, "f", 1) for size in (riser.width, riser.depth))
+        self.setToolTip(plain_tooltip(tr(texts.RISER_TOOL_TIP, width, depth, f"{riser.height:g}")))
+        # Where risers overlap the highest one counts, so that one is on top.
+        self.setZValue(_RISER_LEVEL + riser.height / (MAX_RISER_HEIGHT + 1))
+        self.setPos(riser.x, riser.y)
+        self.update()
+
+    def show_colors(self, colors: _Colors) -> None:
+        self._fill = riser_color(colors.floor, self._riser.height)
+        self._line = QColor(colors.audience)
+        self._grid_color = QColor(colors.grid)
+        self.update()
+
+    def boundingRect(self) -> QRectF:
+        return QRectF(0, 0, self._riser.width, self._riser.depth)
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        area = self.boundingRect()
+        painter.fillRect(area, self._fill)
+        if self.grid:
+            # The grid goes on over the riser, but its lines are below the edge of the riser.
+            painter.save()
+            painter.translate(-self.pos())
+            _draw_grid_lines(painter, self._session.stage, area.translated(self.pos()), self._grid_color)
+            painter.restore()
+        painter.setPen(QPen(self._line, 1.5))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(area.adjusted(0.75, 0.75, -0.75, -0.75))
+        painter.setFont(label_font())
+        painter.drawText(area.adjusted(5, 3, 0, 0), Qt.TextFlag.TextDontClip, f"+{self._riser.height:g} cm")
+
+    # --- Dragging ---
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._grabbed_at = event.scenePos() - self.pos()
+        else:
+            event.ignore()
+
+    def mouseMoveEvent(self, event) -> None:
+        if self._grabbed_at is not None:
+            target = event.scenePos() - self._grabbed_at
+            # In small steps, seen from the corner of the stage, so risers fit against each other.
+            stage = self._session.stage
+            x = stage.left + round((target.x() - stage.left) / RISER_STEP) * RISER_STEP
+            y = stage.back + round((target.y() - stage.back) / RISER_STEP) * RISER_STEP
+            riser = stage.inside(replace(self._riser, x=x, y=y))
+            self.setPos(riser.x, riser.y)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._grabbed_at is not None:
+            self._grabbed_at = None
+            self._session.move_riser(self.index, self.x(), self.y())
+
+
+class GridItem(QGraphicsItem):
+    """Lines at every metre, with numbers: from the middle to both sides, and from the front to the
+    back. With a tape measure the chairs can be put in the same place in the hall."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._stage = Stage()
+        self._colors = _LIGHT
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        self.setZValue(_GRID_LEVEL)
+
+    def show_stage(self, stage: Stage) -> None:
+        self.prepareGeometryChange()
+        self._stage = stage
+        self.update()
+
+    def show_colors(self, colors: _Colors) -> None:
+        self._colors = colors
+        self.update()
+
+    def boundingRect(self) -> QRectF:
+        return _area(self._stage).adjusted(-_GRID_MARGIN, 0, 0, _GRID_MARGIN)
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:
+        stage = self._stage
+        _draw_grid_lines(painter, stage, _area(stage), QColor(self._colors.grid))
+        painter.setFont(label_font())
+        painter.setPen(QColor(self._colors.audience))
+        centred = Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextDontClip
+        for metre, x in _grid_columns(stage):
+            number = QRectF(x - GRID_STEP / 2, stage.front, GRID_STEP, _GRID_MARGIN)
+            painter.drawText(number, centred, str(abs(metre)) if metre else "0 m")
+        for metre, y in _grid_rows(stage):
+            number = QRectF(stage.left - _GRID_MARGIN, y - _GRID_MARGIN / 2, _GRID_MARGIN, _GRID_MARGIN)
+            # Not cut off at the back edge of the stage.
+            number.moveTop(max(number.top(), stage.back - 4))
+            painter.drawText(number, centred, str(metre))
+
+
+def _grid_columns(stage: Stage) -> list[tuple[int, float]]:
+    """The lines from the front to the back: metres from the middle, and x."""
+    to_side = int(stage.width / 2 // GRID_STEP)
+    return [(metre, CONDUCTOR[0] + metre * GRID_STEP) for metre in range(-to_side, to_side + 1)]
+
+
+def _grid_rows(stage: Stage) -> list[tuple[int, float]]:
+    """The lines from left to right: metres from the front, and y."""
+    return [(metre, stage.front - metre * GRID_STEP) for metre in range(int(stage.depth // GRID_STEP) + 1)]
+
+
+def _draw_grid_lines(painter: QPainter, stage: Stage, area: QRectF, color: QColor) -> None:
+    """The part of the grid that is within ``area``."""
+    painter.setPen(QPen(color, 1))
+    for _, x in _grid_columns(stage):
+        if area.left() <= x <= area.right():
+            painter.drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()))
+    for _, y in _grid_rows(stage):
+        if area.top() <= y <= area.bottom():
+            painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y))
+
+
+def _area(stage: Stage) -> QRectF:
+    return QRectF(stage.left, stage.back, stage.width, stage.depth)
+
+
 class StageView(QGraphicsView):
     """Shows the whole stage, as large as fits in the window."""
+
+    #: The user wants to change this riser (the index).
+    riser_edit_requested = pyqtSignal(int)
 
     def __init__(self, session: Session) -> None:
         super().__init__()
         self._session = session
         self._chairs: dict[UUID, ChairItem] = {}
-        self.setScene(QGraphicsScene(0, 0, STAGE_WIDTH, STAGE_HEIGHT, self))
+        self._risers: list[RiserItem] = []
+        self.setScene(QGraphicsScene(self))
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setBackgroundBrush(QBrush(Qt.BrushStyle.NoBrush))
         self.viewport().setAutoFillBackground(False)
@@ -163,26 +328,31 @@ class StageView(QGraphicsView):
         self.setAcceptDrops(True)
         self.setMinimumSize(300, 175)
 
-        self._floor = self.scene().addRect(self.scene().sceneRect(), QPen(Qt.PenStyle.NoPen))
-        self._floor.setZValue(-2)
+        self._floor = self.scene().addRect(_area(session.stage), QPen(Qt.PenStyle.NoPen))
+        self._floor.setZValue(_FLOOR_LEVEL)
+        self._grid = GridItem()
+        self.scene().addItem(self._grid)
         x, y = CONDUCTOR
         self._conductor_circle = self.scene().addEllipse(_CIRCLE.translated(x, y), QPen(Qt.PenStyle.NoPen))
-        self._conductor_circle.setZValue(-1)
+        self._conductor_circle.setZValue(_TEXT_LEVEL)
         self._conductor = self.scene().addSimpleText("", conductor_font())
         self._audience = self.scene().addSimpleText("", style.font(12))
         for item in (self._conductor, self._audience):
-            item.setZValue(-1)
+            item.setZValue(_TEXT_LEVEL)
 
         self._show_colors(self._screen_colors())
         self.retranslate()
-        session.changed.connect(self.show_chairs)
-        self.show_chairs()
+        session.changed.connect(self.show_arrangement)
+        self.show_arrangement()
 
     def _screen_colors(self) -> _Colors:
         """Dark if the windows of the system are dark."""
         return _DARK if self.palette().window().color().lightness() < 128 else _LIGHT
 
     def _show_colors(self, colors: _Colors) -> None:
+        self._colors = colors
+        for item in (self._grid, *self._risers):
+            item.show_colors(colors)
         self._floor.setBrush(QColor(colors.floor))
         self._conductor_circle.setBrush(QColor(colors.conductor))
         self._conductor.setBrush(QColor(colors.conductor_text))
@@ -195,12 +365,20 @@ class StageView(QGraphicsView):
 
     @contextmanager
     def on_paper(self) -> Iterator[QGraphicsScene]:
-        """The scene to print: always light, whatever the colours on the screen."""
+        """The scene to print: always light, whatever the colours on the screen, and without the marks
+        on chairs over an edge."""
         self._show_colors(_LIGHT)
+        self._show_warnings(False)
         try:
             yield self.scene()
         finally:
             self._show_colors(self._screen_colors())
+            self._show_warnings(True)
+
+    def _show_warnings(self, show: bool) -> None:
+        for item in self._chairs.values():
+            item.show_warning = show
+            item.update()
 
     def retranslate(self) -> None:
         self._conductor.setText(tr(texts.STAGE_CONDUCTOR))
@@ -209,7 +387,42 @@ class StageView(QGraphicsView):
             size = item.boundingRect()
             item.setPos(CONDUCTOR[0] - size.width() / 2, centre_y - size.height() / 2)
 
-    def show_chairs(self) -> None:
+    def show_grid(self, show: bool) -> None:
+        self._grid.setVisible(show)
+        self.show_arrangement()
+
+    def show_arrangement(self) -> None:
+        """Makes everything on the stage match the arrangement."""
+        self._show_stage()
+        self._show_chairs()
+        self._fit()
+
+    def _show_stage(self) -> None:
+        stage = self._session.stage
+        self._floor.setRect(_area(stage))
+        self._grid.show_stage(stage)
+        while len(self._risers) > len(stage.risers):
+            self.scene().removeItem(self._risers.pop())
+        while len(self._risers) < len(stage.risers):
+            self._risers.append(RiserItem(self._session, len(self._risers)))
+            self.scene().addItem(self._risers[-1])
+        for item, riser in zip(self._risers, stage.risers, strict=True):
+            item.grid = self._grid.isVisible()
+            item.show_riser(riser)
+            item.show_colors(self._colors)
+
+    def _fit(self) -> None:
+        """Shows the whole stage, and any chairs that are next to it after it became smaller."""
+        area = _area(self._session.stage)
+        if self._grid.isVisible():
+            area = area.united(self._grid.boundingRect())
+        for item in self._chairs.values():
+            area = area.united(_CIRCLE.translated(item.pos()))
+        self.setSceneRect(area)
+        self.scene().setSceneRect(area)
+        self.fitInView(area, Qt.AspectRatioMode.KeepAspectRatio)
+
+    def _show_chairs(self) -> None:
         """Makes the stage match the arrangement; chairs that stay keep their item."""
         current = {chair.id for chair in self._session.chairs}
         for chair_id in self._chairs.keys() - current:
@@ -224,6 +437,13 @@ class StageView(QGraphicsView):
     def chair_item(self, chair_id: UUID) -> ChairItem:
         return self._chairs[chair_id]
 
+    def riser_item(self, index: int) -> RiserItem:
+        return self._risers[index]
+
+    def _riser_at(self, position) -> RiserItem | None:
+        """The highest riser at a position in the view, if there is one."""
+        return next((i for i in self.items(position) if isinstance(i, RiserItem)), None)
+
     def _chair_at(self, position) -> ChairItem | None:
         """The chair at a position in the view, if there is one."""
         point = self.mapToScene(position)
@@ -232,19 +452,32 @@ class StageView(QGraphicsView):
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
-        self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+        self._fit()
 
     def wheelEvent(self, event) -> None:
         event.ignore()  # the stage always fits; there is nothing to scroll
 
-    # --- The context menu of a chair ---
+    # --- The context menu of a chair or a riser ---
 
     def contextMenuEvent(self, event) -> None:
-        item = self._chair_at(event.pos())
-        if item:
-            menu = self.chair_menu(item.chair_id)
-            menu.exec(event.globalPos())
-            menu.deleteLater()
+        if chair := self._chair_at(event.pos()):
+            menu = self.chair_menu(chair.chair_id)
+        elif riser := self._riser_at(event.pos()):
+            menu = self.riser_menu(riser.index)
+        else:
+            return
+        menu.exec(event.globalPos())
+        menu.deleteLater()
+
+    def riser_menu(self, index: int) -> QMenu:
+        riser = self._session.stage.risers[index]
+        menu = QMenu(self)
+        menu.addAction(tr(texts.RISER_EDIT), lambda: self.riser_edit_requested.emit(index))
+        menu.addAction(
+            tr(texts.RISER_DUPLICATE), lambda: self._session.add_riser(riser.width, riser.depth, riser.height)
+        )
+        menu.addAction(tr(texts.RISER_REMOVE), lambda: self._session.remove_riser(index))
+        return menu
 
     def chair_menu(self, chair_id: UUID) -> QMenu:
         menu = QMenu(self)

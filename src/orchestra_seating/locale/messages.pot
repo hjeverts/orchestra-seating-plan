@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 08:04+0100\n"
+"POT-Creation-Date: 2026-12-28 12:17+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -91,10 +91,29 @@ msgid "Align chairs"
 msgstr ""
 
 #. Tooltip
-msgid "Space the chairs in each row evenly, without changing their order"
+msgid "Space the chairs in each row evenly, within the edges of the stage and the risers"
 msgstr ""
 
 msgid "Manage instruments…"
+msgstr ""
+
+msgid "Stage size…"
+msgstr ""
+
+#. Tooltip
+msgid "Set the width and depth of the stage"
+msgstr ""
+
+#. A riser is a raised platform on the stage, for a row of players to sit higher
+msgid "Add riser…"
+msgstr ""
+
+#. Tooltip
+msgid "Add a raised platform to the stage"
+msgstr ""
+
+#. Switches the grid of 1 by 1 metre on the stage on or off
+msgid "Grid (1 metre)"
 msgstr ""
 
 #. Switches the words below the icons in the toolbar on or off
@@ -138,6 +157,16 @@ msgstr ""
 
 msgctxt "toolbar"
 msgid "Instruments"
+msgstr ""
+
+#. Below an icon in the toolbar, short for “Stage size”
+msgctxt "toolbar"
+msgid "Stage"
+msgstr ""
+
+#. Below an icon in the toolbar, short for “Add riser”
+msgctxt "toolbar"
+msgid "Riser"
 msgstr ""
 
 msgctxt "toolbar"
@@ -207,12 +236,61 @@ msgstr ""
 msgid "{0} – empty"
 msgstr ""
 
+#. Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+#, python-brace-format
+msgid "{0} (over an edge)"
+msgstr ""
+
 #. Fits in a small circle; keep it short
 msgid "Conductor"
 msgstr ""
 
 #. Below the stage
 msgid "▼ audience ▼"
+msgstr ""
+
+#. Tooltip of a riser; {0} = width and {1} = depth in metres, {2} = height in centimetres
+#, python-brace-format
+msgid "Riser of {0} × {1} m, {2} cm high"
+msgstr ""
+
+#. Context menu of a riser
+msgid "Change…"
+msgstr ""
+
+#. Context menu of a riser: adds another one with the same size and height
+msgid "Add another one like this"
+msgstr ""
+
+#. Context menu of a riser
+msgid "Remove riser"
+msgstr ""
+
+#. Window title
+msgid "Stage size"
+msgstr ""
+
+msgid "The stage grows or shrinks at the sides and the back. The chairs stay where they are."
+msgstr ""
+
+#. Window title
+msgid "Riser"
+msgstr ""
+
+msgid "Drag a riser to its place on the stage. Right-click it to change or remove it."
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+#. From the front of the stage (the audience) to the back
+msgid "Depth"
+msgstr ""
+
+msgid "Height"
+msgstr ""
+
+msgid "Add"
 msgstr ""
 
 msgid "Cancel"
@@ -706,6 +784,35 @@ msgstr ""
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr ""
 
+msgid "The size of the stage has been changed."
+msgstr ""
+
+msgid "Riser added; drag it to the right place."
+msgstr ""
+
+msgid "Riser changed."
+msgstr ""
+
+msgid "Riser moved."
+msgstr ""
+
+msgid "Riser removed."
+msgstr ""
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place."
+msgid_plural "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place."
+msgstr[0] ""
+msgstr[1] ""
+
+#. {0} = number of chairs
+#, python-brace-format
+msgid "Note: there is no room on the stage for 1 chair."
+msgid_plural "Note: there is no room on the stage for {0} chairs."
+msgstr[0] ""
+msgstr[1] ""
+
 #, python-brace-format
 msgid "Arrangement “{0}” saved."
 msgstr ""
@@ -823,6 +930,26 @@ msgstr ""
 
 #. Action that can be undone
 msgid "align chairs"
+msgstr ""
+
+#. Action that can be undone
+msgid "change the stage size"
+msgstr ""
+
+#. Action that can be undone
+msgid "add riser"
+msgstr ""
+
+#. Action that can be undone
+msgid "change riser"
+msgstr ""
+
+#. Action that can be undone
+msgid "move riser"
+msgstr ""
+
+#. Action that can be undone
+msgid "remove riser"
 msgstr ""
 
 #. Action that can be undone; {0} = arrangement

@@ -41,10 +41,17 @@ concert. The app is available in English, Dutch and German.
 - **Align chairs** tidies up the spacing without changing the arrangement. Chairs that form a
   row (an arc around the conductor, or a straight row) are put on one line with equal spacing;
   the outer chairs and the order stay the same. Chairs on their own stay where they are,
-  unless they overlap another chair.
+  unless they overlap another chair. A chair over the edge of the stage or a riser moves to a safe
+  place, in its own row if possible.
+- **Stage**: with **Stage size…** you set the width and depth of the stage (12 by 7 metres to start
+  with). A grid of 1 metre, also in the PDF, shows where every chair goes; **View → Grid (1 metre)**
+  switches it off.
+- **Risers**: with **Add riser…** you make raised platforms, each with its own width, depth and height.
+  Drag them to their place. Risers of the same height that stand against each other are one floor. A
+  chair that stands over an edge gets a red edge.
 - **Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
   adding, editing and removing musicians, adding and removing chairs, seating someone,
-  emptying or moving a chair, choosing a standard arrangement, and opening or importing an
+  emptying or moving a chair, changing the stage or a riser, choosing a standard arrangement, and opening or importing an
   arrangement. **Seat automatically** and **Align chairs** each count as one action. The
   tooltip of the button shows what will be undone.
 - **Menus and toolbar**: every action is in the menu bar with its full name, and most are in the
@@ -123,20 +130,24 @@ field names, and starts with a version number of the file format:
 
 ```json
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "name": "Spring concert",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
+  "stage": { "width": 1200, "depth": 700, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
   "customInstruments": []
 }
 ```
 
+All sizes are in centimetres. The conductor is always at (600, 640), and the front of the stage is
+always y = 700. For a chair, `x` and `y` are its centre; for a riser, its left back corner.
+
 When reading a file, the app first looks at that number and converts older files step by step
-to the current format (1 → 2 → …). So a file from any older version can always be opened or
+to the current format (1 → 2 → 3 → …). So a file from any older version can always be opened or
 imported, also after later changes to the format. Files from version 1.2 and earlier (format
 1: Dutch field names, no version number yet) are recognised by their fields. The app refuses a
 file from a *newer* version, with a message that you need to update the app. Version 1.2 and
-earlier can't read today's files; version 1.3 can.
+earlier can't read today's files. Versions 1.3 to 2.2 read format 2, but not today's files (format 3).
 
 **Your own data** from version 1.2 and earlier is converted automatically at the first start. First a copy
 of the old files goes to `backup-1.2/` in the same folder; then they are moved to

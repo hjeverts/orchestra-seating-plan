@@ -42,11 +42,20 @@ er in het Nederlands, Engels en Duits.
 - **Stoelen uitlijnen** maakt de tussenruimte netter zonder de opstelling om te gooien:
   stoelen die samen een rij vormen (een boog rond de dirigent, of een rechte rij) komen
   op één lijn met gelijke afstanden; de buitenste stoelen en de volgorde blijven gelijk.
-  Losse stoelen blijven staan, tenzij ze over een andere stoel heen liggen.
+  Losse stoelen blijven staan, tenzij ze over een andere stoel heen liggen. Een stoel die over de
+  rand van het podium of een podiumdeel staat, schuift naar een veilige plek, zo veel mogelijk in
+  zijn eigen rij.
+- **Podium**: met **Podiumgrootte…** geef je de breedte en diepte van het podium op (standaard 12 bij
+  7 meter). Een raster van 1 meter, ook in de PDF, laat zien waar elke stoel moet staan; **Beeld →
+  Raster (1 meter)** zet het uit.
+- **Podiumdelen**: met **Podiumdeel toevoegen…** maak je verhogingen, elk met een eigen breedte, diepte
+  en hoogte. Sleep ze naar hun plek. Podiumdelen van dezelfde hoogte die tegen elkaar staan, vormen
+  samen één vloer. Een stoel die over een rand staat, krijgt een rode rand.
 - **Ongedaan maken** (**Herstel** in de werkbalk, of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
   terug: musici toevoegen, wijzigen en verwijderen, stoelen toevoegen en verwijderen,
   iemand plaatsen, een stoel leegmaken
-  of verslepen, een standaardopstelling, en een opstelling openen of importeren.
+  of verslepen, het podium of een podiumdeel wijzigen, een standaardopstelling, en een opstelling
+  openen of importeren.
   **Automatisch indelen** en **Stoelen uitlijnen** tellen elk als één actie. De tooltip
   van de knop laat zien wat er ongedaan gemaakt wordt.
 - **Menu en werkbalk**: elke actie staat met de volledige naam in de menubalk, de meeste ook als icoon
@@ -127,20 +136,25 @@ met Engelse veldnamen en begint met een versienummer van het bestandsformaat:
 
 ```json
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "name": "Concert voorjaar",
   "musicians": [ { "id": "…", "name": "Anna de Vries", "instrumentId": "clarinet" } ],
   "chairs": [ { "id": "…", "instrumentId": "clarinet", "part": "1", "x": 413, "y": 607, "musicianId": "…" } ],
+  "stage": { "width": 1200, "depth": 700, "risers": [ { "x": 200, "y": 0, "width": 200, "depth": 100, "height": 20 } ] },
   "customInstruments": []
 }
 ```
 
+Alle maten zijn in centimeters. De dirigent staat altijd op (600, 640), en de voorkant van het podium
+is altijd y = 700. Bij een stoel zijn `x` en `y` het midden, bij een podiumdeel de hoek linksachter.
+
 Bij het inlezen kijkt de app eerst naar dat nummer en zet oudere bestanden stap voor stap om
-naar het huidige formaat (1 → 2 → …). Zo blijft een bestand van elke oudere versie altijd te
+naar het huidige formaat (1 → 2 → 3 → …). Zo blijft een bestand van elke oudere versie altijd te
 openen of te importeren, ook na latere wijzigingen van het formaat. Bestanden van versie 1.2
 en eerder (formaat 1: Nederlandse veldnamen, nog zonder versienummer) worden herkend aan hun
 velden. Een bestand van een *nieuwere* versie weigert de app met de melding dat je de app moet
-bijwerken. Versie 1.2 en eerder kunnen de bestanden van nu niet lezen; versie 1.3 kan dat wel.
+bijwerken. Versie 1.2 en eerder kunnen de bestanden van nu niet lezen. Versie 1.3 tot en met
+2.2 lezen formaat 2, maar niet de bestanden van nu (formaat 3).
 
 **Je eigen gegevens** van versie 1.2 en eerder worden bij de eerste start automatisch omgezet: eerst gaat
 een kopie van de oude bestanden naar `backup-1.2/` in dezelfde map, daarna komen ze in

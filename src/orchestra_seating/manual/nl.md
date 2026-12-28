@@ -26,7 +26,17 @@ De **Rondleiding** in het menu Help wijst deze stappen aan in het venster zelf.
 - **Verplaatsen:** sleep een stoel naar een andere plek.
 - **Leegmaken of verwijderen:** klik met rechts op een stoel en kies **Stoel leegmaken** of **Stoel verwijderen**.
 
-**Stoelen uitlijnen** zet de stoelen in elke rij op gelijke afstand. De volgorde en de buitenste stoelen blijven gelijk.
+**Stoelen uitlijnen** zet de stoelen in elke rij op gelijke afstand. De volgorde en de buitenste stoelen blijven gelijk. Staat een stoel over de rand van het podium of een podiumdeel, dan schuift hij naar een veilige plek, zo veel mogelijk in zijn eigen rij.
+
+## Podium en podiumdelen
+
+- **Podiumgrootte…** stelt de breedte en diepte van het podium in. De dirigent staat altijd vooraan in het midden; het podium wordt groter of kleiner aan de zijkanten en de achterkant.
+- **Raster (1 meter)**, in het menu Beeld, toont of verbergt de lijnen op het podium. De getallen zijn meters: onderaan vanaf het midden, links vanaf de voorkant. Zo vind je met een rolmaat de plek van elke stoel. Het raster staat ook in de PDF.
+- **Podiumdeel toevoegen…** zet een verhoging op het podium, met een breedte, diepte en hoogte. Sleep hem naar zijn plek. Klik er met rechts op om hem te wijzigen of te verwijderen, of om er nog zo een toe te voegen.
+
+Podiumdelen van dezelfde hoogte die tegen elkaar staan, zijn samen één vloer: een stoel mag op de naad staan. Liggen podiumdelen over elkaar, dan telt het hoogste.
+
+Een stoel met een rode rand staat niet helemaal op het podium, of over de rand van een podiumdeel. **Stoelen uitlijnen** lost dat op. Eén stoel neemt 60 bij 60 cm in.
 
 ## Instrumenten
 
