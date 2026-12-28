@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 07:44+0100\n"
+"POT-Creation-Date: 2026-12-28 07:56+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -403,6 +403,68 @@ msgstr ""
 
 #. Shown after choosing this language
 msgid "The language is now English."
+msgstr ""
+
+#. In the Help menu
+#. Title of the window about the app
+msgid "About Orchestra Seating Plan"
+msgstr ""
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "About"
+msgstr ""
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "Versions"
+msgstr ""
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "Licences"
+msgstr ""
+
+#. {0} = version, e.g. 2.1.0
+#, python-brace-format
+msgid "Version {0}"
+msgstr ""
+
+msgid "Make a seating plan for the orchestra"
+msgstr ""
+
+msgid ""
+"Free software under the GNU General Public License, version 3 or later. It comes without any "
+"warranty."
+msgstr ""
+
+#. Link
+msgid "Website"
+msgstr ""
+
+#. Link
+msgid "Report a problem"
+msgstr ""
+
+msgid "Operating system"
+msgstr ""
+
+msgid "Data folder"
+msgstr ""
+
+#. Button that copies the versions
+msgid "Copy"
+msgstr ""
+
+msgid "Copy the versions, to add to a report of a problem. The data folder is left out."
+msgstr ""
+
+#. Button that opens the data folder
+msgid "Open folder"
+msgstr ""
+
+#. Button, from a licence back to the list of software
+msgid "Back to the overview"
 msgstr ""
 
 #. In the Help menu

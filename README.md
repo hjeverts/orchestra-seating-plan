@@ -92,6 +92,12 @@ is. Zo ja, dan verschijnt er een balk met **Downloaden…**, **Later** en **Deze
 app vervangt zichzelf niet: **Downloaden…** opent de pagina met de nieuwe versie. Met **Help → Updates…**
 zet je dit aan of uit, of controleer je het meteen.
 
+## Over de app
+
+**Help → Over Orchestra Seating Plan** toont de versie, de software die de app gebruikt met de
+licenties, en de map met je gegevens. Meld je een probleem, dan zet **Kopiëren** de versies op het
+klembord.
+
 ## Waar je gegevens staan
 
 | Systeem | Map |
