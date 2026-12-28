@@ -218,6 +218,38 @@ LANGUAGE_NAME = TC("this language", "English")
 # Translators: Shown after choosing this language
 LANGUAGE_CHANGED = T("The language is now English.")
 
+# --- About the app ---
+
+# Translators: In the Help menu
+ABOUT_BUTTON = T("About Orchestra Seating Plan")
+# Translators: Title of the window about the app
+ABOUT_TITLE = T("About Orchestra Seating Plan")
+# Translators: Tab in the window about the app
+ABOUT_TAB = TC("tab", "About")
+# Translators: Tab in the window about the app
+ABOUT_VERSIONS_TAB = TC("tab", "Versions")
+# Translators: Tab in the window about the app
+ABOUT_LICENCES_TAB = TC("tab", "Licences")
+# Translators: {0} = version, e.g. 2.1.0
+ABOUT_VERSION = T("Version {0}")
+ABOUT_DESCRIPTION = T("Make a seating plan for the orchestra")
+ABOUT_LICENCE = T(
+    "Free software under the GNU General Public License, version 3 or later. It comes without any warranty."
+)
+# Translators: Link
+ABOUT_WEBSITE = T("Website")
+# Translators: Link
+ABOUT_REPORT = T("Report a problem")
+ABOUT_SYSTEM = T("Operating system")
+ABOUT_DATA_FOLDER = T("Data folder")
+# Translators: Button that copies the versions
+ABOUT_COPY = T("Copy")
+ABOUT_COPY_TIP = T("Copy the versions, to add to a report of a problem. The data folder is left out.")
+# Translators: Button that opens the data folder
+ABOUT_OPEN_FOLDER = T("Open folder")
+# Translators: Button, from a licence back to the list of software
+ABOUT_BACK = T("Back to the overview")
+
 # --- Updates ---
 
 # Translators: In the Help menu

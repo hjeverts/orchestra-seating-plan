@@ -412,6 +412,70 @@ msgid "The language is now English."
 msgstr "Die Sprache ist jetzt Deutsch."
 
 #. In the Help menu
+#. Title of the window about the app
+msgid "About Orchestra Seating Plan"
+msgstr "Über Orchestra Seating Plan"
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "About"
+msgstr "Über"
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "Versions"
+msgstr "Versionen"
+
+#. Tab in the window about the app
+msgctxt "tab"
+msgid "Licences"
+msgstr "Lizenzen"
+
+#. {0} = version, e.g. 2.1.0
+#, python-brace-format
+msgid "Version {0}"
+msgstr "Version {0}"
+
+msgid "Make a seating plan for the orchestra"
+msgstr "Einen Sitzplan für das Orchester erstellen"
+
+msgid ""
+"Free software under the GNU General Public License, version 3 or later. It comes without any "
+"warranty."
+msgstr ""
+"Freie Software unter der GNU General Public License, Version 3 oder später. Ohne jegliche "
+"Gewährleistung."
+
+#. Link
+msgid "Website"
+msgstr "Website"
+
+#. Link
+msgid "Report a problem"
+msgstr "Ein Problem melden"
+
+msgid "Operating system"
+msgstr "Betriebssystem"
+
+msgid "Data folder"
+msgstr "Datenordner"
+
+#. Button that copies the versions
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Copy the versions, to add to a report of a problem. The data folder is left out."
+msgstr "Die Versionen kopieren, um sie einer Problemmeldung beizufügen. Der Datenordner wird weggelassen."
+
+#. Button that opens the data folder
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+#. Button, from a licence back to the list of software
+msgid "Back to the overview"
+msgstr "Zurück zur Übersicht"
+
+#. In the Help menu
 msgid "Updates…"
 msgstr "Updates…"
 

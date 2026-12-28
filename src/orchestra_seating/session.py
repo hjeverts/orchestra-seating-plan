@@ -375,6 +375,11 @@ class Session(QObject):
 
     # --- Saving and opening ------------------------------------------------------------
 
+    @property
+    def data_folder(self) -> Path:
+        """Where the arrangements and instruments are."""
+        return self._store.base_folder
+
     def overwrites_another(self) -> bool:
         """Whether saving would replace an arrangement other than the one that is open."""
         name = self.name.strip().casefold()

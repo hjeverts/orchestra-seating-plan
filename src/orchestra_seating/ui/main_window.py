@@ -31,6 +31,7 @@ from ..session import Session
 from ..settings import Settings
 from ..updates import Updates
 from . import pdf, style
+from .about import AboutDialog
 from .edit_musician import EditMusicianDialog
 from .manage_instruments import ManageInstrumentsDialog
 from .musician_list import MusicianList
@@ -178,6 +179,9 @@ class MainWindow(QWidget):
         self.toolbar_text_action.setCheckable(True)
         self.toolbar_text_action.setChecked(self._settings.toolbar_text is not False)
         self.updates_action = self._action(texts.UPDATES_BUTTON, self._show_updates)
+        self.about_action = self._action(texts.ABOUT_BUTTON, self._show_about)
+        # On macOS this one belongs in the menu with the name of the app.
+        self.about_action.setMenuRole(QAction.MenuRole.AboutRole)
 
     def _menu(self, parent: QMenuBar | QMenu, title: Text, *items: QAction | QMenu | None) -> QMenu:
         """A menu with these items; None is a line between them."""
@@ -225,7 +229,7 @@ class MainWindow(QWidget):
             self.language_actions[language.code] = action
         self.language_actions[i18n.current_language()].setChecked(True)
 
-        self._menu(bar, texts.MENU_HELP, self.updates_action)
+        self._menu(bar, texts.MENU_HELP, self.updates_action, None, self.about_action)
         return bar
 
     def _toolbar(self) -> QWidget:
@@ -418,6 +422,11 @@ class MainWindow(QWidget):
 
     def _manage_instruments(self) -> None:
         dialog = ManageInstrumentsDialog(self, self._session)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def _show_about(self) -> None:
+        dialog = AboutDialog(self, self._session.data_folder)
         dialog.exec()
         dialog.deleteLater()
 
