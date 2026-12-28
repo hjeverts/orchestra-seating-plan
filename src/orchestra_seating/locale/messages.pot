@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 07:30+0100\n"
+"POT-Creation-Date: 2026-12-28 07:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -244,6 +244,13 @@ msgstr ""
 msgid ""
 "There is already an arrangement “{0}”. Do you want to overwrite it, or save the imported "
 "arrangement as “{1}”?"
+msgstr ""
+
+#. {0} = existing name, {1} = suggested new name
+#, python-brace-format
+msgid ""
+"There is already another arrangement “{0}”. Do you want to overwrite it, or save this one as "
+"“{1}”?"
 msgstr ""
 
 msgid "Overwrite"

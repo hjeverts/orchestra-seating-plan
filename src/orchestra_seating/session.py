@@ -6,6 +6,7 @@ The windows show what is in here and call its methods. Every action that changes
 can be undone.
 """
 
+import re
 from collections import deque
 from collections.abc import Callable, Sequence
 from copy import deepcopy
@@ -48,6 +49,9 @@ class _Remembered(NamedTuple):
     action: Callable[[], str]
     #: The arrangement as it was before the action.
     state: Arrangement
+    #: For an action that shows another arrangement: under which name the one before it was saved.
+    saved_as: str | None = None
+    replaces: bool = False
 
 
 class Session(QObject):
@@ -71,6 +75,8 @@ class Session(QObject):
         self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA)
         self.saved: list[str] = []
         self.selected_saved: str | None = None
+        #: The name under which this arrangement was opened or saved last.
+        self._saved_as: str | None = None
         self.message = tr(texts.MAIN_WELCOME)
 
     def load(self, migrate: Callable[[], MigrationReport] | None = None) -> None:
@@ -369,10 +375,20 @@ class Session(QObject):
 
     # --- Saving and opening ------------------------------------------------------------
 
+    def overwrites_another(self) -> bool:
+        """Whether saving would replace an arrangement other than the one that is open."""
+        name = self.name.strip().casefold()
+        return self.name_exists(name) and name != (self._saved_as or "").casefold()
+
+    def rename(self, name: str) -> None:
+        self.name = name
+        self.changed.emit()
+
     def save(self) -> None:
         arrangement = self._current()
         try:
             self._store.save(arrangement)
+            self._saved_as = arrangement.name
             self._refresh_saved(arrangement.name)
         except (OSError, SeatingFileError, InvalidArrangementNameError) as ex:
             self._say(texts.SAVE_FAILED, _describe(ex))
@@ -385,7 +401,9 @@ class Session(QObject):
             if arrangement is None:
                 self._say(texts.OPEN_NOT_FOUND, name)
                 return
-            self._remember(texts.ACTION_OPEN, arrangement.name)
+            self._remember(texts.ACTION_OPEN, arrangement.name, replaces=True)
+            # The name in the list, which comes from the file name; the one in the file can differ.
+            arrangement.name = self._saved_as = name
             self._show_with_instruments(arrangement)
         except (OSError, SeatingFileError, InvalidArrangementNameError) as ex:
             self._say(texts.OPEN_FAILED, _describe(ex))
@@ -434,7 +452,8 @@ class Session(QObject):
         """Saves an imported arrangement in the user's list and shows it."""
         try:
             self._store.save(arrangement)
-            self._remember(texts.ACTION_IMPORT, arrangement.name)
+            self._remember(texts.ACTION_IMPORT, arrangement.name, replaces=True)
+            self._saved_as = arrangement.name
             self._show_with_instruments(arrangement)
             self._refresh_saved(arrangement.name)
         except (OSError, SeatingFileError, InvalidArrangementNameError) as ex:
@@ -447,6 +466,7 @@ class Session(QObject):
 
     def free_name(self, name: str) -> str:
         """First free variant of a name: "Name (2)", "Name (3)", …"""
+        name = re.sub(r" \(\d+\)$", "", name.strip())
         number = 2
         while self.name_exists(f"{name} ({number})"):
             number += 1
@@ -505,7 +525,9 @@ class Session(QObject):
 
     def undo(self) -> None:
         if self._history:
-            action, state = self._history.pop()
+            action, state, saved_as, replaces = self._history.pop()
+            if replaces:
+                self._saved_as = saved_as
             try:
                 self._show_with_instruments(state)
             except OSError as ex:
@@ -513,9 +535,10 @@ class Session(QObject):
             else:
                 self._say(texts.UNDO_DONE, action())
 
-    def _remember(self, action: Text, *args: object, state: Arrangement | None = None) -> None:
+    def _remember(self, action: Text, *args: object, state: Arrangement | None = None, replaces: bool = False) -> None:
         """Keeps the state from before an action, so "Undo" can go back to it."""
-        self._history.append(_Remembered(lambda: tr(action, *args), state or self._snapshot()))
+        before = state or self._snapshot()
+        self._history.append(_Remembered(lambda: tr(action, *args), before, self._saved_as, replaces))
 
     def _snapshot(self) -> Arrangement:
         # With the custom instruments, because one can be removed before the user chooses "Undo".

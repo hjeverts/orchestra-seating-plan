@@ -150,6 +150,37 @@ def test_saving_and_opening(window, session, monkeypatch):
     assert window.message.text() == "Arrangement “Kerst & Co” opened."
 
 
+@pytest.mark.parametrize(
+    ("answer", "name", "sizes"),
+    [
+        ("Overwrite", "Kerst", {"Kerst": 18}),
+        ("Save as “Kerst (2)”", "Kerst (2)", {"Kerst": 1, "Kerst (2)": 18}),
+        ("Cancel", "Kerst", {"Kerst": 1}),
+    ],
+)
+def test_saving_under_the_name_of_another_arrangement(window, session, store, monkeypatch, answer, name, sizes):
+    store.save(Arrangement("Kerst", chairs=[Chair(instrument_id="harp")]))
+    session.load()
+    session.standard_arrangement(OrchestraType.BIG_BAND)
+    window.arrangement_name.clear()
+    QTest.keyClicks(window.arrangement_name, "Kerst")
+    asked = []
+
+    def click(box):
+        asked.append(box.text())
+        next(b for b in box.buttons() if b.text() == answer).click()
+        return 0
+
+    monkeypatch.setattr(QMessageBox, "exec", click)
+    window.save_action.trigger()
+    assert len(asked) == 1 and "another arrangement “Kerst”" in asked[0]
+    assert (window.arrangement_name.text(), session.name) == (name, name)
+    assert {saved: len(store.load(saved).chairs) for saved in store.names()} == sizes
+    if answer != "Cancel":
+        window.save_action.trigger()
+        assert len(asked) == 1, "from now on it is the same arrangement"
+
+
 def test_standard_arrangement(window, session):
     next(a for a in window.standard_menu.actions() if a.text() == "Big band").trigger()
     assert len(session.chairs) == len(window.stage._chairs) == 18

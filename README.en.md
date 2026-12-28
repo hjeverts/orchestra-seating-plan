@@ -49,7 +49,9 @@ concert. The app is available in English, Dutch and German.
   tooltip of the button shows what will be undone.
 - **Menus and toolbar**: every action is in the menu bar with its full name, and most are in the
   toolbar as an icon too. **View → Text below the icons** switches the words below them off.
-- Arrangements are saved by name, for example "Autumn concert 2026". Custom instruments used
+- Arrangements are saved by name, for example "Autumn concert 2026". If there is another arrangement
+  with that name, the app asks whether to overwrite it and suggests a free name, such as
+  "Autumn concert 2026 (2)". Custom instruments used
   in an arrangement are saved with it, so the arrangement also opens on another computer.
 - Built with Python and [PyQt6](https://www.riverbankcomputing.com/software/pyqt/); runs on Linux,
   Windows and macOS.

@@ -152,7 +152,7 @@ class MainWindow(QWidget):
     def _make_actions(self) -> None:
         session, keys = self._session, QKeySequence.StandardKey
         self.open_action = self._action(texts.MENU_OPEN, self._open, "open", shortcut=keys.Open)
-        self.save_action = self._action(texts.MENU_SAVE, session.save, "save", shortcut=keys.Save)
+        self.save_action = self._action(texts.MENU_SAVE, self._save, "save", shortcut=keys.Save)
         self.import_action = self._action(texts.MENU_IMPORT, self._import, "import", texts.MENU_IMPORT_TIP)
         self.export_action = self._action(texts.MENU_EXPORT, self._export, "export", texts.MENU_EXPORT_TIP)
         self.pdf_action = self._action(texts.MENU_PDF, self._save_seating_plan, "pdf", texts.MENU_PDF_TIP)
@@ -426,6 +426,16 @@ class MainWindow(QWidget):
         dialog.exec()
         dialog.deleteLater()
 
+    def _save(self) -> None:
+        if self._session.overwrites_another():
+            old = self._session.name.strip()
+            name = self._ask_name(old, texts.NAME_EXISTS_SAVE_QUESTION)
+            if name is None:
+                return
+            if name != old:
+                self._session.rename(name)
+        self._session.save()
+
     def _open(self) -> None:
         dialog = OpenArrangementDialog(self, self._session.saved, self._session.selected_saved)
         if dialog.exec() and dialog.name is not None:
@@ -472,20 +482,20 @@ class MainWindow(QWidget):
         if arrangement is None:
             return
         if self._session.name_exists(arrangement.name):
-            name = self._ask_name(arrangement.name)
+            name = self._ask_name(arrangement.name, texts.NAME_EXISTS_QUESTION)
             if name is None:
                 return
             arrangement.name = name
         self._session.import_arrangement(arrangement)
 
-    def _ask_name(self, name: str) -> str | None:
+    def _ask_name(self, name: str, question: Text) -> str | None:
         """Overwrite the arrangement with this name, or use another name? None to cancel."""
         free_name = self._session.free_name(name)
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Question)
         box.setWindowTitle(tr(texts.NAME_EXISTS_TITLE))
         box.setTextFormat(Qt.TextFormat.PlainText)
-        box.setText(tr(texts.NAME_EXISTS_QUESTION, name, free_name))
+        box.setText(tr(question, name, free_name))
         # In a button "&" marks a shortcut key; "&&" is a real "&".
         label = tr(texts.NAME_EXISTS_SAVE_AS, free_name).replace("&", "&&")
         save_as = box.addButton(label, QMessageBox.ButtonRole.AcceptRole)
