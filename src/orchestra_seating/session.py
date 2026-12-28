@@ -23,8 +23,9 @@ from .catalog import InstrumentCatalog
 from .core import standard_arrangements
 from .core.alignment import align, chairs_without_room, cramped_chairs
 from .core.arrangement import Arrangement, Chair, Musician
-from .core.geometry import CONDUCTOR, distance
+from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
+from .core.objects import STANDARD_SIZES, ObjectKind, StageObject
 from .core.placement import find_place
 from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
@@ -141,7 +142,7 @@ class Session(QObject):
         return text if self.is_safe(chair) else tr(texts.CHAIR_TOOL_TIP_UNSAFE, text)
 
     def is_safe(self, chair: Chair) -> bool:
-        """Whether the chair is fully on the stage, and not over the edge of a riser."""
+        """Whether the chair is fully on the stage, not over the edge of a riser, and not on an object."""
         return self.stage.fits((chair.x, chair.y))
 
     def summary(self) -> str:
@@ -395,7 +396,44 @@ class Session(QObject):
     def remove_riser(self, index: int) -> None:
         self._change_stage(self.stage.without_riser(index), texts.ACTION_REMOVE_RISER, texts.RISER_REMOVED)
 
-    def _change_stage(self, stage: Stage, action: Text, done: Text) -> None:
+    def add_object(self, kind: ObjectKind) -> None:
+        """Adds a large instrument or an obstacle, in front of the chairs of its players if possible."""
+        standard = STANDARD_SIZES[kind]
+        x, y = (self.stage.left + self.stage.right) / 2, self.stage.back
+        for instrument_id in standard.players:
+            chairs = [c for c in self.chairs if c.instrument_id == instrument_id]
+            if chairs:
+                x = sum(c.x for c in chairs) / len(chairs)
+                y = max(c.y for c in chairs) + (CHAIR_DIAMETER + standard.depth) / 2
+                break
+        self._add_object(StageObject(kind, x, y, standard.width, standard.depth))
+
+    def duplicate_object(self, index: int) -> None:
+        self._add_object(self.stage.objects[index])
+
+    def _add_object(self, item: StageObject) -> None:
+        stage = self.stage.with_object(self.stage.place_for_object(item, self._positions()))
+        self._change_stage(stage, texts.ACTION_ADD_OBJECT, texts.OBJECT_ADDED, tr(texts.OBJECT_KINDS[item.kind]))
+
+    def edit_object(self, index: int, width: float, depth: float, rotation: float, label: str) -> None:
+        item = replace(
+            self.stage.objects[index], width=width, depth=depth, rotation=rotation % 360, label=label.strip()
+        )
+        self._replace_object(index, item, texts.ACTION_EDIT_OBJECT, texts.OBJECT_EDITED)
+
+    def move_object(self, index: int, x: float, y: float) -> None:
+        item = replace(self.stage.objects[index], x=x, y=y)
+        self._replace_object(index, item, texts.ACTION_MOVE_OBJECT, texts.OBJECT_MOVED)
+
+    def _replace_object(self, index: int, item: StageObject, action: Text, done: Text) -> None:
+        kind = tr(texts.OBJECT_KINDS[item.kind])
+        self._change_stage(self.stage.with_object(item, index), action, done, kind)
+
+    def remove_object(self, index: int) -> None:
+        kind = tr(texts.OBJECT_KINDS[self.stage.objects[index].kind])
+        self._change_stage(self.stage.without_object(index), texts.ACTION_REMOVE_OBJECT, texts.OBJECT_REMOVED, kind)
+
+    def _change_stage(self, stage: Stage, action: Text, done: Text, *args: object) -> None:
         if stage == self.stage:
             return
         self._remember(action)
@@ -407,7 +445,7 @@ class Session(QObject):
         if cramped:
             self._say(texts.CHAIRS_CRAMPED, cramped, count=cramped)
         else:
-            self._say(done)
+            self._say(done, *args)
 
     def _say_unsafe_chairs(self) -> bool:
         """Warns about chairs over an edge, and how to solve that; False if there are none."""

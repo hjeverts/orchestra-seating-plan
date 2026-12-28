@@ -41,6 +41,17 @@ Een stoel met een rode rand staat niet helemaal op het podium, of over de rand v
 
 Een opstelling uit versie 2.2 of ouder houdt de krappere afstanden waarmee hij gemaakt is, 66 en 80 cm, tot je ze zelf wijzigt.
 
+## Grote instrumenten en obstakels
+
+Met **Voorwerp toevoegen** zet je iets op het podium dat plaats inneemt, op schaal getekend:
+
+- **Slagwerk:** pauken, drumstel, grote trom, buisklokken, marimba, xylofoon en klokkenspel. De speler heeft een eigen stoel; zet die erachter.
+- **Obstakels:** een trap, een kolom, of een ander obstakel met je eigen tekst, bijvoorbeeld een vleugel of een luidspreker.
+
+Sleep het naar zijn plek. Klik er met rechts op om het te draaien, te verwijderen of er nog zo een toe te voegen. Met **Wijzigen…** stel je de maat en de draaiing in. De maten zijn gemiddelden, dus meet je eigen instrument op. Pauken worden getekend naar de breedte: 260 cm geeft er vier, 130 cm twee.
+
+Er kan geen stoel op een voorwerp staan: **Stoelen uitlijnen** en **Stoel toevoegen** gaan eromheen. Voorwerpen zelf blijven altijd staan waar je ze neerzet. Een instrument met een rode rand staat over de rand van een podiumdeel.
+
 ## Instrumenten
 
 De app kent de instrumenten van vijf soorten orkest: symfonieorkest, harmonieorkest, fanfareorkest, brassband en bigband. Met **Instrumenten beheren…** voeg je eigen instrumenten toe, met een naam, afkorting, groep en kleur. Ze worden bewaard in elke opstelling die ze gebruikt.

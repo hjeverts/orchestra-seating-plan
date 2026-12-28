@@ -141,9 +141,9 @@ def test_changing_the_stage_warns_and_aligning_solves_it(session):
     session.set_stage(1400, 800, 80, 120)
     count = sum(not session.is_safe(c) for c in session.chairs)
     assert count > 1
-    assert session.message == f"Note: {count} chairs stand over an edge. “Align chairs” puts them in a safe place."
+    assert session.message == f"Note: {count} chairs stand over an edge or an object. “Align chairs” puts them in a safe place."
     unsafe = next(c for c in session.chairs if not session.is_safe(c))
-    assert session.chair_tooltip(unsafe).endswith("– empty (over an edge)")
+    assert session.chair_tooltip(unsafe).endswith("– empty (over an edge or an object)")
     session.align_chairs()
     assert all(map(session.is_safe, session.chairs))
 

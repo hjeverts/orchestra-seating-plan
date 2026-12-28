@@ -41,6 +41,17 @@ Ein Stuhl mit rotem Rand steht nicht ganz auf der Bühne oder über der Kante ei
 
 Eine Aufstellung aus Version 2.2 oder älter behält die kleineren Abstände, mit denen sie gemacht wurde, 66 und 80 cm, bis du sie änderst.
 
+## Große Instrumente und Hindernisse
+
+Mit **Gegenstand hinzufügen** stellst du etwas auf die Bühne, das Platz braucht, maßstabsgetreu gezeichnet:
+
+- **Schlagwerk:** Pauken, Schlagzeug, große Trommel, Röhrenglocken, Marimba, Xylophon und Glockenspiel. Wer spielt, hat einen eigenen Stuhl; stelle ihn dahinter.
+- **Hindernisse:** eine Treppe, eine Säule oder ein anderes Hindernis mit deinem eigenen Text, zum Beispiel ein Flügel oder ein Lautsprecher.
+
+Ziehe den Gegenstand an seinen Platz. Klicke mit rechts darauf, um ihn zu drehen, zu entfernen oder noch so einen hinzuzufügen. Mit **Ändern…** stellst du Größe und Drehung ein. Die Maße sind Durchschnittswerte, also miss dein eigenes Instrument. Pauken werden nach der Breite gezeichnet: 260 cm ergibt vier, 130 cm zwei.
+
+Auf einem Gegenstand kann kein Stuhl stehen: **Stühle ausrichten** und **Stuhl hinzufügen** gehen darum herum. Gegenstände selbst bleiben immer dort, wo du sie hinstellst. Ein Instrument mit rotem Rand steht über der Kante eines Podests.
+
 ## Instrumente
 
 Die App kennt die Instrumente von fünf Arten von Orchestern: Sinfonieorchester, Blasorchester, Fanfareorchester, Brass Band und Bigband. Mit **Instrumente verwalten…** fügst du eigene hinzu, mit Name, Abkürzung, Gruppe und Farbe. Sie werden in jeder Aufstellung gespeichert, die sie verwendet.

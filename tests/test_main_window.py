@@ -9,6 +9,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QMenuBar, QMessageBox, QPushButton, QToolButton
 
 from orchestra_seating.core.arrangement import Arrangement, Chair
+from orchestra_seating.core.objects import ObjectKind
 from orchestra_seating.core.standard_arrangements import OrchestraType
 from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
@@ -16,7 +17,7 @@ from orchestra_seating.ui import pdf, stage, style, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
-from orchestra_seating.ui.stage_dialogs import RiserDialog, StageDialog
+from orchestra_seating.ui.stage_dialogs import ObjectDialog, RiserDialog, StageDialog
 from orchestra_seating.ui.widgets import ElidedLabel
 
 LANGUAGES = ["en", "nl", "de"]
@@ -239,7 +240,7 @@ def test_every_toolbar_button_is_in_a_menu_with_an_icon_and_a_full_name(window):
                 yield from items(action.menu())
 
     in_menus = list(items(window.findChild(QMenuBar)))
-    assert len(window.tool_buttons) == 13
+    assert len(window.tool_buttons) == 14
     for button in window.tool_buttons:
         action = button.defaultAction()
         assert action in in_menus
@@ -292,7 +293,7 @@ def test_buttons_drawn_for_macos_show_which_one_has_a_menu(window, monkeypatch):
         return {image.pixelColor(x, y).name() for x in range(width - 7, width) for y in range(height - 6, height)}
 
     with_arrow = [b.defaultAction().text() for b in window.tool_buttons if len(corner(b)) > 1]
-    assert with_arrow == ["Standard arrangement"]
+    assert with_arrow == ["Standard arrangement", "Add object"]
 
 
 def test_icons_of_disabled_buttons_are_faded_on_macos_too(qapp):
@@ -504,3 +505,56 @@ def test_the_grid_can_be_switched_off(qtbot, session):
     again = MainWindow(session, settings=settings)
     qtbot.addWidget(again)
     assert not again.grid_action.isChecked() and not again.stage._grid.isVisible()
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_every_object_can_be_added_from_the_menu_and_has_its_own_drawing(window, session, language):
+    window.switch_language(language)
+    session.chairs.clear()
+    actions = [a for a in window.object_menu.actions() if not a.isSeparator()]
+    assert len(actions) == len(ObjectKind)
+    pictures = set()
+    for action in actions:
+        action.trigger()
+        item = window.stage.object_item(0)
+        assert item.toolTip().startswith(action.text() + ", ")
+        assert session.message.startswith(action.text())
+        session.move_object(0, 600, 300)
+        window.stage.show_grid(False)
+        picture = window.stage.grab().toImage()
+        pictures.add(bytes(picture.constBits().asarray(picture.sizeInBytes())))
+        session.remove_object(0)
+    assert len(pictures) == len(ObjectKind)
+
+
+def test_dragging_and_changing_an_object(window, session, monkeypatch):
+    session.chairs.clear()
+    session.add_object(ObjectKind.OTHER)
+    [item] = session.stage.objects
+    start = window.stage.mapFromScene(QPointF(item.x, item.y))
+    QTest.mouseClick(window.stage.viewport(), LEFT, pos=start)
+    assert session.undo_tooltip() == "Undo: add object (Ctrl+Z)", "a click is not a move"
+    drag(window, start, window.stage.mapFromScene(QPointF(700, 300)))
+    [item] = session.stage.objects
+    assert (item.x, item.y) == pytest.approx((700, 300), abs=5)
+
+    def fill_in(dialog):
+        dialog.object_width.setValue(150)
+        dialog.rotation.setValue(30)
+        dialog.label.setText(" Grand piano ")
+        dialog.save_button.click()
+        return dialog.result()
+
+    monkeypatch.setattr(ObjectDialog, "exec", fill_in)
+    change, rotate, _, _ = window.stage.object_menu(0).actions()
+    change.trigger()
+    [item] = session.stage.objects
+    assert (item.width, item.depth, item.rotation, item.label) == (150, 100, 30, "Grand piano")
+    assert window.stage.object_item(0).toolTip() == "Grand piano, 150 × 100 cm"
+    window.stage.object_menu(0).actions()[1].trigger()
+    assert session.stage.objects[0].rotation == window.stage.object_item(0).rotation() == 75
+    window.stage.object_menu(0).actions()[2].trigger()
+    first, second = session.stage.objects
+    assert second.label == "Grand piano" and not first.overlaps(second)
+    window.stage.object_menu(0).actions()[3].trigger()
+    assert session.stage.objects == (second,)

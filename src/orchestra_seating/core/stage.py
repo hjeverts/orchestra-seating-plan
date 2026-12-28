@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The floor the chairs stand on: the size of the stage, the risers on it, and the room per chair.
+"""The floor the chairs stand on: the size of the stage, the risers on it, and the room per chair,
+and the things that are in the way.
 
 All sizes are in centimetres. The conductor always has the same coordinates, at the front in the
 middle: a wider stage grows to the left and the right, a deeper one to the back. So the chairs keep
@@ -13,6 +14,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 
 from .geometry import CHAIR_DIAMETER, CONDUCTOR, STAGE_HEIGHT, STAGE_WIDTH, Point, clamp, distance
+from .objects import StageObject
 
 #: The smallest and largest width and depth of a stage.
 MIN_STAGE_SIZE, MAX_STAGE_SIZE = 200.0, 4000.0
@@ -77,6 +79,8 @@ class Stage:
     risers: tuple[Riser, ...] = ()
     chair_spacing: float = OLD_CHAIR_SPACING
     row_spacing: float = OLD_ROW_SPACING
+    #: Large instruments and obstacles; no chair can stand there.
+    objects: tuple[StageObject, ...] = ()
 
     @property
     def left(self) -> float:
@@ -120,14 +124,24 @@ class Stage:
         )
 
     def fits(self, chair: Point) -> bool:
-        """Whether a chair stands safely: fully on the stage, and not over the edge of a riser."""
+        """Whether a chair stands safely: fully on the stage, not over the edge of a riser, and
+        not on an object."""
         left, back, right, front = chair[0] - _EDGE, chair[1] - _EDGE, chair[0] + _EDGE, chair[1] + _EDGE
         if left < self.left or right > self.right or back < self.back or front > self.front:
             return False
+        if any(o.distance_to(chair) < _EDGE for o in self.objects):
+            return False
+        return self._is_level(left, back, right, front)
+
+    def object_fits(self, item: StageObject) -> bool:
+        """Whether an object stands level: not over the edge of a riser."""
+        return self._is_level(*item.bounds)
+
+    def _is_level(self, left: float, back: float, right: float, front: float) -> bool:
         under = [r for r in self.risers if r.overlaps(left, back, right, front)]
         if not under:
             return True
-        # The highest floor below the chair has to be below all of it.
+        # The highest floor has to be below the whole rectangle.
         top = max(r.height for r in under)
         return _covers([r for r in under if r.height == top], left, back, right, front)
 
@@ -175,8 +189,12 @@ class Stage:
 
     def resized(self, width: float, depth: float) -> "Stage":
         """The stage with another size; risers that would stick out move or become smaller."""
-        stage = replace(self, width=width, depth=depth, risers=())
-        return replace(stage, risers=tuple(stage.inside(r) for r in self.risers))
+        stage = replace(self, width=width, depth=depth, risers=(), objects=())
+        return replace(
+            stage,
+            risers=tuple(stage.inside(r) for r in self.risers),
+            objects=tuple(stage.object_inside(o) for o in self.objects),
+        )
 
     def with_riser(self, riser: Riser, index: int | None = None) -> "Stage":
         """The stage with one more riser, or with another one in place of riser ``index``."""
@@ -200,6 +218,52 @@ class Stage:
             width=width,
             depth=depth,
         )
+
+    def with_object(self, item: StageObject, index: int | None = None) -> "Stage":
+        """The stage with one more object, or with another one in place of object ``index``."""
+        objects = list(self.objects)
+        if index is None:
+            objects.append(self.object_inside(item))
+        else:
+            objects[index] = self.object_inside(item)
+        return replace(self, objects=tuple(objects))
+
+    def without_object(self, index: int) -> "Stage":
+        return replace(self, objects=self.objects[:index] + self.objects[index + 1 :])
+
+    def object_inside(self, item: StageObject) -> StageObject:
+        """The object within the edges of the stage; one that is too large is in the middle."""
+        half_width, half_depth = item.half_size
+        x = clamp(item.x, self.left + half_width, self.right - half_width)
+        y = clamp(item.y, self.back + half_depth, self.front - half_depth)
+        if half_width > self.width / 2:
+            x = (self.left + self.right) / 2
+        if half_depth > self.depth / 2:
+            y = (self.back + self.front) / 2
+        return replace(item, x=x, y=y)
+
+    def place_for_object(self, item: StageObject, chairs: Sequence[Point]) -> StageObject:
+        """The object at the nearest place without chairs and other objects, or where it is if there
+        is no such place."""
+        item = self.object_inside(item)
+        half_width, half_depth = item.half_size
+        places = [
+            (distance((x, y), (item.x, item.y)), x, y)
+            for x in _steps(self.left, self.right, half_width)
+            for y in _steps(self.back, self.front, half_depth)
+        ]
+        heapq.heapify(places)
+        while places:
+            _, x, y = heapq.heappop(places)
+            place = replace(item, x=x, y=y)
+            if (
+                all(place.distance_to(c) >= _EDGE for c in chairs)
+                and place.is_clear_of_conductor(CHAIR_DIAMETER)
+                and self.object_fits(place)
+                and not any(place.overlaps(o) for o in self.objects)
+            ):
+                return place
+        return item
 
     def place_for_riser(self, width: float, depth: float) -> Point:
         """The left back corner for a new riser: as far back as possible, and then close to the
@@ -231,9 +295,9 @@ def _covers(risers: Sequence[Riser], left: float, back: float, right: float, fro
     )
 
 
-def _steps(low: float, high: float) -> Iterator[float]:
-    """Where the centre of a chair can be between two edges."""
-    value = low + _EDGE
-    while value <= high - _EDGE:
+def _steps(low: float, high: float, half_size: float = _EDGE) -> Iterator[float]:
+    """Where the centre of a chair or an object can be between two edges."""
+    value = low + half_size
+    while value <= high - half_size:
         yield value
         value += 10

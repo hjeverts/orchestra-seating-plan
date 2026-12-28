@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 )
 
 from .. import i18n, texts
+from ..core.objects import OBSTACLES, ObjectKind
 from ..core.standard_arrangements import OrchestraType
 from ..i18n import Text, tr
 from ..session import Session
@@ -38,7 +39,7 @@ from .manual import ManualWindow
 from .musician_list import MusicianList
 from .open_arrangement import OpenArrangementDialog
 from .stage import StageView
-from .stage_dialogs import RiserDialog, StageDialog
+from .stage_dialogs import ObjectDialog, RiserDialog, StageDialog
 from .tour import Step, Tour, TourBar
 from .updates import UpdateBar, UpdatesDialog
 from .widgets import ElidedLabel, FlowLayout, LineEdit, ToolButton, line, plain_tooltip
@@ -75,6 +76,7 @@ class MainWindow(QWidget):
 
         self.stage = StageView(session)
         self.stage.riser_edit_requested.connect(self._edit_riser)
+        self.stage.object_edit_requested.connect(self._edit_object)
         #: The size of the last new riser: often the next one is the same.
         self._riser_size = (200.0, 100.0, 20.0)
         stage_area = QVBoxLayout()
@@ -243,6 +245,12 @@ class MainWindow(QWidget):
         arrangement.addActions([self.auto_seat_action, self.align_action])
         arrangement.addSeparator()
         arrangement.addActions([self.stage_action, self.add_riser_action])
+        self.object_menu = self._menu(arrangement, texts.MENU_ADD_OBJECT)
+        self._add_icon(self.object_menu.setIcon, "object")
+        for kind in ObjectKind:
+            if kind is OBSTACLES[0]:
+                self.object_menu.addSeparator()
+            self.object_menu.addAction(self._action(texts.OBJECT_KINDS[kind], partial(self._session.add_object, kind)))
         arrangement.addSeparator()
         arrangement.addAction(self.instruments_action)
 
@@ -291,6 +299,7 @@ class MainWindow(QWidget):
             (
                 (self.stage_action, texts.TOOLBAR_STAGE),
                 (self.add_riser_action, texts.TOOLBAR_ADD_RISER),
+                (self.object_menu.menuAction(), texts.TOOLBAR_ADD_OBJECT),
             ),
             (
                 (self.import_action, texts.TOOLBAR_IMPORT),
@@ -495,6 +504,12 @@ class MainWindow(QWidget):
         dialog = RiserDialog(self, self._session.stage, riser.width, riser.depth, riser.height)
         if dialog.exec():
             self._session.edit_riser(index, *dialog.size_in_cm())
+        dialog.deleteLater()
+
+    def _edit_object(self, index: int) -> None:
+        dialog = ObjectDialog(self, self._session.stage.objects[index])
+        if dialog.exec():
+            self._session.edit_object(index, *dialog.values())
         dialog.deleteLater()
 
     def _manage_instruments(self) -> None:

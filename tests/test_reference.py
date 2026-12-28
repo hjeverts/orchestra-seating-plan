@@ -68,6 +68,7 @@ def test_reading_and_converting_files(case):
                 "chairSpacing": 66,
                 "rowSpacing": 80,
                 "risers": [],
+                "objects": [],
             }
         written = case["written"]
         assert written.pop("formatVersion") == 2

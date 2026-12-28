@@ -32,6 +32,26 @@
         "depth": 100,
         "height": 20
       }
+    ],
+    "objects": [
+      {
+        "kind": "marimba",
+        "x": 600,
+        "y": 200,
+        "width": 250,
+        "depth": 100,
+        "rotation": 45,
+        "label": ""
+      },
+      {
+        "kind": "other",
+        "x": 200,
+        "y": 500,
+        "width": 150,
+        "depth": 90.5,
+        "rotation": 0,
+        "label": "Vleugel"
+      }
     ]
   },
   "customInstruments": []

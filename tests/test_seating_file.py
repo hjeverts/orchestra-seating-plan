@@ -6,6 +6,7 @@ import pytest
 
 from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.instruments import STANDARD_INSTRUMENTS, InstrumentGroup
+from orchestra_seating.core.objects import ObjectKind, StageObject
 from orchestra_seating.core.stage import Riser, Stage
 from orchestra_seating.storage import seating_file
 from orchestra_seating.storage.seating_file import FileKind, NewerFormatError, SeatingFileError
@@ -95,7 +96,9 @@ def test_positions_keep_their_decimals():
 
 def test_reads_the_stage_and_risers(fixtures):
     arrangement = seating_file.read_arrangement(text(fixtures / "format3/arrangements/Podium.json"))
-    assert arrangement.stage == Stage(1000, 850, (Riser(200, -150, 800, 200, 40), Riser(200, 50, 400, 100, 20)), 80, 110)
+    marimba = StageObject(ObjectKind.MARIMBA, 600, 200, 250, 100, 45)
+    obstacle = StageObject(ObjectKind.OTHER, 200, 500, 150, 90.5, 0, "Vleugel")
+    assert arrangement.stage == Stage(1000, 850, (Riser(200, -150, 800, 200, 40), Riser(200, 50, 400, 100, 20)), 80, 110, (marimba, obstacle))
 
 
 def test_empty_fields_get_their_default():
@@ -133,6 +136,8 @@ def test_newer_format_is_refused_as_too_new():
         '{ "formatVersion": 3, "stage": { "width": 0 } }',
         '{ "formatVersion": 3, "stage": { "depth": 1e9 } }',
         '{ "formatVersion": 3, "stage": { "risers": [ {} ] } }',
+        '{ "formatVersion": 3, "stage": { "objects": [ { "kind": "piano", "width": 100, "depth": 100 } ] } }',
+        '{ "formatVersion": 3, "stage": { "objects": [ { "kind": "column", "width": 0, "depth": 100 } ] } }',
         '{ "formatVersion": 3, "stage": { "risers": [ { "width": 200, "depth": 100, "height": -20 } ] } }',
         '{ "formatVersion": 2, "instruments": [ { "group": "kazoos" } ] }',
     ],

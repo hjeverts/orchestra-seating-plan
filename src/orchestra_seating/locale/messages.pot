@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 12:33+0100\n"
+"POT-Creation-Date: 2026-12-28 12:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -112,6 +112,10 @@ msgstr ""
 msgid "Add a raised platform to the stage"
 msgstr ""
 
+#. Opens a list with large percussion instruments and obstacles, such as a column
+msgid "Add object"
+msgstr ""
+
 #. Switches the grid of 1 by 1 metre on the stage on or off
 msgid "Grid (1 metre)"
 msgstr ""
@@ -167,6 +171,11 @@ msgstr ""
 #. Below an icon in the toolbar, short for “Add riser”
 msgctxt "toolbar"
 msgid "Riser"
+msgstr ""
+
+#. Below an icon in the toolbar, short for “Add object”
+msgctxt "toolbar"
+msgid "Object"
 msgstr ""
 
 msgctxt "toolbar"
@@ -236,9 +245,10 @@ msgstr ""
 msgid "{0} – empty"
 msgstr ""
 
-#. Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+#. Tooltip of a chair that is not fully on the stage or a riser, or stands on an object; {0} = what the
+#. tooltip says otherwise
 #, python-brace-format
-msgid "{0} (over an edge)"
+msgid "{0} (over an edge or an object)"
 msgstr ""
 
 #. Fits in a small circle; keep it short
@@ -264,6 +274,24 @@ msgstr ""
 
 #. Context menu of a riser
 msgid "Remove riser"
+msgstr ""
+
+#. Tooltip of an object; {0} = e.g. “Marimba”, {1} = width and {2} = depth in centimetres
+#, python-brace-format
+msgid "{0}, {1} × {2} cm"
+msgstr ""
+
+#. Tooltip of an object that stands partly on a riser; {0} = what the tooltip says otherwise
+#, python-brace-format
+msgid "{0} (over the edge of a riser)"
+msgstr ""
+
+#. Context menu of an object: turns it an eighth of a circle
+msgid "Rotate 45°"
+msgstr ""
+
+#. Context menu of an object
+msgid "Remove object"
 msgstr ""
 
 #. Window title
@@ -302,6 +330,18 @@ msgid "Height"
 msgstr ""
 
 msgid "Add"
+msgstr ""
+
+msgid ""
+"Measure your own instrument for the right size. Without rotation the player is at the back, "
+"facing the audience."
+msgstr ""
+
+msgid "Rotation"
+msgstr ""
+
+#. Label of the text shown on an obstacle
+msgid "Text"
 msgstr ""
 
 msgid "Cancel"
@@ -810,10 +850,30 @@ msgstr ""
 msgid "Riser removed."
 msgstr ""
 
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} added; drag it to the right place."
+msgstr ""
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} changed."
+msgstr ""
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} moved."
+msgstr ""
+
+#. {0} = e.g. “Marimba”
+#, python-brace-format
+msgid "{0} removed."
+msgstr ""
+
 #. {0} = number of chairs. “Align chairs” is the name of the menu item
 #, python-brace-format
-msgid "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place."
-msgid_plural "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place."
+msgid "Note: 1 chair stands over an edge or an object. “Align chairs” puts it in a safe place."
+msgid_plural "Note: {0} chairs stand over an edge or an object. “Align chairs” puts them in a safe place."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -977,6 +1037,22 @@ msgstr ""
 msgid "remove riser"
 msgstr ""
 
+#. Action that can be undone
+msgid "add object"
+msgstr ""
+
+#. Action that can be undone
+msgid "change object"
+msgstr ""
+
+#. Action that can be undone
+msgid "move object"
+msgstr ""
+
+#. Action that can be undone
+msgid "remove object"
+msgstr ""
+
 #. Action that can be undone; {0} = arrangement
 #, python-brace-format
 msgid "open “{0}”"
@@ -1014,6 +1090,48 @@ msgstr ""
 
 #. Fills {1} of “Chair for {0} added next to {1}.”
 msgid "the rhythm section"
+msgstr ""
+
+msgctxt "object"
+msgid "Timpani"
+msgstr ""
+
+msgctxt "object"
+msgid "Drum kit"
+msgstr ""
+
+msgctxt "object"
+msgid "Bass drum"
+msgstr ""
+
+msgctxt "object"
+msgid "Tubular bells"
+msgstr ""
+
+msgctxt "object"
+msgid "Marimba"
+msgstr ""
+
+msgctxt "object"
+msgid "Xylophone"
+msgstr ""
+
+msgctxt "object"
+msgid "Glockenspiel"
+msgstr ""
+
+msgctxt "object"
+msgid "Stairs"
+msgstr ""
+
+#. A pillar in the hall
+msgctxt "object"
+msgid "Column"
+msgstr ""
+
+#. Anything else that is in the way on the stage
+msgctxt "object"
+msgid "Other obstacle"
 msgstr ""
 
 msgid "Symphony orchestra"

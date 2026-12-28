@@ -7,6 +7,7 @@ A comment that starts with "Translators:" goes along to the translators. After a
 """
 
 from .core.instruments import InstrumentGroup
+from .core.objects import ObjectKind
 from .core.standard_arrangements import OrchestraType
 from .i18n import TC, TN, T, Text
 
@@ -50,6 +51,8 @@ MENU_STAGE_TIP = T("Set the size of the stage and the distances between the chai
 MENU_ADD_RISER = T("Add riser…")
 # Translators: Tooltip
 MENU_ADD_RISER_TIP = T("Add a raised platform to the stage")
+# Translators: Opens a list with large percussion instruments and obstacles, such as a column
+MENU_ADD_OBJECT = T("Add object")
 # Translators: Switches the grid of 1 by 1 metre on the stage on or off
 MENU_GRID = T("Grid (1 metre)")
 # Translators: Switches the words below the icons in the toolbar on or off
@@ -75,6 +78,8 @@ TOOLBAR_MANAGE_INSTRUMENTS = TC("toolbar", "Instruments")
 TOOLBAR_STAGE = TC("toolbar", "Stage")
 # Translators: Below an icon in the toolbar, short for “Add riser”
 TOOLBAR_ADD_RISER = TC("toolbar", "Riser")
+# Translators: Below an icon in the toolbar, short for “Add object”
+TOOLBAR_ADD_OBJECT = TC("toolbar", "Object")
 TOOLBAR_IMPORT = TC("toolbar", "Import")
 TOOLBAR_EXPORT = TC("toolbar", "Export")
 TOOLBAR_PDF = TC("toolbar", "PDF")
@@ -113,8 +118,8 @@ CHAIR_CLEAR = T("Empty chair")
 CHAIR_REMOVE = T("Remove chair")
 # Translators: Tooltip of an empty chair; {0} = instrument (and part)
 CHAIR_TOOL_TIP_EMPTY = T("{0} – empty")
-# Translators: Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
-CHAIR_TOOL_TIP_UNSAFE = T("{0} (over an edge)")
+# Translators: Tooltip of a chair that is not fully on the stage or a riser, or stands on an object; {0} = what the tooltip says otherwise
+CHAIR_TOOL_TIP_UNSAFE = T("{0} (over an edge or an object)")
 
 # --- The stage ---
 
@@ -130,6 +135,15 @@ RISER_EDIT = T("Change…")
 RISER_DUPLICATE = T("Add another one like this")
 # Translators: Context menu of a riser
 RISER_REMOVE = T("Remove riser")
+
+# Translators: Tooltip of an object; {0} = e.g. “Marimba”, {1} = width and {2} = depth in centimetres
+OBJECT_TOOL_TIP = T("{0}, {1} × {2} cm")
+# Translators: Tooltip of an object that stands partly on a riser; {0} = what the tooltip says otherwise
+OBJECT_TOOL_TIP_UNSAFE = T("{0} (over the edge of a riser)")
+# Translators: Context menu of an object: turns it an eighth of a circle
+OBJECT_ROTATE = T("Rotate 45°")
+# Translators: Context menu of an object
+OBJECT_REMOVE = T("Remove object")
 
 # --- The size of the stage and the risers ---
 
@@ -152,6 +166,12 @@ SIZE_WIDTH = T("Width")
 SIZE_DEPTH = T("Depth")
 SIZE_HEIGHT = T("Height")
 COMMON_ADD = T("Add")
+OBJECT_HELP = T(
+    "Measure your own instrument for the right size. Without rotation the player is at the back, facing the audience."
+)
+OBJECT_ROTATION = T("Rotation")
+# Translators: Label of the text shown on an obstacle
+OBJECT_LABEL = T("Text")
 
 # --- Used in several places ---
 
@@ -427,10 +447,18 @@ RISER_ADDED = T("Riser added; drag it to the right place.")
 RISER_EDITED = T("Riser changed.")
 RISER_MOVED = T("Riser moved.")
 RISER_REMOVED = T("Riser removed.")
+# Translators: {0} = e.g. “Marimba”
+OBJECT_ADDED = T("{0} added; drag it to the right place.")
+# Translators: {0} = e.g. “Marimba”
+OBJECT_EDITED = T("{0} changed.")
+# Translators: {0} = e.g. “Marimba”
+OBJECT_MOVED = T("{0} moved.")
+# Translators: {0} = e.g. “Marimba”
+OBJECT_REMOVED = T("{0} removed.")
 # Translators: {0} = number of chairs. “Align chairs” is the name of the menu item
 CHAIRS_UNSAFE = TN(
-    "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place.",
-    "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place.",
+    "Note: 1 chair stands over an edge or an object. “Align chairs” puts it in a safe place.",
+    "Note: {0} chairs stand over an edge or an object. “Align chairs” puts them in a safe place.",
 )
 # Translators: {0} = number of chairs
 CHAIRS_NO_ROOM = TN(
@@ -511,6 +539,14 @@ ACTION_EDIT_RISER = T("change riser")
 ACTION_MOVE_RISER = T("move riser")
 # Translators: Action that can be undone
 ACTION_REMOVE_RISER = T("remove riser")
+# Translators: Action that can be undone
+ACTION_ADD_OBJECT = T("add object")
+# Translators: Action that can be undone
+ACTION_EDIT_OBJECT = T("change object")
+# Translators: Action that can be undone
+ACTION_MOVE_OBJECT = T("move object")
+# Translators: Action that can be undone
+ACTION_REMOVE_OBJECT = T("remove object")
 # Translators: Action that can be undone; {0} = arrangement
 ACTION_OPEN = T("open “{0}”")
 # Translators: Action that can be undone; {0} = arrangement
@@ -533,6 +569,23 @@ NEXT_TO_GROUP: dict[InstrumentGroup, Text] = {
     InstrumentGroup.PERCUSSION: T("the percussion"),
     # Translators: Fills {1} of “Chair for {0} added next to {1}.”
     InstrumentGroup.RHYTHM_SECTION: T("the rhythm section"),
+}
+
+# --- Objects on the stage ---
+
+OBJECT_KINDS: dict[ObjectKind, Text] = {
+    ObjectKind.TIMPANI: TC("object", "Timpani"),
+    ObjectKind.DRUM_KIT: TC("object", "Drum kit"),
+    ObjectKind.BASS_DRUM: TC("object", "Bass drum"),
+    ObjectKind.TUBULAR_BELLS: TC("object", "Tubular bells"),
+    ObjectKind.MARIMBA: TC("object", "Marimba"),
+    ObjectKind.XYLOPHONE: TC("object", "Xylophone"),
+    ObjectKind.GLOCKENSPIEL: TC("object", "Glockenspiel"),
+    ObjectKind.STAIRS: TC("object", "Stairs"),
+    # Translators: A pillar in the hall
+    ObjectKind.COLUMN: TC("object", "Column"),
+    # Translators: Anything else that is in the way on the stage
+    ObjectKind.OTHER: TC("object", "Other obstacle"),
 }
 
 # --- Orchestras ---
