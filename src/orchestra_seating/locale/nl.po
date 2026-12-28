@@ -860,6 +860,11 @@ msgstr "de andere stoelen voor {0}"
 msgid "Standard arrangement for {0} set out; all chairs are empty again."
 msgstr "Standaardopstelling voor {0} neergezet; alle stoelen zijn weer leeg."
 
+#. {0} = list of percussion instruments
+#, python-brace-format
+msgid "Standard arrangement set out, but there is no room on the stage for: {0}."
+msgstr "Standaardopstelling neergezet, maar op het podium is geen plaats voor: {0}."
+
 msgid "Everyone has been seated."
 msgstr "Iedereen is ingedeeld."
 

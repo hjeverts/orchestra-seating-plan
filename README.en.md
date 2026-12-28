@@ -53,6 +53,7 @@ concert. The app is available in English, Dutch and German.
 - **Large instruments and obstacles**: **Add object** puts timpani, a drum kit, bass drum, tubular
   bells, marimba, vibraphone, xylophone, glockenspiel, stairs, a column or an obstacle with your own text on the
   stage. They are drawn to scale, and you can rotate them and change their size. Chairs go around them.
+  A standard arrangement already includes the usual percussion, with the players behind it.
 - **Undo** (or Ctrl+Z) undoes the last action, up to 10 actions back. That includes
   adding, editing and removing musicians, adding and removing chairs, seating someone,
   emptying or moving a chair, changing the stage or a riser, choosing a standard arrangement, and opening or importing an

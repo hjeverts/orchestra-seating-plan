@@ -2,7 +2,7 @@
 
 ## Van leeg podium naar stoelenplan
 
-1. Kies **Standaardopstelling** en jouw soort orkest. Dan staan alle stoelen meteen op het podium.
+1. Kies **Standaardopstelling** en jouw soort orkest. Dan staan alle stoelen en het grote slagwerk meteen op het podium.
 2. Voer de musici in, elk met een instrument.
 3. Sleep de namen naar een stoel, of kies **Automatisch indelen**.
 4. Verplaats, verwijder of voeg stoelen toe tot de opstelling bij je orkest past.
@@ -45,7 +45,7 @@ Een opstelling uit versie 2.2 of ouder houdt de krappere afstanden waarmee hij g
 
 Met **Voorwerp toevoegen** zet je iets op het podium dat plaats inneemt, op schaal getekend:
 
-- **Slagwerk:** pauken, drumstel, grote trom, buisklokken, marimba, vibrafoon, xylofoon en klokkenspel. De speler heeft een eigen stoel; zet die erachter.
+- **Slagwerk:** pauken, drumstel, grote trom, buisklokken, marimba, vibrafoon, xylofoon en klokkenspel. De speler heeft een eigen stoel; zet die erachter. Een **Standaardopstelling** zet het gebruikelijke slagwerk er al bij, zolang er plaats voor is. Kies je een andere, dan wordt het slagwerk vervangen, maar het houdt de maten die je hebt ingesteld; obstakels blijven staan.
 - **Obstakels:** een trap, een kolom, of een ander obstakel met je eigen tekst, bijvoorbeeld een vleugel of een luidspreker.
 
 Sleep het naar zijn plek. Klik er met rechts op om het te draaien, te verwijderen of er nog zo een toe te voegen. Met **Wijzigen…** stel je de maat en de draaiing in. De maten zijn gemiddelden, dus meet je eigen instrument op. Pauken worden getekend naar de breedte: 235 cm geeft er vier, 130 cm twee. De stoel van de paukenist past ertussen.

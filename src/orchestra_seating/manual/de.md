@@ -2,7 +2,7 @@
 
 ## Von der leeren Bühne zum Sitzplan
 
-1. Wähle **Standardaufstellung** und deine Art von Orchester. Dann stehen alle Stühle sofort auf der Bühne.
+1. Wähle **Standardaufstellung** und deine Art von Orchester. Dann stehen alle Stühle und das große Schlagwerk sofort auf der Bühne.
 2. Gib die Musiker ein, jeweils mit ihrem Instrument.
 3. Ziehe die Namen auf Stühle oder wähle **Automatisch einteilen**.
 4. Verschiebe, entferne oder ergänze Stühle, bis die Aufstellung zu deinem Orchester passt.
@@ -45,7 +45,7 @@ Eine Aufstellung aus Version 2.2 oder älter behält die kleineren Abstände, mi
 
 Mit **Gegenstand hinzufügen** stellst du etwas auf die Bühne, das Platz braucht, maßstabsgetreu gezeichnet:
 
-- **Schlagwerk:** Pauken, Schlagzeug, große Trommel, Röhrenglocken, Marimba, Vibraphon, Xylophon und Glockenspiel. Wer spielt, hat einen eigenen Stuhl; stelle ihn dahinter.
+- **Schlagwerk:** Pauken, Schlagzeug, große Trommel, Röhrenglocken, Marimba, Vibraphon, Xylophon und Glockenspiel. Wer spielt, hat einen eigenen Stuhl; stelle ihn dahinter. Eine **Standardaufstellung** enthält das übliche Schlagwerk schon, solange Platz dafür ist. Wählst du eine andere, wird das Schlagwerk ersetzt, behält aber die Maße, die du eingestellt hast; Hindernisse bleiben stehen.
 - **Hindernisse:** eine Treppe, eine Säule oder ein anderes Hindernis mit deinem eigenen Text, zum Beispiel ein Flügel oder ein Lautsprecher.
 
 Ziehe den Gegenstand an seinen Platz. Klicke mit rechts darauf, um ihn zu drehen, zu entfernen oder noch so einen hinzuzufügen. Mit **Ändern…** stellst du Größe und Drehung ein. Die Maße sind Durchschnittswerte, also miss dein eigenes Instrument. Pauken werden nach der Breite gezeichnet: 235 cm ergibt vier, 130 cm zwei. Der Stuhl zum Spielen passt dazwischen.

@@ -27,6 +27,7 @@ from .core.geometry import CHAIR_DIAMETER, CONDUCTOR, distance, rounded
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
 from .core.objects import STANDARD_SIZES, ObjectKind, StageObject, timpani_layout
 from .core.placement import find_place
+from .core.percussion import PLAYERS, add_percussion, without_instruments
 from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
 from .i18n import Text, current_language, tr
@@ -76,8 +77,8 @@ class Session(QObject):
         self.name = self._default_name
         self.musicians: list[Musician] = []
         self.stage = NEW_STAGE
-        self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA, self.stage)
-        self._place_safely()
+        self.chairs: list[Chair] = []
+        self._set_out(OrchestraType.SYMPHONY_ORCHESTRA)
         self.saved: list[str] = []
         self.selected_saved: str | None = None
         #: The name under which this arrangement was opened or saved last.
@@ -342,12 +343,33 @@ class Session(QObject):
 
     def standard_arrangement(self, orchestra: OrchestraType) -> None:
         self._remember(texts.ACTION_STANDARD_ARRANGEMENT)
-        # The stage and the distances stay as they are; the arrangement adapts to them.
-        self.chairs = standard_arrangements.create(orchestra, self.stage)
-        self._place_safely()
+        left_out = self._set_out(orchestra)
         self.changed.emit()
-        if not self._say_no_room():
+        if self._say_no_room():
+            return
+        if left_out:
+            self._say(texts.PERCUSSION_NO_ROOM, ", ".join(tr(texts.OBJECT_KINDS[kind]) for kind in left_out))
+        else:
             self._say(texts.STANDARD_ARRANGEMENT_DONE, tr(texts.ORCHESTRA_TYPES_IN_SENTENCE[orchestra]))
+
+    def _set_out(self, orchestra: OrchestraType) -> list[ObjectKind]:
+        """Replaces the chairs and the percussion instruments; returns the instruments that do not fit.
+
+        The size of the stage, the distances, the risers and the obstacles stay as they are; the
+        arrangement adapts to them. An instrument that was on the stage keeps its size.
+        """
+        sizes = {o.kind: (o.width, o.depth) for o in reversed(self.stage.objects)}
+        self.stage = without_instruments(self.stage)
+        self.chairs = standard_arrangements.create(orchestra, self.stage)
+        # The players of the percussion get another place anyway.
+        if not all(self.is_safe(c) for c in self.chairs if c.instrument_id not in PLAYERS):
+            self._place_chairs(align(self._positions(), self.stage))
+        percussion = add_percussion(
+            orchestra, self.stage, self._positions(), [c.instrument_id for c in self.chairs], sizes
+        )
+        self.stage = percussion.stage
+        self._place_chairs(percussion.chairs)
+        return percussion.left_out
 
     def align_chairs(self) -> None:
         """Puts rows on one arc (or straight line) with equal spacing, in the same order, and moves
@@ -357,11 +379,6 @@ class Session(QObject):
         self.changed.emit()
         if not self._say_no_room():
             self._say(texts.ALIGN_CHAIRS_DONE)
-
-    def _place_safely(self) -> None:
-        """Aligns the chairs, but only if one of them stands over an edge."""
-        if not all(self.is_safe(c) for c in self.chairs):
-            self._place_chairs(align(self._positions(), self.stage))
 
     def _positions(self) -> list[tuple[float, float]]:
         return [(c.x, c.y) for c in self.chairs]

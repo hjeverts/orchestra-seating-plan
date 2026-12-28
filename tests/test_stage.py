@@ -11,6 +11,7 @@ from orchestra_seating.core import standard_arrangements
 from orchestra_seating.core.alignment import align, chairs_without_room, cramped_chairs
 from orchestra_seating.core.geometry import CONDUCTOR, distance
 from orchestra_seating.core.placement import find_place
+from orchestra_seating.core.percussion import without_instruments
 from orchestra_seating.core.stage import NEW_STAGE, Riser, Stage
 from orchestra_seating.core.standard_arrangements import OrchestraType
 
@@ -149,7 +150,7 @@ def test_changing_the_stage_warns_and_aligning_solves_it(session):
 
     session.undo()
     session.undo()
-    assert session.stage == NEW_STAGE
+    assert without_instruments(session.stage) == NEW_STAGE
     session.set_stage(1400, 900, 80, 120)
     assert session.undo_tooltip() == "Undo: standard arrangement (Ctrl+Z)", "nothing changed"
 
@@ -190,7 +191,7 @@ def test_risers_can_be_added_changed_moved_removed_and_undone(session):
         session.undo()
         assert (session.stage.risers[0].x, session.stage.risers[0].y) == risers
     session.undo()
-    assert session.stage == NEW_STAGE
+    assert without_instruments(session.stage) == NEW_STAGE
 
 
 def test_a_standard_arrangement_adapts_to_the_stage(session):
