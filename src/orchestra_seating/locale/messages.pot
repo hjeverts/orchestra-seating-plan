@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 13:05+0100\n"
+"POT-Creation-Date: 2026-12-28 13:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -284,6 +284,14 @@ msgstr ""
 #. Tooltip of an object that stands partly on a riser; {0} = what the tooltip says otherwise
 #, python-brace-format
 msgid "{0} (over the edge of a riser)"
+msgstr ""
+
+#. Tooltip of the round handle at the corner of an object
+msgid "Drag to rotate"
+msgstr ""
+
+#. Context menu of an instrument: turns it so the player faces the conductor
+msgid "Turn towards the conductor"
 msgstr ""
 
 #. Context menu of an object: turns it an eighth of a circle

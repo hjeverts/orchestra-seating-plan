@@ -140,6 +140,10 @@ RISER_REMOVE = T("Remove riser")
 OBJECT_TOOL_TIP = T("{0}, {1} × {2} cm")
 # Translators: Tooltip of an object that stands partly on a riser; {0} = what the tooltip says otherwise
 OBJECT_TOOL_TIP_UNSAFE = T("{0} (over the edge of a riser)")
+# Translators: Tooltip of the round handle at the corner of an object
+OBJECT_ROTATE_HANDLE = T("Drag to rotate")
+# Translators: Context menu of an instrument: turns it so the player faces the conductor
+OBJECT_FACE_CONDUCTOR = T("Turn towards the conductor")
 # Translators: Context menu of an object: turns it an eighth of a circle
 OBJECT_ROTATE = T("Rotate 45°")
 # Translators: Context menu of an object
