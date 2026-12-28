@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Drawings of the large percussion instruments and obstacles, from above (except the tubular bells)
-and to scale.
+"""Drawings of the large percussion instruments and obstacles, to scale and from above.
+
+The bass drum and the tubular bells are as seen from the front: nobody would recognise them from above.
 
 Each function draws in centimetres around the middle, ``w`` wide and ``d`` deep. The player is at the
 back (the top of the drawing), so at the player's left hand is the right of the drawing.
@@ -77,15 +78,25 @@ def _drum_kit(p: QPainter, w: float, d: float) -> None:
 
 
 def _bass_drum(p: QPainter, w: float, d: float) -> None:
-    """Upright on its stand: from above the shell, with a hoop and a skin on both sides."""
-    _box(p, -w * 0.3, -d / 2, w * 0.6, d, _FRAME)
-    _box(p, -w / 2, -d * 0.32, w, d * 0.64, _SHELL)
-    for y in (-d * 0.4, d * 0.32):
-        _box(p, -w / 2, y, w, d * 0.08, _WOOD.lighter(130))
-    p.setPen(QPen(_STEEL, 1.5))
-    for k in range(1, 8):
-        x = -w / 2 + w * k / 8
-        p.drawLine(QPointF(x, -d * 0.32), QPointF(x, d * 0.32))
+    """As seen from the front, like the tubular bells: a large skin in a stand, with a beater."""
+    r = min(w * 0.42, d * 0.47)
+    y = r - d / 2
+    # The stand: a foot on both sides, and a bar below the drum.
+    p.setPen(QPen(_OUTLINE, 5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for side in (-1, 1):
+        p.drawLine(QPointF(side * r * 0.9, y), QPointF(side * (w / 2 - 3), d / 2 - 3))
+    p.drawLine(QPointF(3 - w / 2, d / 2 - 3), QPointF(w / 2 - 3, d / 2 - 3))
+    p.setPen(QPen(_OUTLINE, 1.2))
+    _disc(p, 0, y, r, _SHELL)
+    _disc(p, 0, y, r * 0.88, _SKIN)
+    # The rods that hold the hoop.
+    for k in range(10):
+        turn = 2 * math.pi * k / 10
+        _disc(p, r * 0.94 * math.sin(turn), y + r * 0.94 * math.cos(turn), r * 0.045, _STEEL)
+    p.setPen(QPen(_DARK_WOOD, r * 0.08, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    p.drawLine(QPointF(r * 1.1, y + r * 0.62), QPointF(r * 0.25, y + r * 0.1))
+    p.setPen(QPen(_OUTLINE, 1.2))
+    _disc(p, r * 0.25, y + r * 0.1, r * 0.2, _STONE.lighter(125))
 
 
 def _tubular_bells(p: QPainter, w: float, d: float) -> None:
