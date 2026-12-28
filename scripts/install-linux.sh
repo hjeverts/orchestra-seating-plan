@@ -118,6 +118,10 @@ $menu_only || install -Dm755 "$source_file" "$PROGRAM"
 install -Dm644 "$root/packaging/icon.svg" "$ICONS/scalable/apps/$ID.svg"
 install -Dm644 "$root/src/orchestra_seating/assets/icon.png" "$ICONS/256x256/apps/$ID.png"
 mkdir -p "$(dirname "$DESKTOP")"
+# Written elsewhere and then moved, so the menu item appears complete. Some menus (hyprlauncher)
+# read it the moment it appears, and leave it out if it is only half written.
+new_desktop=$(mktemp "$DATA/.$ID.XXXXXX")
+trap 'rm -f "$new_desktop"' EXIT
 {
     echo "[Desktop Entry]"
     echo "Type=Application"
@@ -135,7 +139,9 @@ mkdir -p "$(dirname "$DESKTOP")"
     echo "Categories=Office;"
     echo "Keywords=$KEYWORDS"
     echo "StartupWMClass=OrchestraSeatingPlan"  # the window class under X11; Wayland uses the file name
-} > "$DESKTOP"
+} > "$new_desktop"
+chmod 644 "$new_desktop"
+mv -f "$new_desktop" "$DESKTOP"
 
 if [[ -e "$BIN_DIR/$OLD_ID" || -e "$DATA/applications/$OLD_ID.desktop" ]]; then
     step "Removing version 1.x (your seating plans are kept)"
