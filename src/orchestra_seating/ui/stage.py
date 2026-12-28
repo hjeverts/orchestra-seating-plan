@@ -3,15 +3,15 @@
 """The stage with the risers, objects and chairs. Those can be dragged, and musicians can be dropped on a chair."""
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from typing import NamedTuple
 from uuid import UUID
 
-from PyQt6.QtCore import QEvent, QLocale, QPointF, QRectF, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPen, QTextLayout, QTextOption
-from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView, QMenu
+from PyQt6.QtCore import QEvent, QLocale, QPoint, QPointF, QRect, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QKeySequence, QPainter, QPainterPath, QPen, QTextLayout, QTextOption
+from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView, QMenu, QRubberBand
 
 from .. import texts
 from ..core.arrangement import Chair
@@ -67,6 +67,18 @@ ROTATION_SNAP = 3
 HANDLE_RADIUS = 13.0
 _HANDLE = QColor("#1565C0")
 
+#: The colour around what is selected.
+_SELECTED = QColor("#1E88E5")
+
+#: How far the arrow keys move the selection, in centimetres; with Shift it is 1.
+KEY_STEP = 5
+_ARROWS = {
+    Qt.Key.Key_Left: (-1, 0),
+    Qt.Key.Key_Right: (1, 0),
+    Qt.Key.Key_Up: (0, -1),
+    Qt.Key.Key_Down: (0, 1),
+}
+
 
 def label_font() -> QFont:
     return style.font(10)
@@ -121,8 +133,9 @@ class ChairItem(QGraphicsItem):
         self._label = ""
         self._name_lines: list[str] = []
         self._safe = True
-        #: Whether to mark the chair if it stands over an edge.
-        self.show_warning = True
+        #: Whether to mark the chair if it stands over an edge or is selected.
+        self.show_marks = True
+        self.selected = False
         self.setCursor(Qt.CursorShape.SizeAllCursor)
 
     def show_chair(self, chair: Chair) -> None:
@@ -137,17 +150,26 @@ class ChairItem(QGraphicsItem):
         self.update()
 
     def boundingRect(self) -> QRectF:
-        return _CIRCLE.adjusted(-1, -1, 1, 1)
+        return _CIRCLE.adjusted(-5, -5, 5, 5)
+
+    def shape(self) -> QPainterPath:
+        path = QPainterPath()
+        path.addEllipse(_CIRCLE)
+        return path
 
     def contains(self, point: QPointF) -> bool:
         return point.x() ** 2 + point.y() ** 2 <= _RADIUS**2
 
     def paint(self, painter: QPainter, option, widget=None) -> None:
-        warn = self.show_warning and not self._safe
+        warn = self.show_marks and not self._safe
         painter.setPen(QPen(_WARNING, 4) if warn else QPen(QColor(0, 0, 0, 0x55), 1))
         painter.setBrush(QBrush(self._color))
         inset = painter.pen().widthF() / 2
         painter.drawEllipse(_CIRCLE.adjusted(inset, inset, -inset, -inset))
+        if self.selected and self.show_marks:
+            painter.setPen(QPen(_SELECTED, 4))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(_CIRCLE.adjusted(-2, -2, 2, 2))
 
         rows = [(self._label, label_font(), QColor("#555555"))]
         rows += [(text, name_font(), QColor("black")) for text in self._name_lines]
@@ -267,8 +289,9 @@ class ObjectItem(QGraphicsItem):
         self._session = session
         self._object = session.stage.objects[index]
         self._level = True
-        #: Whether to mark the object if it stands over the edge of a riser.
-        self.show_warning = True
+        #: Whether to mark the object if it stands over the edge of a riser or is selected.
+        self.show_marks = True
+        self.selected = False
         self._grabbed_at: QPointF | None = None
         self.setZValue(_OBJECT_LEVEL)
         self.setCursor(Qt.CursorShape.SizeAllCursor)
@@ -332,7 +355,12 @@ class ObjectItem(QGraphicsItem):
         return QRectF(-width / 2, -depth / 2, width, depth)
 
     def boundingRect(self) -> QRectF:
-        return self._area().adjusted(-2, -2, 2, 2)
+        return self._area().adjusted(-6, -6, 6, 6)
+
+    def shape(self) -> QPainterPath:
+        path = QPainterPath()
+        path.addRect(self._area())
+        return path
 
     def paint(self, painter: QPainter, option, widget=None) -> None:
         item, area = self._object, self._area()
@@ -342,10 +370,13 @@ class ObjectItem(QGraphicsItem):
             painter.setPen(QColor("black"))
             wrap = Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap
             painter.drawText(area.adjusted(3, 3, -3, -3), wrap, item.label)
-        if self.show_warning and not self._level:
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if self.show_marks and not self._level:
             painter.setPen(QPen(_WARNING, 4))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(area)
+        if self.show_marks and self.selected:
+            painter.setPen(QPen(_SELECTED, 3))
+            painter.drawRect(area.adjusted(-4, -4, 4, 4))
 
     # --- Dragging ---
 
@@ -504,6 +535,15 @@ class StageView(QGraphicsView):
         self._chairs: dict[UUID, ChairItem] = {}
         self._risers: list[RiserItem] = []
         self._objects: list[ObjectItem] = []
+        self._selected_chairs: set[UUID] = set()
+        self._selected_objects: set[int] = set()
+        #: What the selection was made of; objects have no id of their own.
+        self._known_kinds: list[ObjectKind] = []
+        #: Where the mouse took hold of the selection, on the stage, while dragging it.
+        self._grabbed_at: QPointF | None = None
+        self._band = QRubberBand(QRubberBand.Shape.Rectangle, self.viewport())
+        #: Where the user started to draw a frame, in the view.
+        self._band_from: QPoint | None = None
         self.setScene(QGraphicsScene(self))
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setBackgroundBrush(QBrush(Qt.BrushStyle.NoBrush))
@@ -554,18 +594,18 @@ class StageView(QGraphicsView):
         """The scene to print: always light, whatever the colours on the screen, and without the marks
         on chairs over an edge."""
         self._show_colors(_LIGHT)
-        self._show_warnings(False)
+        self._show_marks(False)
         for item in self._objects:
             item.handle.hide()
         try:
             yield self.scene()
         finally:
             self._show_colors(self._screen_colors())
-            self._show_warnings(True)
+            self._show_marks(True)
 
-    def _show_warnings(self, show: bool) -> None:
+    def _show_marks(self, show: bool) -> None:
         for item in (*self._chairs.values(), *self._objects):
-            item.show_warning = show
+            item.show_marks = show
             item.update()
 
     def retranslate(self) -> None:
@@ -583,6 +623,7 @@ class StageView(QGraphicsView):
         """Makes everything on the stage match the arrangement."""
         self._show_stage()
         self._show_chairs()
+        self._update_selection()
         self._fit()
 
     def _show_stage(self) -> None:
@@ -658,10 +699,153 @@ class StageView(QGraphicsView):
     def wheelEvent(self, event) -> None:
         event.ignore()  # the stage always fits; there is nothing to scroll
 
+    # --- Selecting several chairs and objects, and moving them together ---
+
+    @property
+    def selection(self) -> tuple[set[UUID], set[int]]:
+        """The ids of the selected chairs and the indexes of the selected objects."""
+        return set(self._selected_chairs), set(self._selected_objects)
+
+    def select(self, chairs: Iterable[UUID] = (), objects: Iterable[int] = ()) -> None:
+        self._selected_chairs, self._selected_objects = set(chairs), set(objects)
+        self._known_kinds = [o.kind for o in self._session.stage.objects]
+        self._mark_selected()
+        count = self._selected_count()
+        if count:
+            self.setFocus()
+        self._session.say_selected(count)
+
+    def _selected_count(self) -> int:
+        return len(self._selected_chairs) + len(self._selected_objects)
+
+    def _mark_selected(self) -> None:
+        for chair_id, chair in self._chairs.items():
+            chair.selected = chair_id in self._selected_chairs
+            chair.update()
+        for item in self._objects:
+            item.selected = item.index in self._selected_objects
+            item.update()
+
+    def _update_selection(self) -> None:
+        """After a change: forgets what is no longer there."""
+        self._stop_dragging()
+        left = self._selected_chairs & self._chairs.keys()
+        another = bool(self._selected_chairs) and not left
+        if another or self._known_kinds != [o.kind for o in self._session.stage.objects]:
+            self._selected_objects = set()
+        self._selected_chairs = left
+        self._mark_selected()
+
+    def _toggle(self, item: ChairItem | ObjectItem) -> None:
+        chairs, objects = self.selection
+        if isinstance(item, ChairItem):
+            chairs ^= {item.chair_id}
+        else:
+            objects ^= {item.index}
+        self.select(chairs, objects)
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() != Qt.MouseButton.LeftButton:
+            super().mousePressEvent(event)
+            return
+        position, modifiers = event.position().toPoint(), event.modifiers()
+        shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
+        control = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+        if isinstance(self.itemAt(position), RotateHandle):
+            super().mousePressEvent(event)
+            return
+        item = None if shift else self._chair_at(position) or self._object_at(position)
+        if item and control:
+            self._toggle(item)
+        elif item and item.selected:
+            self._grabbed_at = self.mapToScene(position)
+        elif item or (not shift and self._riser_at(position)):
+            self.select()
+            super().mousePressEvent(event)
+        else:
+            if not (control or shift):
+                self.select()
+            self._band_from = position
+
+    def mouseDoubleClickEvent(self, event) -> None:
+        # Two quick clicks are just that.
+        self.mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        position = event.position().toPoint()
+        if self._band_from is not None:
+            self._band.setGeometry(QRect(self._band_from, position).normalized())
+            self._band.show()
+        elif self._grabbed_at is not None:
+            dx, dy = self._dragged_to(position)
+            for chair in self._session.chairs:
+                if chair.id in self._selected_chairs:
+                    self._chairs[chair.id].setPos(chair.x + dx, chair.y + dy)
+            for index in self._selected_objects:
+                item = self._session.stage.objects[index]
+                self._objects[index].setPos(item.x + dx, item.y + dy)
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        position = event.position().toPoint()
+        if event.button() == Qt.MouseButton.LeftButton and self._band_from is not None:
+            area = self.mapToScene(QRect(self._band_from, position).normalized()).boundingRect()
+            moved = self._band.isVisible()
+            self._stop_dragging()
+            if moved:
+                self._select_within(area)
+        elif event.button() == Qt.MouseButton.LeftButton and self._grabbed_at is not None:
+            dx, dy = self._dragged_to(position)
+            self._stop_dragging()
+            self._session.move_together(*self.selection, dx, dy)
+        else:
+            super().mouseReleaseEvent(event)
+
+    def _dragged_to(self, position: QPoint) -> tuple[float, float]:
+        moved = self.mapToScene(position) - self._grabbed_at
+        return self._session.limit_move(*self.selection, moved.x(), moved.y())
+
+    def _stop_dragging(self) -> None:
+        self._grabbed_at = self._band_from = None
+        self._band.hide()
+
+    def _select_within(self, area: QRectF) -> None:
+        """Adds everything with its middle within the frame to the selection."""
+        chairs = {c.id for c in self._session.chairs if area.contains(c.x, c.y)}
+        objects = {i for i, o in enumerate(self._session.stage.objects) if area.contains(o.x, o.y)}
+        self.select(self._selected_chairs | chairs, self._selected_objects | objects)
+
+    def keyPressEvent(self, event) -> None:
+        key, chairs_and_objects = event.key(), self.selection
+        if event.matches(QKeySequence.StandardKey.SelectAll):
+            self.select((c.id for c in self._session.chairs), range(len(self._session.stage.objects)))
+        elif key == Qt.Key.Key_Escape and self._band_from is not None:
+            self._stop_dragging()
+        elif not self._selected_count():
+            super().keyPressEvent(event)
+        elif key == Qt.Key.Key_Escape:
+            if self._grabbed_at is not None:
+                # Everything back to where it was.
+                self.show_arrangement()
+            else:
+                self.select()
+        elif key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            self._session.remove_together(*chairs_and_objects)
+        elif key in _ARROWS:
+            step = 1 if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else KEY_STEP
+            x, y = _ARROWS[key]
+            self._session.move_together(*chairs_and_objects, x * step, y * step, in_steps=True)
+        else:
+            super().keyPressEvent(event)
+
     # --- The context menu of a chair, an object or a riser ---
 
     def contextMenuEvent(self, event) -> None:
-        if chair := self._chair_at(event.pos()):
+        under_mouse = self._chair_at(event.pos()) or self._object_at(event.pos())
+        if under_mouse and under_mouse.selected and self._selected_count() > 1:
+            menu = self.selection_menu()
+        elif chair := self._chair_at(event.pos()):
             menu = self.chair_menu(chair.chair_id)
         elif item := self._object_at(event.pos()):
             menu = self.object_menu(item.index)
@@ -671,6 +855,11 @@ class StageView(QGraphicsView):
             return
         menu.exec(event.globalPos())
         menu.deleteLater()
+
+    def selection_menu(self) -> QMenu:
+        menu = QMenu(self)
+        menu.addAction(tr(texts.SELECTION_REMOVE), lambda: self._session.remove_together(*self.selection))
+        return menu
 
     def object_menu(self, index: int) -> QMenu:
         item = self._session.stage.objects[index]

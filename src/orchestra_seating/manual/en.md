@@ -24,6 +24,7 @@ The **Tour** in the Help menu points out these steps in the window itself.
 
 - **Add:** choose an instrument at the bottom left, and a part such as 1, 2 or Solo if you like. Then choose **Add chair**. The new chair comes next to the chairs of the same instrument.
 - **Move:** drag a chair to another place.
+- **Several at once:** draw a frame around chairs and instruments, starting from an empty spot, or click them while holding Ctrl (on a Mac: Cmd). Drag one of them and the rest moves along. The arrow keys move the selection by 5 cm, or by 1 cm with Shift. Delete removes the selection and Esc clears it. To start the frame on a riser, hold Shift. Risers themselves do not move along.
 - **Empty or remove:** right-click a chair and choose **Empty chair** or **Remove chair**.
 
 **Align chairs** gives the chairs in each row equal spacing. The order and the outer chairs stay the same. A chair over the edge of the stage or a riser moves to a safe place, in its own row if possible.

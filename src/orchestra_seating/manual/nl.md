@@ -24,6 +24,7 @@ De **Rondleiding** in het menu Help wijst deze stappen aan in het venster zelf.
 
 - **Toevoegen:** kies linksonder een instrument en eventueel een partij, zoals 1, 2 of Solo. Kies dan **Stoel toevoegen**. De nieuwe stoel komt bij de stoelen van hetzelfde instrument.
 - **Verplaatsen:** sleep een stoel naar een andere plek.
+- **Meer tegelijk:** trek vanaf een lege plek een kader om stoelen en instrumenten, of klik ze aan met Ctrl ingedrukt (op een Mac: Cmd). Sleep er een en de rest gaat mee. Met de pijltjestoetsen schuif je de selectie 5 cm op, met Shift erbij 1 cm. Delete verwijdert de selectie en Esc heft haar op. Begint het kader op een podiumdeel, houd dan Shift ingedrukt. Podiumdelen zelf gaan niet mee.
 - **Leegmaken of verwijderen:** klik met rechts op een stoel en kies **Stoel leegmaken** of **Stoel verwijderen**.
 
 **Stoelen uitlijnen** zet de stoelen in elke rij op gelijke afstand. De volgorde en de buitenste stoelen blijven gelijk. Staat een stoel over de rand van het podium of een podiumdeel, dan schuift hij naar een veilige plek, zo veel mogelijk in zijn eigen rij.

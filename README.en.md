@@ -50,6 +50,8 @@ concert. The app is available in English, Dutch and German.
 - **Risers**: with **Add riser…** you make raised platforms, each with its own width, depth and height.
   Drag them to their place. Risers of the same height that stand against each other are one floor. A
   chair that stands over an edge gets a red edge.
+- **Move several at once**: draw a frame around chairs and instruments, or click them while holding
+  Ctrl (on a Mac: Cmd). Then drag one of them, or use the arrow keys; Delete removes them.
 - **Large instruments and obstacles**: **Add object** puts timpani, a drum kit, bass drum, tubular
   bells, marimba, vibraphone, xylophone, glockenspiel, stairs, a column or an obstacle with your own text on the
   stage. They are drawn to scale, and you can rotate them and change their size. Chairs go around them.

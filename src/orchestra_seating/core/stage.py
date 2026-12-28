@@ -185,6 +185,26 @@ class Stage:
             clamp(chair[1], self.back + _EDGE, self.front - _EDGE),
         )
 
+    def limit_move(
+        self, chairs: Iterable[Point], objects: Iterable[StageObject], dx: float, dy: float
+    ) -> tuple[float, float]:
+        """How far these can move together without one of them leaving the stage."""
+        areas = [(x - _EDGE, y - _EDGE, x + _EDGE, y + _EDGE) for x, y in chairs]
+        areas += [o.bounds for o in objects]
+        # What is over the edge already does not have to come back, but may not go further.
+        return (
+            clamp(
+                dx,
+                min(0.0, max((self.left - a[0] for a in areas), default=0.0)),
+                max(0.0, min((self.right - a[2] for a in areas), default=0.0)),
+            ),
+            clamp(
+                dy,
+                min(0.0, max((self.back - a[1] for a in areas), default=0.0)),
+                max(0.0, min((self.front - a[3] for a in areas), default=0.0)),
+            ),
+        )
+
     # --- Changing the stage --------------------------------------------------------------
 
     def resized(self, width: float, depth: float) -> "Stage":
