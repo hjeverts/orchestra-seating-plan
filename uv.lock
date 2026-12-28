@@ -52,7 +52,7 @@ wheels = [
 
 [[package]]
 name = "orchestra-seating-plan"
-version = "2.2.0"
+version = "2.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "pyqt6" },
