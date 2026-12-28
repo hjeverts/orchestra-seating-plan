@@ -56,6 +56,7 @@ er in het Nederlands, Engels en Duits.
   buisklokken, marimba, vibrafoon, xylofoon, klokkenspel, trap, kolom of een obstakel met eigen tekst op
   het podium.
   Ze zijn op schaal getekend, en je kunt ze draaien en van maat veranderen. Stoelen gaan eromheen.
+  Een standaardopstelling zet het gebruikelijke slagwerk er al bij, met de speler erachter.
 - **Ongedaan maken** (**Herstel** in de werkbalk, of Ctrl+Z) draait de laatste actie terug, tot maximaal 10 acties
   terug: musici toevoegen, wijzigen en verwijderen, stoelen toevoegen en verwijderen,
   iemand plaatsen, een stoel leegmaken

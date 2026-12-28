@@ -2,7 +2,7 @@
 
 ## From empty stage to seating plan
 
-1. Choose **Standard arrangement** and your type of orchestra. That puts all the chairs on the stage.
+1. Choose **Standard arrangement** and your type of orchestra. That puts all the chairs and the large percussion on the stage.
 2. Enter the musicians, each with their instrument.
 3. Drag the names onto chairs, or choose **Seat automatically**.
 4. Move, add or remove chairs until the arrangement suits your orchestra.
@@ -45,7 +45,7 @@ An arrangement from version 2.2 or earlier keeps the smaller distances it was ma
 
 With **Add object** you put something on the stage that takes up room, drawn to scale:
 
-- **Percussion:** timpani, drum kit, bass drum, tubular bells, marimba, vibraphone, xylophone and glockenspiel. The player has a chair of their own; put it behind the instrument.
+- **Percussion:** timpani, drum kit, bass drum, tubular bells, marimba, vibraphone, xylophone and glockenspiel. The player has a chair of their own; put it behind the instrument. A **Standard arrangement** already includes the usual percussion, as long as there is room. If you choose another one, the percussion is replaced, but it keeps the sizes you have set; obstacles stay.
 - **Obstacles:** stairs, a column, or another obstacle with your own text, such as a grand piano or a loudspeaker.
 
 Drag it to its place. Right-click it to rotate or remove it, or to add another one like it. With **Change…** you set the size and the rotation. The sizes are averages, so measure your own instrument. Timpani are drawn by their width: 235 cm gives four, 130 cm two. The chair of the player fits between them.

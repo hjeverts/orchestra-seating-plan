@@ -9,6 +9,7 @@ import pytest
 from orchestra_seating.core import standard_arrangements
 from orchestra_seating.core.alignment import align, chairs_without_room
 from orchestra_seating.core.objects import STANDARD_SIZES, ObjectKind, StageObject, timpani_layout
+from orchestra_seating.core.percussion import without_instruments
 from orchestra_seating.core.placement import find_place
 from orchestra_seating.core.stage import NEW_STAGE, Riser, Stage
 from orchestra_seating.core.standard_arrangements import OrchestraType
@@ -75,6 +76,7 @@ def test_an_object_over_the_edge_of_a_riser_does_not_fit():
 def test_a_new_instrument_goes_near_its_player(session):
     session.set_stage(1500, 1000, 80, 120)
     session.standard_arrangement(OrchestraType.CONCERT_BAND)
+    session.stage = without_instruments(session.stage)
     player = next(c for c in session.chairs if c.instrument_id == "timpani")
     session.add_object(ObjectKind.TIMPANI)
     [timpani] = session.stage.objects
@@ -91,6 +93,7 @@ def test_a_new_instrument_goes_near_its_player(session):
 
 
 def test_adding_an_object_can_be_undone_and_is_saved(session):
+    session.stage = NEW_STAGE
     session.add_object(ObjectKind.MARIMBA)
     session.edit_object(0, 200, 90, 405, "")
     assert session.stage.objects[0].rotation == 45
@@ -106,6 +109,7 @@ def test_adding_an_object_can_be_undone_and_is_saved(session):
 
 
 def test_a_chair_on_an_obstacle_gives_a_warning(session):
+    session.stage = NEW_STAGE
     session.add_object(ObjectKind.COLUMN)
     chair = session.chairs[0]
     session.move_object(0, chair.x, chair.y)

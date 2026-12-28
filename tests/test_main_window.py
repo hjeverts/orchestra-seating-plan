@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QMenuBar, QMessageB
 
 from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.objects import ObjectKind
+from orchestra_seating.core.stage import NEW_STAGE
 from orchestra_seating.core.standard_arrangements import OrchestraType
 from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
@@ -511,6 +512,7 @@ def test_the_grid_can_be_switched_off(qtbot, session):
 def test_every_object_can_be_added_from_the_menu_and_has_its_own_drawing(window, session, language):
     window.switch_language(language)
     session.chairs.clear()
+    session.stage = NEW_STAGE
     actions = [a for a in window.object_menu.actions() if not a.isSeparator()]
     assert len(actions) == len(ObjectKind)
     pictures = set()
@@ -529,6 +531,7 @@ def test_every_object_can_be_added_from_the_menu_and_has_its_own_drawing(window,
 
 def test_dragging_and_changing_an_object(window, session, monkeypatch):
     session.chairs.clear()
+    session.stage = NEW_STAGE
     session.add_object(ObjectKind.OTHER)
     [item] = session.stage.objects
     start = window.stage.mapFromScene(QPointF(item.x, item.y))

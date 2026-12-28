@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orchestra-seating-plan VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hjeverts/orchestra-seating-plan/issues\n"
-"POT-Creation-Date: 2026-12-28 12:42+0100\n"
+"POT-Creation-Date: 2026-12-28 13:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -821,6 +821,11 @@ msgstr ""
 #. {0} = e.g. “a brass band”
 #, python-brace-format
 msgid "Standard arrangement for {0} set out; all chairs are empty again."
+msgstr ""
+
+#. {0} = list of percussion instruments
+#, python-brace-format
+msgid "Standard arrangement set out, but there is no room on the stage for: {0}."
 msgstr ""
 
 msgid "Everyone has been seated."
