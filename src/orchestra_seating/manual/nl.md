@@ -1,0 +1,69 @@
+# Handleiding
+
+## Van leeg podium naar stoelenplan
+
+1. Kies **Standaardopstelling** en jouw soort orkest. Dan staan alle stoelen meteen op het podium.
+2. Voer de musici in, elk met een instrument.
+3. Sleep de namen naar een stoel, of kies **Automatisch indelen**.
+4. Verplaats, verwijder of voeg stoelen toe tot de opstelling bij je orkest past.
+5. Geef de opstelling een naam en kies **Opslaan**.
+6. Kies **Stoelenplan als PDF…** om het te printen of naar de musici te sturen.
+
+De **Rondleiding** in het menu Help wijst deze stappen aan in het venster zelf.
+
+## Musici
+
+- **Toevoegen:** typ linksboven een naam, kies het instrument en druk op Enter, of kies **Musicus toevoegen**.
+- **Plaatsen:** sleep een naam uit de lijst naar een stoel. Wie al een stoel heeft, staat lichter in de lijst.
+- **Wijzigen:** dubbelklik op een naam, of klik er met rechts op en kies **Wijzigen…**. Wie al een stoel heeft, houdt die.
+- **Verwijderen:** klik met rechts op een naam.
+
+**Automatisch indelen** geeft iedereen zonder stoel een vrije stoel van het eigen instrument. De hoogste partij gaat eerst (Solo, 1, 2, …), en binnen een partij de stoelen dicht bij de dirigent.
+
+## Stoelen
+
+- **Toevoegen:** kies linksonder een instrument en eventueel een partij, zoals 1, 2 of Solo. Kies dan **Stoel toevoegen**. De nieuwe stoel komt bij de stoelen van hetzelfde instrument.
+- **Verplaatsen:** sleep een stoel naar een andere plek.
+- **Leegmaken of verwijderen:** klik met rechts op een stoel en kies **Stoel leegmaken** of **Stoel verwijderen**.
+
+**Stoelen uitlijnen** zet de stoelen in elke rij op gelijke afstand. De volgorde en de buitenste stoelen blijven gelijk.
+
+## Instrumenten
+
+De app kent de instrumenten van vijf soorten orkest: symfonieorkest, harmonieorkest, fanfareorkest, brassband en bigband. Met **Instrumenten beheren…** voeg je eigen instrumenten toe, met een naam, afkorting, groep en kleur. Ze worden bewaard in elke opstelling die ze gebruikt.
+
+## Opslaan en openen
+
+- **Opslaan** bewaart de opstelling onder de naam die linksboven staat. Heeft een andere opstelling die naam al, dan vraagt de app wat je wilt en stelt een vrije naam voor.
+- **Openen…** toont de opstellingen die je hebt opgeslagen.
+- **Ongedaan maken** draait de laatste actie terug, tot 10 acties. Dat geldt ook voor het kiezen van een standaardopstelling en het openen van een andere opstelling.
+
+## Printen en delen
+
+- **Stoelenplan als PDF…** maakt één pagina met het podium. Die is altijd licht, ook als de app donker is.
+- **Ledenlijst als PDF…** maakt een genummerde lijst van de musici, op instrument, stem en naam.
+- **Exporteren…** bewaart de opstelling als bestand, voor iemand anders met deze app. Diegene opent het met **Importeren…**.
+
+## Taal, werkbalk en nieuwe versies
+
+- **Taal**, in het menu Beeld, verandert de taal meteen. De namen van de instrumenten veranderen mee.
+- **Tekst onder de iconen**, in het menu Beeld, toont of verbergt de woorden in de werkbalk.
+- **Updates…**, in het menu Help, bepaalt of de app één keer per dag kijkt of er een nieuwe versie is.
+
+## Sneltoetsen
+
+Gebruik op een Mac Cmd in plaats van Ctrl.
+
+| Sneltoets | Actie |
+|-----------|-------|
+| Ctrl+O | Een opstelling openen |
+| Ctrl+S | Opslaan |
+| Ctrl+Z | Ongedaan maken |
+| Ctrl+Q | Afsluiten |
+| F1 (Mac: Cmd+?) | Deze handleiding |
+
+## Je gegevens
+
+Alles blijft op je eigen computer. **Over Orchestra Seating Plan**, in het menu Help, toont de map met je gegevens en kan die openen. Kopieer die map af en toe als reservekopie.
+
+Gaat er iets mis, dan kun je [een probleem melden](https://github.com/hjeverts/orchestra-seating-plan/issues). Iedereen kan lezen wat je daar schrijft, dus laat de namen van je musici weg.

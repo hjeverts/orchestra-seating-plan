@@ -22,6 +22,8 @@ class Settings:
     skipped_version: str | None = None
     #: Whether the buttons in the toolbar have a word below the icon; None (never changed) means yes.
     toolbar_text: bool | None = None
+    #: Whether the user has answered the offer of the tour; None means not yet.
+    tour_offered: bool | None = None
 
     @classmethod
     def load(cls, path: Path) -> "Settings":
@@ -42,6 +44,7 @@ class Settings:
             last_update_check=value("lastUpdateCheck", str),
             skipped_version=value("skippedVersion", str),
             toolbar_text=value("toolbarText", bool),
+            tour_offered=value("tourOffered", bool),
         )
 
     def save(self, path: Path) -> None:
@@ -52,6 +55,7 @@ class Settings:
             "lastUpdateCheck": self.last_update_check,
             "skippedVersion": self.skipped_version,
             "toolbarText": self.toolbar_text,
+            "tourOffered": self.tour_offered,
         }
         try:
             path.parent.mkdir(parents=True, exist_ok=True)

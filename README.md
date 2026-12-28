@@ -92,6 +92,12 @@ is. Zo ja, dan verschijnt er een balk met **Downloaden…**, **Later** en **Deze
 app vervangt zichzelf niet: **Downloaden…** opent de pagina met de nieuwe versie. Met **Help → Updates…**
 zet je dit aan of uit, of controleer je het meteen.
 
+## Hulp
+
+De eerste keer biedt de app een korte rondleiding aan, die de onderdelen van het venster één voor één
+aanwijst. Later start je die met **Help → Rondleiding**. **Help → Handleiding** (F1) legt alles uit, ook
+zonder internet.
+
 ## Over de app
 
 **Help → Over Orchestra Seating Plan** toont de versie, de software die de app gebruikt met de

@@ -412,6 +412,111 @@ msgid "The language is now English."
 msgstr "Die Sprache ist jetzt Deutsch."
 
 #. In the Help menu
+msgid "Tour"
+msgstr "Rundgang"
+
+#. In the Help menu
+#. Title of the window with the manual
+msgid "Manual"
+msgstr "Handbuch"
+
+msgid "New here, or curious about the menus and icons? A short tour shows how the app works."
+msgstr ""
+"Neu hier oder neugierig auf die Menüs und Symbole? Ein kurzer Rundgang zeigt, wie die App "
+"funktioniert."
+
+#. Answer to “A short tour shows how the app works.”
+msgid "Show the tour"
+msgstr "Rundgang starten"
+
+#. Answer to “A short tour shows how the app works.”
+msgid "No, thanks"
+msgstr "Nein, danke"
+
+#. {0} = number of this step, {1} = how many steps there are
+#, python-brace-format
+msgid "Step {0} of {1}"
+msgstr "Schritt {0} von {1}"
+
+#. Button that ends the tour
+msgid "Stop"
+msgstr "Beenden"
+
+#. Button, to the previous step of the tour
+msgctxt "tour"
+msgid "Back"
+msgstr "Zurück"
+
+#. Button, to the next step of the tour
+msgctxt "tour"
+msgid "Next"
+msgstr "Weiter"
+
+#. Button at the last step of the tour
+msgctxt "tour"
+msgid "Done"
+msgstr "Fertig"
+
+msgid "Start with an orchestra"
+msgstr "Beginne mit einem Orchester"
+
+#. {0} and {1} = the names of the buttons Standard and Open
+#, python-brace-format
+msgid ""
+"Choose your type of orchestra with “{0}”. You get all the chairs at once, as a starting point. An"
+" arrangement you saved before opens with “{1}”."
+msgstr ""
+"Wähle deine Art von Orchester mit „{0}“. Du bekommst alle Stühle auf einmal, als Ausgangspunkt. "
+"Eine früher gespeicherte Aufstellung öffnest du mit „{1}“."
+
+msgid "Enter the musicians"
+msgstr "Gib die Musiker ein"
+
+msgid ""
+"Type a name, choose the instrument and press Enter. Everyone comes in the list below. Double-"
+"click a name to change it."
+msgstr ""
+"Gib einen Namen ein, wähle das Instrument und drücke die Eingabetaste. Alle kommen in die Liste "
+"darunter. Doppelklicke auf einen Namen, um ihn zu ändern."
+
+msgid "Give everyone a chair"
+msgstr "Gib allen einen Stuhl"
+
+#. {0} = the name of the button Seat
+#, python-brace-format
+msgid ""
+"Drag a name from the list onto a chair. Or let the app do it: “{0}” puts everyone on a free chair"
+" for their instrument."
+msgstr ""
+"Ziehe einen Namen aus der Liste auf einen Stuhl. Oder überlass es der App: „{0}“ setzt alle auf "
+"einen freien Stuhl für ihr Instrument."
+
+msgid "Make the arrangement your own"
+msgstr "Passe die Aufstellung an"
+
+#. {0} and {1} = the names of the buttons Align and Undo
+#, python-brace-format
+msgid ""
+"Add chairs here and drag them to their place on the stage. Right-click a chair to empty or remove"
+" it. “{0}” makes the rows neat again, and “{1}” takes back a mistake."
+msgstr ""
+"Füge hier Stühle hinzu und ziehe sie auf der Bühne an ihren Platz. Klicke mit rechts auf einen "
+"Stuhl, um ihn zu leeren oder zu entfernen. „{0}“ macht die Reihen wieder ordentlich, und mit "
+"„{1}“ nimmst du einen Fehler zurück."
+
+msgid "Save, print and share"
+msgstr "Speichern, drucken und weitergeben"
+
+#. {0}, {1} and {2} = the names of the buttons Save, PDF and Export
+#, python-brace-format
+msgid ""
+"Give the arrangement a name and choose “{0}”. “{1}” makes a seating plan to print, and “{2}” a "
+"file for someone else with this app. More is in the manual, in the Help menu."
+msgstr ""
+"Gib der Aufstellung einen Namen und wähle „{0}“. „{1}“ erstellt einen Sitzplan zum Drucken und "
+"„{2}“ eine Datei für andere mit dieser App. Mehr steht im Handbuch, im Menü Hilfe."
+
+#. In the Help menu
 #. Title of the window about the app
 msgid "About Orchestra Seating Plan"
 msgstr "Über Orchestra Seating Plan"

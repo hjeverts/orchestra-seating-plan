@@ -7,7 +7,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 
 from PyQt6.QtCore import PYQT_VERSION_STR, QSysInfo, Qt, QUrl, qVersion
-from PyQt6.QtGui import QColor, QDesktopServices, QFont, QGuiApplication, QTextCharFormat, QTextCursor, QTextDocument
+from PyQt6.QtGui import QDesktopServices, QFont, QGuiApplication
 from PyQt6.QtWidgets import (
     QDialog,
     QFormLayout,
@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 from .. import __version__, texts
 from ..i18n import tr
 from . import style
+from .widgets import link_color, show_markdown
 
 APP_NAME = "Orchestra Seating Plan"
 WEBSITE = "https://github.com/hjeverts/orchestra-seating-plan"
@@ -45,33 +46,10 @@ def versions() -> list[tuple[str, str]]:
     ]
 
 
-def _color_links(document: QTextDocument, color: str) -> None:
-    """Qt gives links in Markdown the dark blue of a light theme, also on a dark background."""
-    links = QTextCharFormat()
-    links.setForeground(QColor(color))
-    found = []
-    block = document.begin()
-    while block.isValid():
-        fragments = block.begin()
-        while not fragments.atEnd():
-            fragment = fragments.fragment()
-            if fragment.charFormat().isAnchor():
-                found.append((fragment.position(), fragment.position() + fragment.length()))
-            fragments += 1
-        block = block.next()
-    cursor = QTextCursor(document)
-    for start, end in found:
-        cursor.setPosition(start)
-        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
-        cursor.mergeCharFormat(links)
-
-
 class AboutDialog(QDialog):
     def __init__(self, parent: QWidget | None, data_folder: Path) -> None:
         super().__init__(parent)
         self._data_folder = data_folder
-        dark = self.palette().base().color().lightness() < 128
-        self._link_color = "#8AB4F8" if dark else "#0B57D0"
         self.setWindowTitle(tr(texts.ABOUT_TITLE))
         self.resize(640, 520)
 
@@ -94,9 +72,10 @@ class AboutDialog(QDialog):
         picture.setPixmap(style.icon().pixmap(96, 96))
         name = QLabel(APP_NAME)
         name.setFont(style.font(22, QFont.Weight.DemiBold))
+        color = link_color(self.palette())
         links = QLabel(
-            f'<a style="color: {self._link_color}" href="{WEBSITE}">{tr(texts.ABOUT_WEBSITE)}</a> · '
-            f'<a style="color: {self._link_color}" href="{WEBSITE}/issues">{tr(texts.ABOUT_REPORT)}</a>'
+            f'<a style="color: {color}" href="{WEBSITE}">{tr(texts.ABOUT_WEBSITE)}</a> · '
+            f'<a style="color: {color}" href="{WEBSITE}/issues">{tr(texts.ABOUT_REPORT)}</a>'
         )
         links.setOpenExternalLinks(True)
 
@@ -179,9 +158,7 @@ class AboutDialog(QDialog):
         if text is None:
             QDesktopServices.openUrl(QUrl(f"{WEBSITE}/blob/main/{name}"))
         elif name.endswith(".md"):
-            self.licence.setMarkdown(text)
-            _color_links(self.licence.document(), self._link_color)
-            self.licence.moveCursor(QTextCursor.MoveOperation.Start)
+            show_markdown(self.licence, text)
         else:
             self.licence.setPlainText(text)
         self.back.setEnabled(name != OVERVIEW and text is not None)

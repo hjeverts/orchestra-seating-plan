@@ -73,6 +73,8 @@ def run(folder: Path | None = None) -> int:
     session = Session(store)
     updates = Updates(settings, save_settings)
     window = MainWindow(session, choose_language, updates, settings, save_settings)
+    if not settings.tour_offered:
+        window.offer_tour()
     window.show()
     # Data of version 1.2 and earlier is converted first, once the window is there.
     QTimer.singleShot(0, lambda: session.load(store.migrate))

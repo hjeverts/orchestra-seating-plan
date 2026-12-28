@@ -6,7 +6,17 @@ import sys
 from html import escape
 
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt
-from PyQt6.QtGui import QKeySequence, QPainter, QPen
+from PyQt6.QtGui import (
+    QColor,
+    QKeySequence,
+    QPainter,
+    QPalette,
+    QPen,
+    QTextBlockFormat,
+    QTextCharFormat,
+    QTextCursor,
+    QTextDocument,
+)
 from PyQt6.QtWidgets import (
     QFrame,
     QLabel,
@@ -17,6 +27,7 @@ from PyQt6.QtWidgets import (
     QStyle,
     QStyleOptionToolButton,
     QStylePainter,
+    QTextBrowser,
     QToolButton,
     QWidget,
 )
@@ -36,6 +47,53 @@ def line(shape: QFrame.Shape) -> QFrame:
     frame.setFrameShape(shape)
     frame.setFrameShadow(QFrame.Shadow.Sunken)
     return frame
+
+
+def link_color(palette: QPalette) -> str:
+    """A colour for links that is readable on the background."""
+    return "#8AB4F8" if palette.base().color().lightness() < 128 else "#0B57D0"
+
+
+def show_markdown(browser: QTextBrowser, text: str) -> None:
+    browser.setMarkdown(text)
+    _color_links(browser.document(), link_color(browser.palette()))
+    _space_paragraphs(browser.document())
+    browser.moveCursor(QTextCursor.MoveOperation.Start)
+
+
+def _color_links(document: QTextDocument, color: str) -> None:
+    """Qt gives links in Markdown the dark blue of a light theme, also on a dark background."""
+    links = QTextCharFormat()
+    links.setForeground(QColor(color))
+    found = []
+    block = document.begin()
+    while block.isValid():
+        fragments = block.begin()
+        while not fragments.atEnd():
+            fragment = fragments.fragment()
+            if fragment.charFormat().isAnchor():
+                found.append((fragment.position(), fragment.position() + fragment.length()))
+            fragments += 1
+        block = block.next()
+    cursor = QTextCursor(document)
+    for start, end in found:
+        cursor.setPosition(start)
+        cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        cursor.mergeCharFormat(links)
+
+
+def _space_paragraphs(document: QTextDocument) -> None:
+    """Qt puts no space between the paragraphs of Markdown."""
+    cursor = QTextCursor(document)
+    block = document.begin()
+    while block.isValid():
+        cursor.setPosition(block.position())
+        if not cursor.currentTable():
+            space = QTextBlockFormat()
+            space.setTopMargin(16 if block.blockFormat().headingLevel() else 4)
+            space.setBottomMargin(4)
+            cursor.mergeBlockFormat(space)
+        block = block.next()
 
 
 class LineEdit(QLineEdit):
