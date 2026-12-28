@@ -441,7 +441,8 @@ class MainWindow(QWidget):
         name = self._session.name.strip()
         path = self._ask_path(texts.EXPORT_PDF_TITLE, texts.FILE_PDF_TYPE, name, "pdf")
         if path:
-            content = pdf.seating_plan(self.stage.scene(), name, self._session.summary())
+            with self.stage.on_paper() as scene:
+                content = pdf.seating_plan(scene, name, self._session.summary())
             self._session.save_pdf(path, content, texts.EXPORT_PDF_DONE)
 
     def _save_member_list(self) -> None:

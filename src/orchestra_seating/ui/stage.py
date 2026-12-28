@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The stage with the chairs. Chairs can be dragged, and musicians can be dropped on them."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import NamedTuple
 from uuid import UUID
 
-from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt
 from PyQt6.QtGui import QBrush, QColor, QFont, QFontMetricsF, QPainter, QPen, QTextLayout, QTextOption
 from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView, QMenu
 
@@ -24,6 +27,17 @@ _CIRCLE = QRectF(-_RADIUS, -_RADIUS, CHAIR_DIAMETER, CHAIR_DIAMETER)
 
 #: Room for text on a chair, left and right of its centre.
 TEXT_WIDTH = CHAIR_DIAMETER - 8
+
+
+class _Colors(NamedTuple):
+    floor: str
+    conductor: str
+    conductor_text: str
+    audience: str
+
+
+_LIGHT = _Colors("#F4EFE6", "#3A3A3A", "white", "#8A8070")
+_DARK = _Colors("#2B2824", "#D8D2C8", "black", "#A89E8E")
 
 
 def label_font() -> QFont:
@@ -149,20 +163,44 @@ class StageView(QGraphicsView):
         self.setAcceptDrops(True)
         self.setMinimumSize(300, 175)
 
-        self.scene().addRect(self.scene().sceneRect(), QPen(Qt.PenStyle.NoPen), QColor("#F4EFE6")).setZValue(-2)
+        self._floor = self.scene().addRect(self.scene().sceneRect(), QPen(Qt.PenStyle.NoPen))
+        self._floor.setZValue(-2)
         x, y = CONDUCTOR
-        circle = self.scene().addEllipse(_CIRCLE.translated(x, y), QPen(Qt.PenStyle.NoPen), QColor("#3A3A3A"))
-        circle.setZValue(-1)
+        self._conductor_circle = self.scene().addEllipse(_CIRCLE.translated(x, y), QPen(Qt.PenStyle.NoPen))
+        self._conductor_circle.setZValue(-1)
         self._conductor = self.scene().addSimpleText("", conductor_font())
-        self._conductor.setBrush(QColor("white"))
         self._audience = self.scene().addSimpleText("", style.font(12))
-        self._audience.setBrush(QColor("#8A8070"))
         for item in (self._conductor, self._audience):
             item.setZValue(-1)
 
+        self._show_colors(self._screen_colors())
         self.retranslate()
         session.changed.connect(self.show_chairs)
         self.show_chairs()
+
+    def _screen_colors(self) -> _Colors:
+        """Dark if the windows of the system are dark."""
+        return _DARK if self.palette().window().color().lightness() < 128 else _LIGHT
+
+    def _show_colors(self, colors: _Colors) -> None:
+        self._floor.setBrush(QColor(colors.floor))
+        self._conductor_circle.setBrush(QColor(colors.conductor))
+        self._conductor.setBrush(QColor(colors.conductor_text))
+        self._audience.setBrush(QColor(colors.audience))
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange:
+            self._show_colors(self._screen_colors())
+
+    @contextmanager
+    def on_paper(self) -> Iterator[QGraphicsScene]:
+        """The scene to print: always light, whatever the colours on the screen."""
+        self._show_colors(_LIGHT)
+        try:
+            yield self.scene()
+        finally:
+            self._show_colors(self._screen_colors())
 
     def retranslate(self) -> None:
         self._conductor.setText(tr(texts.STAGE_CONDUCTOR))

@@ -12,7 +12,7 @@ from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.standard_arrangements import OrchestraType
 from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
-from orchestra_seating.ui import stage, widgets
+from orchestra_seating.ui import pdf, stage, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
@@ -309,6 +309,24 @@ def test_texts_on_the_stage_fit(window, session, language, orchestra):
     labels = {session.chair_label(chair) for chair in session.chairs}
     assert [label for label in labels if metrics.horizontalAdvance(label) > TEXT_WIDTH] == []
     assert window.stage._conductor.boundingRect().width() <= 58
+
+
+def test_dark_stage_with_a_dark_theme_but_a_light_pdf(window, session, tmp_path, monkeypatch):
+    def floor():
+        return window.stage._floor.brush().color().name()
+
+    window.setPalette(QPalette(QColor("#eeeeee")))
+    assert floor() == "#f4efe6"
+    window.setPalette(QPalette(QColor("#303030")))
+    assert floor() == "#2b2824"
+
+    printed = []
+    original = pdf.seating_plan
+    monkeypatch.setattr(pdf, "seating_plan", lambda *args: printed.append(floor()) or original(*args))
+    monkeypatch.setattr(window, "_ask_path", lambda *args: tmp_path / "plan.pdf")
+    window.pdf_action.trigger()
+    assert (printed, floor()) == (["#f4efe6"], "#2b2824")
+    assert (tmp_path / "plan.pdf").exists()
 
 
 def test_long_names_are_shortened(session):

@@ -72,7 +72,7 @@ def _today() -> str:
 
 
 def seating_plan(scene: QGraphicsScene, title: str, caption: str) -> bytes:
-    """The stage as shown on screen, on an A4 page (landscape)."""
+    """The stage (see ``StageView.on_paper``), on an A4 page (landscape)."""
     margin, title_size, footer_size = 36, 20, 10
     black = QColor("black")
     pdf = _Pdf(title, QPageLayout.Orientation.Landscape)
