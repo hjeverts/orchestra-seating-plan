@@ -8,7 +8,7 @@ import pytest
 
 from orchestra_seating.core import standard_arrangements
 from orchestra_seating.core.alignment import align
-from orchestra_seating.core.geometry import CHAIR_DIAMETER, STAGE_HEIGHT, STAGE_WIDTH, distance
+from orchestra_seating.core.geometry import CHAIR_DIAMETER, CONDUCTOR, STAGE_HEIGHT, STAGE_WIDTH, distance, radius
 from orchestra_seating.core.instruments import STANDARD_INSTRUMENTS, is_standard
 from orchestra_seating.core.placement import find_place
 from orchestra_seating.core.standard_arrangements import OrchestraType
@@ -61,6 +61,23 @@ def test_new_chair_next_to_its_section_fits(orchestra):
         place = find_place(positions(chairs), neighbours)
         assert len(place.chairs) == len(chairs)
         assert_valid([*place.chairs, place.new_chair])
+
+
+@pytest.mark.parametrize("orchestra", [o for o in OrchestraType if o is not OrchestraType.BIG_BAND])
+@pytest.mark.parametrize("side", [min, max], ids=["left", "right"])
+def test_aligning_keeps_the_order_with_a_chair_lower_than_the_conductor(orchestra, side):
+    chairs = positions(standard_arrangements.create(orchestra))
+    # The outer chair of the front row, dragged to just below the height of the conductor.
+    front = min(radius(p) for p in chairs) + 5
+    row = [i for i, p in enumerate(chairs) if radius(p) < front]
+    outer = side(row, key=lambda i: chairs[i][0])
+    chairs[outer] = (chairs[outer][0], CONDUCTOR[1] + 5)
+
+    aligned = align(chairs)
+    assert_valid(aligned)
+    from_left = sorted(row, key=lambda i: chairs[i][0])
+    assert sorted(row, key=lambda i: aligned[i][0]) == from_left
+    assert all(distance(chairs[i], aligned[i]) < CHAIR_DIAMETER for i in row)
 
 
 def test_nothing_to_align():

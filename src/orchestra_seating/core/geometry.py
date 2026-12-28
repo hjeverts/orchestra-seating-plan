@@ -28,8 +28,13 @@ def radius(p: Point) -> float:
 
 
 def angle(p: Point) -> float:
-    """Angle from the conductor in radians: 0 = right, π/2 = straight ahead, π = left."""
-    return math.atan2(CONDUCTOR[1] - p[1], p[0] - CONDUCTOR[0])
+    """Angle from the conductor in radians: 0 = right, π/2 = straight ahead, π = left.
+
+    Chairs beside the conductor can stand a little lower. On the right that gives an angle just
+    below 0 and on the left just above π, so the order along a row stays from right to left.
+    """
+    result = math.atan2(CONDUCTOR[1] - p[1], p[0] - CONDUCTOR[0])
+    return result + 2 * math.pi if result < -math.pi / 2 else result
 
 
 def on_arc(arc_radius: float, arc_angle: float) -> Point:
