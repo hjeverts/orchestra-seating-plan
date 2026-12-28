@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Recipe for PyInstaller; see packaging/build.py.
 
+import re
+import shutil
+import subprocess
 import sys
+import sysconfig
 from importlib.metadata import version
 from pathlib import Path
 
@@ -15,12 +19,42 @@ VERSION = version("orchestra-seating-plan")
 ICON = str(Path(SPECPATH).parent / "src/orchestra_seating/assets/icon.png")
 languages = [language.code for language in i18n.languages()]
 
+
+def python_licence():
+    """The licence of the Python that goes into the program."""
+    folders = (sysconfig.get_path("stdlib"), sys.base_prefix)
+    files = [Path(folder, name) for folder in folders for name in ("LICENSE.txt", "LICENSE")]
+    found = next((file for file in files if file.is_file()), None)
+    if not found:
+        raise SystemExit("The licence of Python was not found.")
+    return [("licenses/Python.txt", str(found), "DATA")]
+
+
+def system_licences(binaries):
+    """The licences of the libraries taken from the system; only Debian and Ubuntu can tell these.
+
+    The releases are built on Ubuntu. LICENSES/ has the licences of everything else.
+    """
+    if not shutil.which("dpkg-query"):
+        return []
+    patterns = sorted({f"*/{Path(b[0]).name}" for b in binaries})
+    # Fails if a library is not from a package, such as those of Qt; the others are still listed.
+    owners = subprocess.run(["dpkg-query", "--search", *patterns], capture_output=True, text=True).stdout
+    packages = sorted(set(re.findall(r"^([a-z0-9][a-z0-9.+-]+)(?::\w+)?: /", owners, re.MULTILINE)))
+    texts = {f"system/{package}.txt": Path("/usr/share/doc", package, "copyright") for package in packages}
+    for file in list(texts.values()):
+        # These refer to the full text of well-known licences elsewhere on the system.
+        for name in re.findall(r"/usr/share/common-licenses/([\w.-]*\w)", file.read_text("utf-8", "replace")):
+            texts[f"common/{name}.txt"] = Path("/usr/share/common-licenses", name)
+    return [(f"licenses/{name}", str(file), "DATA") for name, file in texts.items() if file.is_file()]
+
+
 a = Analysis(
     ["start.py"],
     # The metadata holds the version, and the licences of the app and the software in it.
     datas=collect_data_files("orchestra_seating") + copy_metadata("orchestra-seating-plan"),
     hookspath=["hooks"],
-    # The app does not use the network; without these OpenSSL can stay out.
+    # Qt does the only thing the app needs the network for, so Python can do without these.
     excludes=["ssl", "_ssl", "_hashlib", "socketserver", "tkinter", "sqlite3"],
 )
 
@@ -39,6 +73,7 @@ if sys.platform == "linux":
     from_system += ("ssl", "crypto")
     from_system = tuple(f"lib{name}.so" for name in from_system)
     a.binaries = [b for b in a.binaries if not Path(b[0]).name.startswith(from_system)]
+a.datas += python_licence() + system_licences(a.binaries)
 
 pyz = PYZ(a.pure)
 if sys.platform == "darwin":
