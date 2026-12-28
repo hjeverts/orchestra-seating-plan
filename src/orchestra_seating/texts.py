@@ -41,8 +41,17 @@ MENU_STANDARD_ARRANGEMENT = T("Standard arrangement")
 MENU_AUTO_SEAT = T("Seat automatically")
 MENU_ALIGN_CHAIRS = T("Align chairs")
 # Translators: Tooltip
-MENU_ALIGN_CHAIRS_TIP = T("Space the chairs in each row evenly, without changing their order")
+MENU_ALIGN_CHAIRS_TIP = T("Space the chairs in each row evenly, within the edges of the stage and the risers")
 MENU_MANAGE_INSTRUMENTS = T("Manage instruments…")
+MENU_STAGE = T("Stage and distances…")
+# Translators: Tooltip
+MENU_STAGE_TIP = T("Set the size of the stage and the distances between the chairs")
+# Translators: A riser is a raised platform on the stage, for a row of players to sit higher
+MENU_ADD_RISER = T("Add riser…")
+# Translators: Tooltip
+MENU_ADD_RISER_TIP = T("Add a raised platform to the stage")
+# Translators: Switches the grid of 1 by 1 metre on the stage on or off
+MENU_GRID = T("Grid (1 metre)")
 # Translators: Switches the words below the icons in the toolbar on or off
 MENU_TOOLBAR_TEXT = T("Text below the icons")
 MENU_LANGUAGE = T("Language")
@@ -62,6 +71,10 @@ TOOLBAR_AUTO_SEAT = TC("toolbar", "Seat")
 # Translators: Below an icon in the toolbar, short for “Align chairs”
 TOOLBAR_ALIGN_CHAIRS = TC("toolbar", "Align")
 TOOLBAR_MANAGE_INSTRUMENTS = TC("toolbar", "Instruments")
+# Translators: Below an icon in the toolbar, short for “Stage and distances”
+TOOLBAR_STAGE = TC("toolbar", "Stage")
+# Translators: Below an icon in the toolbar, short for “Add riser”
+TOOLBAR_ADD_RISER = TC("toolbar", "Riser")
 TOOLBAR_IMPORT = TC("toolbar", "Import")
 TOOLBAR_EXPORT = TC("toolbar", "Export")
 TOOLBAR_PDF = TC("toolbar", "PDF")
@@ -100,6 +113,8 @@ CHAIR_CLEAR = T("Empty chair")
 CHAIR_REMOVE = T("Remove chair")
 # Translators: Tooltip of an empty chair; {0} = instrument (and part)
 CHAIR_TOOL_TIP_EMPTY = T("{0} – empty")
+# Translators: Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+CHAIR_TOOL_TIP_UNSAFE = T("{0} (over an edge)")
 
 # --- The stage ---
 
@@ -107,6 +122,36 @@ CHAIR_TOOL_TIP_EMPTY = T("{0} – empty")
 STAGE_CONDUCTOR = T("Conductor")
 # Translators: Below the stage
 STAGE_AUDIENCE = T("▼ audience ▼")
+# Translators: Tooltip of a riser; {0} = width and {1} = depth in metres, {2} = height in centimetres
+RISER_TOOL_TIP = T("Riser of {0} × {1} m, {2} cm high")
+# Translators: Context menu of a riser
+RISER_EDIT = T("Change…")
+# Translators: Context menu of a riser: adds another one with the same size and height
+RISER_DUPLICATE = T("Add another one like this")
+# Translators: Context menu of a riser
+RISER_REMOVE = T("Remove riser")
+
+# --- The size of the stage and the risers ---
+
+# Translators: Window title
+STAGE_TITLE = T("Stage and distances")
+STAGE_HELP = T(
+    "The stage grows or shrinks at the sides and the back. The distances are from the middle of one chair to the "
+    "middle of the next; the one between rows includes the music stands. The chairs stay where they are until you "
+    "choose “Align chairs”."
+)
+# Translators: Label: the distance between two chairs in a row
+CHAIR_SPACING = T("Between chairs")
+# Translators: Label: the distance between one row of chairs and the next
+ROW_SPACING = T("Between rows")
+# Translators: Window title
+RISER_TITLE = T("Riser")
+RISER_HELP = T("Drag a riser to its place on the stage. Right-click it to change or remove it.")
+SIZE_WIDTH = T("Width")
+# Translators: From the front of the stage (the audience) to the back
+SIZE_DEPTH = T("Depth")
+SIZE_HEIGHT = T("Height")
+COMMON_ADD = T("Add")
 
 # --- Used in several places ---
 
@@ -377,6 +422,31 @@ AUTO_SEAT_DONE = T("Everyone has been seated.")
 AUTO_SEAT_NO_CHAIR = T("No free chair for their own instrument for: {0}.")
 # Translators: Refers to the Undo button
 ALIGN_CHAIRS_DONE = T("Chairs aligned. Not happy with it? Use Undo.")
+STAGE_DONE = T("The stage has been changed.")
+RISER_ADDED = T("Riser added; drag it to the right place.")
+RISER_EDITED = T("Riser changed.")
+RISER_MOVED = T("Riser moved.")
+RISER_REMOVED = T("Riser removed.")
+# Translators: {0} = number of chairs. “Align chairs” is the name of the menu item
+CHAIRS_UNSAFE = TN(
+    "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place.",
+    "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place.",
+)
+# Translators: {0} = number of chairs
+CHAIRS_NO_ROOM = TN(
+    "Note: there is no room on the stage for 1 chair.",
+    "Note: there is no room on the stage for {0} chairs.",
+)
+# Translators: {0} = number of chairs. “Align chairs” is the name of the menu item
+CHAIRS_CRAMPED = TN(
+    "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart.",
+    "Note: {0} chairs have less room than you chose. “Align chairs” puts the chairs further apart.",
+)
+# Translators: Message after aligning the chairs; {0} = number of chairs
+CHAIRS_STILL_CRAMPED = TN(
+    "Note: 1 chair has less room than you chose. Make the stage larger or the distances smaller.",
+    "Note: {0} chairs have less room than you chose. Make the stage larger or the distances smaller.",
+)
 SAVE_DONE = T("Arrangement “{0}” saved.")
 # Translators: {0} = error message
 SAVE_FAILED = T("Saving failed: {0}")
@@ -431,6 +501,16 @@ ACTION_STANDARD_ARRANGEMENT = T("standard arrangement")
 ACTION_AUTO_SEAT = T("seat automatically")
 # Translators: Action that can be undone
 ACTION_ALIGN_CHAIRS = T("align chairs")
+# Translators: Action that can be undone
+ACTION_STAGE = T("change the stage")
+# Translators: Action that can be undone
+ACTION_ADD_RISER = T("add riser")
+# Translators: Action that can be undone
+ACTION_EDIT_RISER = T("change riser")
+# Translators: Action that can be undone
+ACTION_MOVE_RISER = T("move riser")
+# Translators: Action that can be undone
+ACTION_REMOVE_RISER = T("remove riser")
 # Translators: Action that can be undone; {0} = arrangement
 ACTION_OPEN = T("open “{0}”")
 # Translators: Action that can be undone; {0} = arrangement

@@ -38,6 +38,7 @@ from .manual import ManualWindow
 from .musician_list import MusicianList
 from .open_arrangement import OpenArrangementDialog
 from .stage import StageView
+from .stage_dialogs import RiserDialog, StageDialog
 from .tour import Step, Tour, TourBar
 from .updates import UpdateBar, UpdatesDialog
 from .widgets import ElidedLabel, FlowLayout, LineEdit, ToolButton, line, plain_tooltip
@@ -73,6 +74,9 @@ class MainWindow(QWidget):
         self.resize(1400, 850)
 
         self.stage = StageView(session)
+        self.stage.riser_edit_requested.connect(self._edit_riser)
+        #: The size of the last new riser: often the next one is the same.
+        self._riser_size = (200.0, 100.0, 20.0)
         stage_area = QVBoxLayout()
         stage_area.setContentsMargins(12, 12, 12, 12)
         stage_area.addWidget(self.stage)
@@ -188,6 +192,13 @@ class MainWindow(QWidget):
             texts.MENU_MANAGE_INSTRUMENTS, self._manage_instruments, "instruments"
         )
 
+        self.stage_action = self._action(texts.MENU_STAGE, self._change_stage, "stage", texts.MENU_STAGE_TIP)
+        self.add_riser_action = self._action(texts.MENU_ADD_RISER, self._add_riser, "riser", texts.MENU_ADD_RISER_TIP)
+
+        self.grid_action = self._action(texts.MENU_GRID, self._switch_grid)
+        self.grid_action.setCheckable(True)
+        self.grid_action.setChecked(self._settings.grid is not False)
+        self.stage.show_grid(self.grid_action.isChecked())
         self.toolbar_text_action = self._action(texts.MENU_TOOLBAR_TEXT, self._switch_toolbar_text)
         self.toolbar_text_action.setCheckable(True)
         self.toolbar_text_action.setChecked(self._settings.toolbar_text is not False)
@@ -231,9 +242,11 @@ class MainWindow(QWidget):
             self.standard_menu.addAction(self._action(texts.ORCHESTRA_TYPES[orchestra], create))
         arrangement.addActions([self.auto_seat_action, self.align_action])
         arrangement.addSeparator()
+        arrangement.addActions([self.stage_action, self.add_riser_action])
+        arrangement.addSeparator()
         arrangement.addAction(self.instruments_action)
 
-        view = self._menu(bar, texts.MENU_VIEW, self.toolbar_text_action)
+        view = self._menu(bar, texts.MENU_VIEW, self.grid_action, self.toolbar_text_action)
         languages = self._menu(view, texts.MENU_LANGUAGE)
         group = QActionGroup(self)
         self.language_actions: dict[str, QAction] = {}
@@ -276,6 +289,10 @@ class MainWindow(QWidget):
                 (self.instruments_action, texts.TOOLBAR_MANAGE_INSTRUMENTS),
             ),
             (
+                (self.stage_action, texts.TOOLBAR_STAGE),
+                (self.add_riser_action, texts.TOOLBAR_ADD_RISER),
+            ),
+            (
                 (self.import_action, texts.TOOLBAR_IMPORT),
                 (self.export_action, texts.TOOLBAR_EXPORT),
                 (self.pdf_action, texts.TOOLBAR_PDF),
@@ -304,6 +321,11 @@ class MainWindow(QWidget):
         self._settings.toolbar_text = self.toolbar_text_action.isChecked()
         self._save_settings()
         self._show_toolbar_text()
+
+    def _switch_grid(self) -> None:
+        self._settings.grid = self.grid_action.isChecked()
+        self._save_settings()
+        self.stage.show_grid(self._settings.grid)
 
     def _show_toolbar_text(self) -> None:
         with_text = self.toolbar_text_action.isChecked()
@@ -453,6 +475,26 @@ class MainWindow(QWidget):
         dialog = EditMusicianDialog(self, musician, self._session.catalog)
         if dialog.exec():
             self._session.edit_musician(musician_id, dialog.name.text(), dialog.instrument.currentData())
+        dialog.deleteLater()
+
+    def _change_stage(self) -> None:
+        dialog = StageDialog(self, self._session.stage)
+        if dialog.exec():
+            self._session.set_stage(*dialog.values())
+        dialog.deleteLater()
+
+    def _add_riser(self) -> None:
+        dialog = RiserDialog(self, self._session.stage, *self._riser_size, new=True)
+        if dialog.exec():
+            self._riser_size = dialog.size_in_cm()
+            self._session.add_riser(*self._riser_size)
+        dialog.deleteLater()
+
+    def _edit_riser(self, index: int) -> None:
+        riser = self._session.stage.risers[index]
+        dialog = RiserDialog(self, self._session.stage, riser.width, riser.depth, riser.height)
+        if dialog.exec():
+            self._session.edit_riser(index, *dialog.size_in_cm())
         dialog.deleteLater()
 
     def _manage_instruments(self) -> None:

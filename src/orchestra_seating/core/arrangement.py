@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
 from .instruments import Instrument
+from .stage import Stage
 
 
 @dataclass
@@ -37,3 +38,5 @@ class Arrangement:
     #: Custom (non-standard) instruments used in this arrangement. This keeps an arrangement
     #: usable on another computer that does not know those instruments yet.
     custom_instruments: list[Instrument] = field(default_factory=list)
+    #: The stage in the hall: its size and the risers.
+    stage: Stage = field(default_factory=Stage)

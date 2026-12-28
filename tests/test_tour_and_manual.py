@@ -126,7 +126,7 @@ def test_a_chapter_comes_at_the_top(window, qapp):
     qapp.processEvents()
     manual.chapters.setCurrentRow(3)
     title = manual.text.cursorRect(manual.text.textCursor())
-    assert manual.text.textCursor().block().text() == "Instruments"
+    assert manual.text.textCursor().block().text() == "Stage and risers"
     assert 0 <= title.top() < 40
 
 

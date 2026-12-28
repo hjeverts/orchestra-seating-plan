@@ -6,6 +6,7 @@ import pytest
 
 from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.instruments import STANDARD_INSTRUMENTS, InstrumentGroup
+from orchestra_seating.core.stage import Riser, Stage
 from orchestra_seating.storage import seating_file
 from orchestra_seating.storage.seating_file import FileKind, NewerFormatError, SeatingFileError
 
@@ -68,18 +69,19 @@ def test_every_fixture_file_reads_with_its_own_version(fixtures, version):
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        (HARMONIE, "format2/arrangements/Harmonie Zoë.json"),
-        ("format1/opstellingen/Alle instrumenten.json", "format2/arrangements/Alle instrumenten.json"),
-        ("format1/instrumenten.json", "format2/instruments.json"),
+        (HARMONIE, "format3/arrangements/Harmonie Zoë.json"),
+        ("format1/opstellingen/Alle instrumenten.json", "format3/arrangements/Alle instrumenten.json"),
+        ("format1/instrumenten.json", "format3/instruments.json"),
+        ("format2/arrangements/Harmonie Zoë.json", "format3/arrangements/Harmonie Zoë.json"),
+        ("format2/instruments.json", "format3/instruments.json"),
     ],
 )
-def test_format1_converts_to_exactly_the_format2_files(fixtures, old, new):
+def test_older_formats_convert_to_exactly_the_current_files(fixtures, old, new):
     assert seating_file.write(seating_file.read(text(fixtures / old)).data) == text(fixtures / new)
 
 
 def test_files_of_the_current_version_are_written_unchanged(fixtures):
-    """The format 2 files were written by the .NET app; this app writes them byte for byte the same."""
-    for file in (fixtures / "format2").rglob("*.json"):
+    for file in (fixtures / "format3").rglob("*.json"):
         assert seating_file.write(seating_file.read(text(file)).data) == text(file)
 
 
@@ -91,6 +93,11 @@ def test_positions_keep_their_decimals():
     assert (chair.x, chair.y) == (413.0, 607.25)
 
 
+def test_reads_the_stage_and_risers(fixtures):
+    arrangement = seating_file.read_arrangement(text(fixtures / "format3/arrangements/Podium.json"))
+    assert arrangement.stage == Stage(1000, 850, (Riser(200, -150, 800, 200, 40), Riser(200, 50, 400, 100, 20)), 80, 110)
+
+
 def test_empty_fields_get_their_default():
     """The .NET app kept a null here, and could then stop working on it."""
     content = '{ "formatVersion": 2, "name": null, "chairs": null }'
@@ -99,7 +106,7 @@ def test_empty_fields_get_their_default():
 
 def test_newer_format_is_refused_as_too_new():
     with pytest.raises(NewerFormatError):
-        seating_file.read('{ "formatVersion": 3, "name": "x" }')
+        seating_file.read('{ "formatVersion": 4, "name": "x" }')
 
 
 @pytest.mark.parametrize(
@@ -122,6 +129,11 @@ def test_newer_format_is_refused_as_too_new():
         '{ "formatVersion": 2, "chairs": [ { "x": 1e999 } ] }',
         '{ "formatVersion": 2, "chairs": [ { "id": "no-id" } ] }',
         '{ "formatVersion": 2, "chairs": [ { "id": "" } ] }',
+        '{ "formatVersion": 3, "stage": [] }',
+        '{ "formatVersion": 3, "stage": { "width": 0 } }',
+        '{ "formatVersion": 3, "stage": { "depth": 1e9 } }',
+        '{ "formatVersion": 3, "stage": { "risers": [ {} ] } }',
+        '{ "formatVersion": 3, "stage": { "risers": [ { "width": 200, "depth": 100, "height": -20 } ] } }',
         '{ "formatVersion": 2, "instruments": [ { "group": "kazoos" } ] }',
     ],
 )

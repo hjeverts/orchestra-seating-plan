@@ -26,7 +26,20 @@ The **Tour** in the Help menu points out these steps in the window itself.
 - **Move:** drag a chair to another place.
 - **Empty or remove:** right-click a chair and choose **Empty chair** or **Remove chair**.
 
-**Align chairs** gives the chairs in each row equal spacing. The order and the outer chairs stay the same.
+**Align chairs** gives the chairs in each row equal spacing. The order and the outer chairs stay the same. A chair over the edge of the stage or a riser moves to a safe place, in its own row if possible.
+
+## Stage and risers
+
+- **Stage and distances…** sets the width and depth of the stage. The conductor is always at the front in the middle; the stage grows or shrinks at the sides and the back.
+- There you also set the distances, from the middle of one chair to the middle of the next: 80 cm in a row and 120 cm between rows to start with, which leaves room for a music stand. **Align chairs**, a new chair and the standard arrangements use them. If the stage is small, choose smaller distances.
+- **Grid (1 metre)**, in the View menu, shows or hides the lines on the stage. The numbers are metres: at the bottom from the middle, on the left from the front. With a tape measure you find the place of every chair. The grid is in the PDF too.
+- **Add riser…** puts a raised platform on the stage, with a width, depth and height. Drag it to its place. Right-click it to change or remove it, or to add another one like it.
+
+Risers of the same height that stand against each other are one floor: a chair can stand on the seam. Where risers overlap, the highest one counts.
+
+A chair with a red edge is not fully on the stage, or stands over the edge of a riser. **Align chairs** solves that. Only the chair itself (60 by 60 cm) has to fit on the riser: the music stand can be lower, in front of it.
+
+An arrangement from version 2.2 or earlier keeps the smaller distances it was made with, 66 and 80 cm, until you change them.
 
 ## Instruments
 

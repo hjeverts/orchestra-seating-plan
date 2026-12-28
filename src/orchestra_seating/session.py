@@ -10,6 +10,7 @@ import re
 from collections import deque
 from collections.abc import Callable, Sequence
 from copy import deepcopy
+from dataclasses import replace
 from functools import cmp_to_key
 from pathlib import Path
 from typing import NamedTuple
@@ -20,11 +21,12 @@ from PyQt6.QtCore import QCollator, QLocale, QObject, Qt, pyqtSignal
 from . import texts
 from .catalog import InstrumentCatalog
 from .core import standard_arrangements
-from .core.alignment import align
+from .core.alignment import align, chairs_without_room, cramped_chairs
 from .core.arrangement import Arrangement, Chair, Musician
 from .core.geometry import CONDUCTOR, distance
 from .core.instruments import CUSTOM_ID_PREFIX, Instrument, InstrumentGroup
 from .core.placement import find_place
+from .core.stage import NEW_STAGE, Riser, Stage
 from .core.standard_arrangements import OrchestraType
 from .i18n import Text, current_language, tr
 from .storage import seating_file
@@ -55,7 +57,7 @@ class _Remembered(NamedTuple):
 
 
 class Session(QObject):
-    #: The name, musicians, chairs or undo history changed.
+    #: The name, musicians, chairs, stage or undo history changed.
     changed = pyqtSignal()
     #: The list of saved arrangements, or the chosen one in it, changed.
     saved_changed = pyqtSignal()
@@ -72,7 +74,9 @@ class Session(QObject):
         self.catalog = InstrumentCatalog()
         self.name = self._default_name
         self.musicians: list[Musician] = []
-        self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA)
+        self.stage = NEW_STAGE
+        self.chairs = standard_arrangements.create(OrchestraType.SYMPHONY_ORCHESTRA, self.stage)
+        self._place_safely()
         self.saved: list[str] = []
         self.selected_saved: str | None = None
         #: The name under which this arrangement was opened or saved last.
@@ -133,7 +137,12 @@ class Session(QObject):
     def chair_tooltip(self, chair: Chair) -> str:
         description = self._describe_chair(chair.instrument_id, chair.part)
         musician = self.musician(chair.musician_id)
-        return f"{musician.name} – {description}" if musician else tr(texts.CHAIR_TOOL_TIP_EMPTY, description)
+        text = f"{musician.name} – {description}" if musician else tr(texts.CHAIR_TOOL_TIP_EMPTY, description)
+        return text if self.is_safe(chair) else tr(texts.CHAIR_TOOL_TIP_UNSAFE, text)
+
+    def is_safe(self, chair: Chair) -> bool:
+        """Whether the chair is fully on the stage, and not over the edge of a riser."""
+        return self.stage.fits((chair.x, chair.y))
 
     def summary(self) -> str:
         occupied = sum(c.musician_id is not None for c in self.chairs)
@@ -269,7 +278,7 @@ class Session(QObject):
         """
         part = part.strip()
         neighbours, next_to = self._choose_neighbours(instrument_id, part)
-        place = find_place([(c.x, c.y) for c in self.chairs], neighbours)
+        place = find_place(self._positions(), neighbours, self.stage)
 
         self._remember(texts.ACTION_ADD_CHAIR)
         self._place_chairs(place.chairs)
@@ -314,6 +323,8 @@ class Session(QObject):
             self._remember(texts.ACTION_MOVE_CHAIR)
             chair.x, chair.y = x, y
             self.changed.emit()
+            if not self.is_safe(chair):
+                self._say_unsafe_chairs()
 
     def clear_chair(self, chair_id: UUID) -> None:
         chair = self.chair(chair_id)
@@ -330,20 +341,91 @@ class Session(QObject):
 
     def standard_arrangement(self, orchestra: OrchestraType) -> None:
         self._remember(texts.ACTION_STANDARD_ARRANGEMENT)
-        self.chairs = standard_arrangements.create(orchestra)
+        # The stage and the distances stay as they are; the arrangement adapts to them.
+        self.chairs = standard_arrangements.create(orchestra, self.stage)
+        self._place_safely()
         self.changed.emit()
-        self._say(texts.STANDARD_ARRANGEMENT_DONE, tr(texts.ORCHESTRA_TYPES_IN_SENTENCE[orchestra]))
+        if not self._say_no_room():
+            self._say(texts.STANDARD_ARRANGEMENT_DONE, tr(texts.ORCHESTRA_TYPES_IN_SENTENCE[orchestra]))
 
     def align_chairs(self) -> None:
-        """Puts rows on one arc (or straight line) with equal spacing, in the same order."""
+        """Puts rows on one arc (or straight line) with equal spacing, in the same order, and moves
+        chairs away from the edges of the stage and the risers."""
         self._remember(texts.ACTION_ALIGN_CHAIRS)
-        self._place_chairs(align([(c.x, c.y) for c in self.chairs]))
+        self._place_chairs(align(self._positions(), self.stage))
         self.changed.emit()
-        self._say(texts.ALIGN_CHAIRS_DONE)
+        if not self._say_no_room():
+            self._say(texts.ALIGN_CHAIRS_DONE)
+
+    def _place_safely(self) -> None:
+        """Aligns the chairs, but only if one of them stands over an edge."""
+        if not all(self.is_safe(c) for c in self.chairs):
+            self._place_chairs(align(self._positions(), self.stage))
+
+    def _positions(self) -> list[tuple[float, float]]:
+        return [(c.x, c.y) for c in self.chairs]
 
     def _place_chairs(self, positions: Sequence[tuple[float, float]]) -> None:
         for chair, (x, y) in zip(self.chairs, positions, strict=True):
             chair.x, chair.y = x, y
+
+    # --- The stage ---------------------------------------------------------------------
+
+    def set_stage(self, width: float, depth: float, chair_spacing: float, row_spacing: float) -> None:
+        """Changes the size and the distances (in cm); the chairs stay where they are."""
+        stage = replace(self.stage.resized(width, depth), chair_spacing=chair_spacing, row_spacing=row_spacing)
+        self._change_stage(stage, texts.ACTION_STAGE, texts.STAGE_DONE)
+
+    def add_riser(self, width: float, depth: float, height: float) -> None:
+        """Adds a riser at the back of the stage, next to the ones that are there."""
+        x, y = self.stage.place_for_riser(width, depth)
+        stage = self.stage.with_riser(Riser(x, y, width, depth, height))
+        self._change_stage(stage, texts.ACTION_ADD_RISER, texts.RISER_ADDED)
+
+    def edit_riser(self, index: int, width: float, depth: float, height: float) -> None:
+        """Changes the size of a riser; its left back corner stays in place if possible."""
+        riser = replace(self.stage.risers[index], width=width, depth=depth, height=height)
+        self._change_stage(self.stage.with_riser(riser, index), texts.ACTION_EDIT_RISER, texts.RISER_EDITED)
+
+    def move_riser(self, index: int, x: float, y: float) -> None:
+        """Moves a riser; the chairs stay where they are."""
+        riser = replace(self.stage.risers[index], x=x, y=y)
+        self._change_stage(self.stage.with_riser(riser, index), texts.ACTION_MOVE_RISER, texts.RISER_MOVED)
+
+    def remove_riser(self, index: int) -> None:
+        self._change_stage(self.stage.without_riser(index), texts.ACTION_REMOVE_RISER, texts.RISER_REMOVED)
+
+    def _change_stage(self, stage: Stage, action: Text, done: Text) -> None:
+        if stage == self.stage:
+            return
+        self._remember(action)
+        self.stage = stage
+        self.changed.emit()
+        if self._say_unsafe_chairs():
+            return
+        cramped = cramped_chairs(self._positions(), stage)
+        if cramped:
+            self._say(texts.CHAIRS_CRAMPED, cramped, count=cramped)
+        else:
+            self._say(done)
+
+    def _say_unsafe_chairs(self) -> bool:
+        """Warns about chairs over an edge, and how to solve that; False if there are none."""
+        count = sum(not self.is_safe(c) for c in self.chairs)
+        if count:
+            self._say(texts.CHAIRS_UNSAFE, count, count=count)
+        return count > 0
+
+    def _say_no_room(self) -> bool:
+        """After aligning: warns about chairs with no or little room; False if there are none."""
+        for count, message in (
+            (chairs_without_room(self._positions(), self.stage), texts.CHAIRS_NO_ROOM),
+            (cramped_chairs(self._positions(), self.stage), texts.CHAIRS_STILL_CRAMPED),
+        ):
+            if count:
+                self._say(message, count, count=count)
+                return True
+        return False
 
     # --- Instruments -------------------------------------------------------------------
 
@@ -489,6 +571,7 @@ class Session(QObject):
             self.musicians,
             self.chairs,
             self._used_instruments(),
+            self.stage,
         )
 
     def _used_instruments(self) -> list[Instrument]:
@@ -507,8 +590,10 @@ class Session(QObject):
             self._store.save_custom_instruments(self.catalog.custom)
 
     def _show(self, arrangement: Arrangement) -> None:
-        """Replaces everything on screen (name, musicians and chairs)."""
+        """Replaces everything on screen (name, musicians, chairs and stage)."""
         self.name = arrangement.name
+        # Risers outside the stage are possible in a file edited by hand.
+        self.stage = arrangement.stage.resized(arrangement.stage.width, arrangement.stage.depth)
         self.musicians = _with_unique_ids(arrangement.musicians)
         self.chairs = _with_unique_ids(arrangement.chairs)
         known = {m.id for m in self.musicians}
@@ -547,7 +632,7 @@ class Session(QObject):
 
     def _snapshot(self) -> Arrangement:
         # With the custom instruments, because one can be removed before the user chooses "Undo".
-        return deepcopy(Arrangement(self.name, self.musicians, self.chairs, self._used_instruments()))
+        return deepcopy(Arrangement(self.name, self.musicians, self.chairs, self._used_instruments(), self.stage))
 
     def _say(self, message: Text, *args: object, count: int | None = None) -> None:
         self.message = tr(message, *args, count=count)

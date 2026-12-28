@@ -1,12 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Hans Everts
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The stage and the calculations on it. Rows of chairs are arcs around the conductor."""
+"""Calculations with positions on the stage. Rows of chairs are arcs around the conductor.
+
+One unit is one centimetre.
+"""
 
 import math
 from collections.abc import Iterable
 
 type Point = tuple[float, float]
 
+#: The size of the stage until the user chooses another one (see the stage module).
 STAGE_WIDTH = 1200.0
 STAGE_HEIGHT = 700.0
 

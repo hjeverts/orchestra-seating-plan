@@ -16,6 +16,7 @@ from orchestra_seating.ui import pdf, stage, style, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
+from orchestra_seating.ui.stage_dialogs import RiserDialog, StageDialog
 from orchestra_seating.ui.widgets import ElidedLabel
 
 LANGUAGES = ["en", "nl", "de"]
@@ -84,7 +85,7 @@ def test_a_chair_stays_on_the_stage_and_a_click_does_nothing(window, session):
     QTest.mouseClick(window.stage.viewport(), LEFT, pos=position(window, chair))
     assert not session.can_undo
     drag(window, position(window, chair), QPoint(-500, -500))
-    assert (chair.x, chair.y) == (30, 30)
+    assert (chair.x, chair.y) == (-70, -170), "in the corner of a stage of 14 by 9 metres"
 
 
 def drop(window, row, target):
@@ -238,7 +239,7 @@ def test_every_toolbar_button_is_in_a_menu_with_an_icon_and_a_full_name(window):
                 yield from items(action.menu())
 
     in_menus = list(items(window.findChild(QMenuBar)))
-    assert len(window.tool_buttons) == 11
+    assert len(window.tool_buttons) == 13
     for button in window.tool_buttons:
         action = button.defaultAction()
         assert action in in_menus
@@ -405,3 +406,101 @@ def test_long_names_are_shortened(session):
 
 def test_suggested_file_name():
     assert suggested_file_name(" Kerst 12/25: finale ", ".json") == "Kerst 12-25- finale.json"
+
+
+def test_dragging_a_riser(window, session):
+    session.chairs.clear()
+    session.add_riser(200, 100, 20)
+    start = window.stage.mapFromScene(QPointF(600, -150))
+    # To a place 1.03 m to the right and 4.98 m to the front: the riser goes in steps of 10 cm.
+    drag(window, start, window.stage.mapFromScene(QPointF(703, 348)))
+    [riser] = session.stage.risers
+    assert (riser.x, riser.y) == (600, 300)
+    assert session.undo_tooltip() == "Undo: move riser (Ctrl+Z)"
+    assert window.stage.riser_item(0).toolTip() == "Riser of 2.0 × 1.0 m, 20 cm high"
+
+    drag(window, window.stage.mapFromScene(QPointF(700, 350)), QPoint(5000, 5000))
+    assert (session.stage.risers[0].x, session.stage.risers[0].y) == (1100, 600), "it stays on the stage"
+    session.undo()
+    assert window.stage.riser_item(0).pos() == QPointF(600, 300)
+
+
+def test_a_chair_on_a_riser_can_still_be_dragged(window, session):
+    session.add_riser(1200, 700, 20)
+    chair = session.chairs[0]
+    x = chair.x
+    drag(window, position(window, chair), position(window, chair) + QPoint(20, 0))
+    assert chair.x > x and session.stage.risers[0].x == 0
+
+
+def test_the_menu_of_a_riser(window, session, monkeypatch):
+    session.add_riser(200, 100, 20)
+    change, duplicate, remove = window.stage.riser_menu(0).actions()
+
+    def fill_in(dialog):
+        dialog.riser_width.setValue(3.5)
+        dialog.riser_height.setValue(60)
+        dialog.save_button.click()
+        return dialog.result()
+
+    monkeypatch.setattr(RiserDialog, "exec", fill_in)
+    change.trigger()
+    assert [(r.width, r.depth, r.height) for r in session.stage.risers] == [(350, 100, 60)]
+    window.stage.riser_menu(0).actions()[1].trigger()
+    first, second = session.stage.risers
+    assert (second.width, second.height) == (350, 60) and second.right == first.x
+    window.stage.riser_menu(0).actions()[2].trigger()
+    assert session.stage.risers == (second,)
+    # The next new riser starts with the size of the last one that was added with the window.
+    window.add_riser_action.trigger()
+    assert window._riser_size == (350, 100, 60)
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_changing_the_size_of_the_stage(window, session, monkeypatch, language):
+    window.switch_language(language)
+
+    def fill_in(dialog):
+        assert dialog.stage_width.text() == ("14.0 m" if language == "en" else "14,0 m")
+        dialog.stage_width.setValue(9)
+        dialog.stage_depth.setValue(8.3)
+        dialog.row_spacing.setValue(110)
+        dialog.save_button.click()
+        return dialog.result()
+
+    monkeypatch.setattr(StageDialog, "exec", fill_in)
+    window.stage_action.trigger()
+    stage_now = session.stage
+    assert (stage_now.width, stage_now.depth, stage_now.chair_spacing, stage_now.row_spacing) == (900, 830, 80, 110)
+    # Everything is in the picture, also the chairs that are now next to the stage.
+    assert all(window.stage.sceneRect().contains(QPointF(c.x, c.y)) for c in session.chairs)
+    assert window.stage._floor.rect().getRect() == (150, -130, 900, 830)
+
+
+def test_chairs_over_an_edge_are_marked_but_not_in_the_pdf(window, session):
+    chair = session.chairs[0]
+    chair.x, chair.y = 100, 300
+    session.add_riser(100, 100, 20)
+    session.move_riser(0, 100, 300)
+
+    def edge():
+        picture = window.stage.grab().toImage()
+        point = window.stage.mapFromScene(QPointF(chair.x - 28, chair.y))
+        return picture.pixelColor(point)
+
+    assert edge().red() > 180 and edge().green() < 90
+    with window.stage.on_paper():
+        assert edge().green() > 90
+    assert edge().green() < 90
+
+
+def test_the_grid_can_be_switched_off(qtbot, session):
+    settings, saved = Settings(), []
+    window = MainWindow(session, settings=settings, save_settings=lambda: saved.append(settings.grid))
+    qtbot.addWidget(window)
+    assert window.stage._grid.isVisible() and window.grid_action.isChecked()
+    window.grid_action.trigger()
+    assert saved == [False] and not window.stage._grid.isVisible()
+    again = MainWindow(session, settings=settings)
+    qtbot.addWidget(again)
+    assert not again.grid_action.isChecked() and not again.stage._grid.isVisible()

@@ -59,7 +59,7 @@ def test_converts_a_format1_data_folder_after_making_a_backup(old_data):
     # The store finds everything in the new layout.
     assert store.names() == ["Alle instrumenten", "Harmonie Zoë"]
     assert len(store.load("Harmonie Zoë").musicians) == 3
-    assert '"formatVersion": 2' in (old_data / "arrangements/Harmonie Zoë.json").read_text("utf-8")
+    assert '"formatVersion": 3' in (old_data / "arrangements/Harmonie Zoë.json").read_text("utf-8")
     assert [i.id for i in store.custom_instruments()] == ["custom-0a1b2c3d4e5f", "custom-ffeeddccbbaa"]
 
 

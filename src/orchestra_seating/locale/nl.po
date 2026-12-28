@@ -91,11 +91,32 @@ msgid "Align chairs"
 msgstr "Stoelen uitlijnen"
 
 #. Tooltip
-msgid "Space the chairs in each row evenly, without changing their order"
-msgstr "Zet de stoelen per rij netjes op gelijke afstand, zonder de volgorde te veranderen"
+msgid "Space the chairs in each row evenly, within the edges of the stage and the risers"
+msgstr ""
+"De stoelen in elke rij op gelijke afstand zetten, binnen de randen van het podium en de "
+"podiumdelen"
 
 msgid "Manage instruments…"
 msgstr "Instrumenten beheren…"
+
+msgid "Stage and distances…"
+msgstr "Podium en afstanden…"
+
+#. Tooltip
+msgid "Set the size of the stage and the distances between the chairs"
+msgstr "De grootte van het podium en de afstanden tussen de stoelen instellen"
+
+#. A riser is a raised platform on the stage, for a row of players to sit higher
+msgid "Add riser…"
+msgstr "Podiumdeel toevoegen…"
+
+#. Tooltip
+msgid "Add a raised platform to the stage"
+msgstr "Een verhoging op het podium zetten"
+
+#. Switches the grid of 1 by 1 metre on the stage on or off
+msgid "Grid (1 metre)"
+msgstr "Raster (1 meter)"
 
 #. Switches the words below the icons in the toolbar on or off
 msgid "Text below the icons"
@@ -139,6 +160,16 @@ msgstr "Uitlijnen"
 msgctxt "toolbar"
 msgid "Instruments"
 msgstr "Instrumenten"
+
+#. Below an icon in the toolbar, short for “Stage and distances”
+msgctxt "toolbar"
+msgid "Stage"
+msgstr "Podium"
+
+#. Below an icon in the toolbar, short for “Add riser”
+msgctxt "toolbar"
+msgid "Riser"
+msgstr "Podiumdeel"
 
 msgctxt "toolbar"
 msgid "Import"
@@ -211,6 +242,11 @@ msgstr "Stoel verwijderen"
 msgid "{0} – empty"
 msgstr "{0} – leeg"
 
+#. Tooltip of a chair that is not fully on the stage or a riser; {0} = what the tooltip says otherwise
+#, python-brace-format
+msgid "{0} (over an edge)"
+msgstr "{0} (over een rand)"
+
 #. Fits in a small circle; keep it short
 msgid "Conductor"
 msgstr "Dirigent"
@@ -218,6 +254,66 @@ msgstr "Dirigent"
 #. Below the stage
 msgid "▼ audience ▼"
 msgstr "▼ publiek ▼"
+
+#. Tooltip of a riser; {0} = width and {1} = depth in metres, {2} = height in centimetres
+#, python-brace-format
+msgid "Riser of {0} × {1} m, {2} cm high"
+msgstr "Podiumdeel van {0} × {1} m, {2} cm hoog"
+
+#. Context menu of a riser
+msgid "Change…"
+msgstr "Wijzigen…"
+
+#. Context menu of a riser: adds another one with the same size and height
+msgid "Add another one like this"
+msgstr "Nog zo een toevoegen"
+
+#. Context menu of a riser
+msgid "Remove riser"
+msgstr "Podiumdeel verwijderen"
+
+#. Window title
+msgid "Stage and distances"
+msgstr "Podium en afstanden"
+
+msgid ""
+"The stage grows or shrinks at the sides and the back. The distances are from the middle of one "
+"chair to the middle of the next; the one between rows includes the music stands. The chairs stay "
+"where they are until you choose “Align chairs”."
+msgstr ""
+"Het podium wordt groter of kleiner aan de zijkanten en de achterkant. De afstanden zijn van het "
+"midden van de ene stoel tot het midden van de volgende; in die tussen de rijen is de lessenaar "
+"meegerekend. De stoelen blijven staan tot je “Stoelen uitlijnen” kiest."
+
+#. Label: the distance between two chairs in a row
+msgid "Between chairs"
+msgstr "Tussen stoelen"
+
+#. Label: the distance between one row of chairs and the next
+msgid "Between rows"
+msgstr "Tussen rijen"
+
+#. Window title
+msgid "Riser"
+msgstr "Podiumdeel"
+
+msgid "Drag a riser to its place on the stage. Right-click it to change or remove it."
+msgstr ""
+"Sleep een podiumdeel naar zijn plek op het podium. Klik er met rechts op om het te wijzigen of te"
+" verwijderen."
+
+msgid "Width"
+msgstr "Breedte"
+
+#. From the front of the stage (the audience) to the back
+msgid "Depth"
+msgstr "Diepte"
+
+msgid "Height"
+msgstr "Hoogte"
+
+msgid "Add"
+msgstr "Toevoegen"
 
 msgid "Cancel"
 msgstr "Annuleren"
@@ -734,6 +830,57 @@ msgstr "Geen vrije stoel voor het eigen instrument van: {0}."
 msgid "Chairs aligned. Not happy with it? Use Undo."
 msgstr "Stoelen uitgelijnd. Niet tevreden? Gebruik Ongedaan maken."
 
+msgid "The stage has been changed."
+msgstr "Het podium is gewijzigd."
+
+msgid "Riser added; drag it to the right place."
+msgstr "Podiumdeel toegevoegd; sleep het naar de juiste plek."
+
+msgid "Riser changed."
+msgstr "Podiumdeel gewijzigd."
+
+msgid "Riser moved."
+msgstr "Podiumdeel verplaatst."
+
+msgid "Riser removed."
+msgstr "Podiumdeel verwijderd."
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair stands over an edge. “Align chairs” puts it in a safe place."
+msgid_plural "Note: {0} chairs stand over an edge. “Align chairs” puts them in a safe place."
+msgstr[0] "Let op: 1 stoel staat over een rand. “Stoelen uitlijnen” zet hem op een veilige plek."
+msgstr[1] "Let op: {0} stoelen staan over een rand. “Stoelen uitlijnen” zet ze op een veilige plek."
+
+#. {0} = number of chairs
+#, python-brace-format
+msgid "Note: there is no room on the stage for 1 chair."
+msgid_plural "Note: there is no room on the stage for {0} chairs."
+msgstr[0] "Let op: er is op het podium geen plaats voor 1 stoel."
+msgstr[1] "Let op: er is op het podium geen plaats voor {0} stoelen."
+
+#. {0} = number of chairs. “Align chairs” is the name of the menu item
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. “Align chairs” puts the chairs further apart."
+msgid_plural "Note: {0} chairs have less room than you chose. “Align chairs” puts the chairs further apart."
+msgstr[0] ""
+"Let op: 1 stoel heeft minder ruimte dan je hebt gekozen. “Stoelen uitlijnen” zet de stoelen "
+"verder uit elkaar."
+msgstr[1] ""
+"Let op: {0} stoelen hebben minder ruimte dan je hebt gekozen. “Stoelen uitlijnen” zet de stoelen "
+"verder uit elkaar."
+
+#. Message after aligning the chairs; {0} = number of chairs
+#, python-brace-format
+msgid "Note: 1 chair has less room than you chose. Make the stage larger or the distances smaller."
+msgid_plural "Note: {0} chairs have less room than you chose. Make the stage larger or the distances smaller."
+msgstr[0] ""
+"Let op: 1 stoel heeft minder ruimte dan je hebt gekozen. Maak het podium groter of de afstanden "
+"kleiner."
+msgstr[1] ""
+"Let op: {0} stoelen hebben minder ruimte dan je hebt gekozen. Maak het podium groter of de "
+"afstanden kleiner."
+
 #, python-brace-format
 msgid "Arrangement “{0}” saved."
 msgstr "Opstelling \"{0}\" opgeslagen."
@@ -852,6 +999,26 @@ msgstr "automatisch indelen"
 #. Action that can be undone
 msgid "align chairs"
 msgstr "stoelen uitlijnen"
+
+#. Action that can be undone
+msgid "change the stage"
+msgstr "podium wijzigen"
+
+#. Action that can be undone
+msgid "add riser"
+msgstr "podiumdeel toevoegen"
+
+#. Action that can be undone
+msgid "change riser"
+msgstr "podiumdeel wijzigen"
+
+#. Action that can be undone
+msgid "move riser"
+msgstr "podiumdeel verplaatsen"
+
+#. Action that can be undone
+msgid "remove riser"
+msgstr "podiumdeel verwijderen"
 
 #. Action that can be undone; {0} = arrangement
 #, python-brace-format
