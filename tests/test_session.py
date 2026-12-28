@@ -3,6 +3,7 @@
 """What the app does with musicians and chairs, without a window."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -276,6 +277,33 @@ def test_import_without_a_name_uses_the_file_name(session, tmp_path):
     file = tmp_path / "Kerst.json"
     file.write_text(json.dumps({"formatVersion": 2, "chairs": [{"instrumentId": "violin"}]}))
     assert session.read_import(file).name == "Kerst"
+
+
+def test_export_with_half_a_character_in_a_name(session, tmp_path):
+    """JSON can hold half of an emoji (a lone surrogate), which cannot be written as UTF-8."""
+    file = tmp_path / "import.json"
+    file.write_text('{"formatVersion": 2, "name": "Odd", "musicians": [{"name": "Anna \\ud83d"}]}', encoding="utf-8")
+    session.import_arrangement(session.read_import(file))
+    session.export(tmp_path / "export.json")
+    assert session.message == "Arrangement exported to “export.json”."
+    assert [m.name for m in session.read_import(tmp_path / "export.json").musicians] == ["Anna ?"]
+
+
+def test_failed_export_leaves_the_existing_file_alone(session, tmp_path, monkeypatch):
+    file = tmp_path / "export.json"
+    session.export(file)
+    before = file.read_bytes()
+
+    def disk_full(path, data):
+        with path.open("wb") as stream:
+            stream.write(data[:10])
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(Path, "write_bytes", disk_full)
+    session.name = "Changed"
+    session.export(file)
+    assert session.message == "Exporting failed: No space left on device"
+    assert file.read_bytes() == before
 
 
 def test_free_name(session):

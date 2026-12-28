@@ -391,7 +391,7 @@ class Session(QObject):
     def export(self, path: Path) -> None:
         """Writes the arrangement to a file of the user's choice."""
         try:
-            path.write_text(seating_file.write(self._current()), encoding="utf-8", newline="\n")
+            seating_file.write_text(path, seating_file.write(self._current()))
         except OSError as ex:
             self._say(texts.EXPORT_FAILED, _describe(ex))
         else:
