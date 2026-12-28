@@ -39,13 +39,12 @@ def action_icon(name: str, palette: QPalette) -> QIcon:
     """An icon from assets/icons in the text colour of ``palette``, so it fits a dark theme too."""
     svg = (ASSETS / "icons" / f"{name}.svg").read_text(encoding="utf-8")
     result = QIcon()
-    for mode, group in (
-        (QIcon.Mode.Normal, QPalette.ColorGroup.Active),
-        (QIcon.Mode.Disabled, QPalette.ColorGroup.Disabled),
-    ):
-        color = palette.color(group, QPalette.ColorRole.ButtonText).name()
+    text, background = palette.buttonText().color(), palette.window().color()
+    # Mixed here, because on macOS the palette has the same colour for disabled buttons.
+    faded = QColor(*(round(0.3 * t + 0.7 * b) for t, b in zip(text.getRgb()[:3], background.getRgb()[:3], strict=True)))
+    for mode, color in ((QIcon.Mode.Normal, text), (QIcon.Mode.Disabled, faded)):
         buffer = QBuffer()
-        buffer.setData(QByteArray(svg.replace("currentColor", color).encode()))
+        buffer.setData(QByteArray(svg.replace("currentColor", color.name()).encode()))
         # For menus (16) and the toolbar (24), also on screens with a scale of 2 or 3.
         for size in (16, 24, 32, 48, 72):
             buffer.open(QBuffer.OpenModeFlag.ReadOnly)

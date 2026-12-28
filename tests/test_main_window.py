@@ -4,7 +4,7 @@
 
 import pytest
 from PyQt6.QtCore import QPoint, QPointF, QSize, Qt
-from PyQt6.QtGui import QColor, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetricsF, QPalette
+from PyQt6.QtGui import QColor, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontMetricsF, QIcon, QPalette
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QComboBox, QLabel, QMenuBar, QMessageBox, QPushButton, QToolButton
 
@@ -12,7 +12,7 @@ from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.standard_arrangements import OrchestraType
 from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
-from orchestra_seating.ui import pdf, stage, widgets
+from orchestra_seating.ui import pdf, stage, style, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
@@ -292,6 +292,21 @@ def test_buttons_drawn_for_macos_show_which_one_has_a_menu(window, monkeypatch):
 
     with_arrow = [b.defaultAction().text() for b in window.tool_buttons if len(corner(b)) > 1]
     assert with_arrow == ["Standard arrangement"]
+
+
+def test_icons_of_disabled_buttons_are_faded_on_macos_too(qapp):
+    palette = QPalette(QColor("#eeeeee"))
+    # As on macOS: the palette does not tell disabled buttons apart.
+    palette.setColor(QPalette.ColorRole.ButtonText, QColor("black"))
+    icon = style.action_icon("undo", palette)
+
+    def darkest(mode):
+        image = icon.pixmap(QSize(24, 24), 1.0, mode).toImage()
+        pixels = [image.pixelColor(x, y) for x in range(24) for y in range(24)]
+        return min(p.lightness() for p in pixels if p.alpha() == 255)
+
+    assert darkest(QIcon.Mode.Normal) < 30
+    assert darkest(QIcon.Mode.Disabled) > 120
 
 
 def test_icons_follow_the_text_colour(window):
