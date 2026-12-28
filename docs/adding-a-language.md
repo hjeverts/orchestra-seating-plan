@@ -51,6 +51,12 @@ The lines with `#.` tell you where a text appears. Things to watch:
 - **Missing texts** appear in English, and so do texts marked `fuzzy`: those are guesses that
   someone still has to check. A finished language has neither.
 
+### The manual
+
+The manual (F1) is a file of its own: copy `src/orchestra_seating/manual/en.md` to `fr.md` and translate
+it. Keep the headings, lists and tables, and use the names of the menu items exactly as in your `.po`
+file. Without this file the app shows the English manual.
+
 ## 3. Look at it
 
 ```bash
@@ -70,7 +76,7 @@ uv run scripts/screenshots.py /tmp/pictures
 Add your language code to these lists, so the tests also check that no text is missing or cut off:
 
 - `COMPLETE_LANGUAGES` in `tests/test_translations.py`;
-- `LANGUAGES` in `tests/test_main_window.py`, and the list `["en", "nl", "de"]` in
+- `LANGUAGES` in `tests/test_main_window.py` and `tests/test_tour_and_manual.py`, and the list `["en", "nl", "de"]` in
   `tests/test_dialogs.py`.
 
 ```bash

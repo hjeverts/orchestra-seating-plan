@@ -89,6 +89,11 @@ one, a bar appears with **Download…**, **Later** and **Skip this version**. Th
 itself: **Download…** opens the page with the new version. With **Help → Updates…** you
 switch this on or off, or check right away.
 
+## Help
+
+The first time, the app offers a short tour that points out the parts of the window one by one. Later
+you start it with **Help → Tour**. **Help → Manual** (F1) explains everything, also without internet.
+
 ## About the app
 
 **Help → About Orchestra Seating Plan** shows the version, the software the app uses with its

@@ -1,0 +1,69 @@
+# Handbuch
+
+## Von der leeren Bühne zum Sitzplan
+
+1. Wähle **Standardaufstellung** und deine Art von Orchester. Dann stehen alle Stühle sofort auf der Bühne.
+2. Gib die Musiker ein, jeweils mit ihrem Instrument.
+3. Ziehe die Namen auf Stühle oder wähle **Automatisch einteilen**.
+4. Verschiebe, entferne oder ergänze Stühle, bis die Aufstellung zu deinem Orchester passt.
+5. Gib der Aufstellung einen Namen und wähle **Speichern**.
+6. Wähle **Sitzplan als PDF…**, um ihn zu drucken oder an die Musiker zu schicken.
+
+Der **Rundgang** im Menü Hilfe zeigt diese Schritte im Fenster selbst.
+
+## Musiker
+
+- **Hinzufügen:** Gib oben links einen Namen ein, wähle das Instrument und drücke die Eingabetaste, oder wähle **Musiker hinzufügen**.
+- **Platzieren:** Ziehe einen Namen aus der Liste auf einen Stuhl. Wer schon einen Stuhl hat, ist in der Liste heller.
+- **Ändern:** Doppelklicke auf einen Namen, oder klicke mit rechts darauf und wähle **Bearbeiten…**. Wer schon einen Stuhl hat, behält ihn.
+- **Entfernen:** Klicke mit rechts auf einen Namen.
+
+**Automatisch einteilen** gibt allen ohne Stuhl einen freien Stuhl für ihr Instrument. Die höchste Stimme kommt zuerst (Solo, 1, 2, …), und innerhalb einer Stimme die Stühle nahe am Dirigenten.
+
+## Stühle
+
+- **Hinzufügen:** Wähle unten links ein Instrument und, wenn du möchtest, eine Stimme wie 1, 2 oder Solo. Wähle dann **Stuhl hinzufügen**. Der neue Stuhl kommt zu den Stühlen desselben Instruments.
+- **Verschieben:** Ziehe einen Stuhl an eine andere Stelle.
+- **Leeren oder entfernen:** Klicke mit rechts auf einen Stuhl und wähle **Stuhl leeren** oder **Stuhl entfernen**.
+
+**Stühle ausrichten** verteilt die Stühle in jeder Reihe gleichmäßig. Die Reihenfolge und die äußeren Stühle bleiben gleich.
+
+## Instrumente
+
+Die App kennt die Instrumente von fünf Arten von Orchestern: Sinfonieorchester, Blasorchester, Fanfareorchester, Brass Band und Bigband. Mit **Instrumente verwalten…** fügst du eigene hinzu, mit Name, Abkürzung, Gruppe und Farbe. Sie werden in jeder Aufstellung gespeichert, die sie verwendet.
+
+## Speichern und öffnen
+
+- **Speichern** sichert die Aufstellung unter dem Namen oben links. Hat eine andere Aufstellung schon diesen Namen, fragt die App, was du möchtest, und schlägt einen freien Namen vor.
+- **Öffnen…** zeigt die Aufstellungen, die du gespeichert hast.
+- **Rückgängig machen** nimmt die letzte Aktion zurück, bis zu 10 Aktionen. Das gilt auch für das Wählen einer Standardaufstellung und das Öffnen einer anderen Aufstellung.
+
+## Drucken und weitergeben
+
+- **Sitzplan als PDF…** erstellt eine Seite mit der Bühne. Sie ist immer hell, auch wenn die App dunkel ist.
+- **Mitgliederliste als PDF…** erstellt eine nummerierte Liste der Musiker, nach Instrument, Stimme und Name.
+- **Exportieren…** speichert die Aufstellung als Datei, für andere mit dieser App. Sie öffnen sie mit **Importieren…**.
+
+## Sprache, Symbolleiste und neue Versionen
+
+- **Sprache**, im Menü Ansicht, ändert die Sprache sofort. Die Namen der Instrumente ändern sich mit.
+- **Text unter den Symbolen**, im Menü Ansicht, zeigt oder versteckt die Wörter in der Symbolleiste.
+- **Updates…**, im Menü Hilfe, legt fest, ob die App einmal am Tag nach einer neuen Version sucht.
+
+## Tastenkürzel
+
+Auf einem Mac nimmst du Cmd statt Strg.
+
+| Tastenkürzel | Aktion |
+|--------------|--------|
+| Strg+O | Eine Aufstellung öffnen |
+| Strg+S | Speichern |
+| Strg+Z | Rückgängig machen |
+| Strg+Q | Beenden |
+| F1 (Mac: Cmd+?) | Dieses Handbuch |
+
+## Deine Daten
+
+Alles bleibt auf deinem eigenen Computer. **Über Orchestra Seating Plan**, im Menü Hilfe, zeigt den Ordner mit deinen Daten und kann ihn öffnen. Kopiere diesen Ordner ab und zu als Sicherung.
+
+Wenn etwas schiefgeht, kannst du [ein Problem melden](https://github.com/hjeverts/orchestra-seating-plan/issues). Alle können lesen, was du dort schreibst. Lass deshalb die Namen deiner Musiker weg.

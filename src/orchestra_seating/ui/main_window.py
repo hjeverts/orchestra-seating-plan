@@ -34,9 +34,11 @@ from . import pdf, style
 from .about import AboutDialog
 from .edit_musician import EditMusicianDialog
 from .manage_instruments import ManageInstrumentsDialog
+from .manual import ManualWindow
 from .musician_list import MusicianList
 from .open_arrangement import OpenArrangementDialog
 from .stage import StageView
+from .tour import Step, Tour, TourBar
 from .updates import UpdateBar, UpdatesDialog
 from .widgets import ElidedLabel, FlowLayout, LineEdit, ToolButton, line, plain_tooltip
 
@@ -61,6 +63,8 @@ class MainWindow(QWidget):
         self._texts: list[Callable[[], None]] = []
         #: What has an icon, to draw it again when the colours of the system change.
         self._icons: list[tuple[Callable[[QIcon], object], str]] = []
+        self.tour: Tour | None = None
+        self.manual: ManualWindow | None = None
 
         # The product name, the same in every language.
         self.setWindowTitle("Orchestra Seating Plan")
@@ -88,7 +92,16 @@ class MainWindow(QWidget):
         layout.addWidget(line(QFrame.Shape.HLine))
         self.update_bar = UpdateBar(self._updates)
         self._texts.append(self.update_bar.refresh)
-        layout.addWidget(self.update_bar)
+        self.tour_bar = TourBar(self._answer_tour_offer)
+        self._texts.append(self.tour_bar.refresh)
+        self.tour_bar.hide()
+        layout.addWidget(self.tour_bar)
+        # In a widget of its own, because the bar decides itself whether there is something to show.
+        self._update_area = QWidget()
+        update_layout = QVBoxLayout(self._update_area)
+        update_layout.setContentsMargins(0, 0, 0, 0)
+        update_layout.addWidget(self.update_bar)
+        layout.addWidget(self._update_area)
         layout.addLayout(middle, 1)
         layout.addWidget(line(QFrame.Shape.HLine))
         layout.addWidget(self._status_bar())
@@ -178,6 +191,8 @@ class MainWindow(QWidget):
         self.toolbar_text_action = self._action(texts.MENU_TOOLBAR_TEXT, self._switch_toolbar_text)
         self.toolbar_text_action.setCheckable(True)
         self.toolbar_text_action.setChecked(self._settings.toolbar_text is not False)
+        self.tour_action = self._action(texts.TOUR_BUTTON, self.start_tour)
+        self.manual_action = self._action(texts.MANUAL_BUTTON, self._show_manual, shortcut=keys.HelpContents)
         self.updates_action = self._action(texts.UPDATES_BUTTON, self._show_updates)
         self.about_action = self._action(texts.ABOUT_BUTTON, self._show_about)
         # On macOS this one belongs in the menu with the name of the app.
@@ -229,7 +244,12 @@ class MainWindow(QWidget):
             self.language_actions[language.code] = action
         self.language_actions[i18n.current_language()].setChecked(True)
 
-        self._menu(bar, texts.MENU_HELP, self.updates_action, None, self.about_action)
+        self._menu(
+            bar,
+            texts.MENU_HELP,
+            *(self.tour_action, self.manual_action, None),
+            *(self.updates_action, None, self.about_action),
+        )
         return bar
 
     def _toolbar(self) -> QWidget:
@@ -294,10 +314,11 @@ class MainWindow(QWidget):
     def _side_panel(self) -> QWidget:
         panel = QWidget()
         panel.setFixedWidth(280)
-        layout = QVBoxLayout(panel)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(6)
+        parts = QVBoxLayout(panel)
+        parts.setContentsMargins(12, 12, 12, 12)
+        parts.setSpacing(12)
 
+        self.musicians_panel, layout = self._panel_part()
         layout.addWidget(self._heading(texts.MUSICIANS_TITLE))
         self.musician_name = LineEdit()
         self._translate(self.musician_name.setPlaceholderText, texts.MUSICIANS_NAME_WATERMARK)
@@ -315,8 +336,9 @@ class MainWindow(QWidget):
         self.musicians = MusicianList(self._session)
         self.musicians.edit_requested.connect(self._edit_musician)
         layout.addWidget(self.musicians, 1)
+        parts.addWidget(self.musicians_panel, 1)
 
-        layout.addSpacing(6)
+        self.chairs_panel, layout = self._panel_part()
         layout.addWidget(self._heading(texts.CHAIRS_TITLE))
         self.chair_instrument = self._instrument_picker()
         layout.addWidget(self.chair_instrument)
@@ -328,7 +350,16 @@ class MainWindow(QWidget):
         self._add_icon(self.add_chair_button.setIcon, "add-chair")
         layout.addWidget(self.add_chair_button)
         layout.addWidget(self._help(texts.CHAIRS_HELP))
+        parts.addWidget(self.chairs_panel)
         return panel
+
+    @staticmethod
+    def _panel_part() -> tuple[QWidget, QVBoxLayout]:
+        part = QWidget()
+        layout = QVBoxLayout(part)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        return part, layout
 
     def _heading(self, text: Text) -> QLabel:
         label = QLabel()
@@ -393,6 +424,10 @@ class MainWindow(QWidget):
         self.stage.retranslate()
         self._show_instruments()
         self._session.language_changed()
+        if self.tour:
+            self.tour.refresh()
+        if self.manual:
+            self.manual.refresh()
 
     # --- What the user does -----------------------------------------------------------------
 
@@ -424,6 +459,71 @@ class MainWindow(QWidget):
         dialog = ManageInstrumentsDialog(self, self._session)
         dialog.exec()
         dialog.deleteLater()
+
+    def offer_tour(self) -> None:
+        """Asks whether the user wants the tour; a question about updates waits until after that."""
+        self.tour_bar.show()
+        self._update_area.hide()
+
+    def _answer_tour_offer(self, start: bool) -> None:
+        self.tour_bar.hide()
+        self._settings.tour_offered = True
+        self._save_settings()
+        if start:
+            self.start_tour()
+        else:
+            self._update_area.show()
+
+    def start_tour(self) -> None:
+        if self.tour:
+            return
+        button = {b.defaultAction(): b for b in self.tool_buttons}
+        steps = (
+            Step(
+                texts.TOUR_START_TITLE,
+                texts.TOUR_START,
+                [button[self.standard_menu.menuAction()], button[self.open_action]],
+                [texts.TOOLBAR_STANDARD_ARRANGEMENT, texts.TOOLBAR_OPEN],
+            ),
+            Step(
+                texts.TOUR_MUSICIANS_TITLE,
+                texts.TOUR_MUSICIANS,
+                [self.musicians_panel],
+            ),
+            Step(
+                texts.TOUR_SEAT_TITLE,
+                texts.TOUR_SEAT,
+                [button[self.auto_seat_action], self.stage],
+                [texts.TOOLBAR_AUTO_SEAT],
+            ),
+            Step(
+                texts.TOUR_CHAIRS_TITLE,
+                texts.TOUR_CHAIRS,
+                [self.chairs_panel, button[self.align_action], button[self.undo_action]],
+                [texts.TOOLBAR_ALIGN_CHAIRS, texts.TOOLBAR_UNDO],
+            ),
+            Step(
+                texts.TOUR_SAVE_TITLE,
+                texts.TOUR_SAVE,
+                [button[self.save_action], self.arrangement_name, button[self.pdf_action], button[self.export_action]],
+                [texts.TOOLBAR_SAVE, texts.TOOLBAR_PDF, texts.TOOLBAR_EXPORT],
+            ),
+        )
+        self.tour = Tour(self, steps)
+        self.tour.finished.connect(self._tour_finished)
+
+    def _tour_finished(self) -> None:
+        self.tour = None
+        # Not if the offer is still open.
+        self._update_area.setVisible(self.tour_bar.isHidden())
+        self.musician_name.setFocus()
+
+    def _show_manual(self) -> None:
+        if not self.manual:
+            self.manual = ManualWindow(self)
+        self.manual.show()
+        self.manual.raise_()
+        self.manual.activateWindow()
 
     def _show_about(self) -> None:
         dialog = AboutDialog(self, self._session.data_folder)

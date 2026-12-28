@@ -218,6 +218,59 @@ LANGUAGE_NAME = TC("this language", "English")
 # Translators: Shown after choosing this language
 LANGUAGE_CHANGED = T("The language is now English.")
 
+# --- The tour and the manual ---
+
+# Translators: In the Help menu
+TOUR_BUTTON = T("Tour")
+# Translators: In the Help menu
+MANUAL_BUTTON = T("Manual")
+# Translators: Title of the window with the manual
+MANUAL_TITLE = T("Manual")
+TOUR_OFFER = T("New here, or curious about the menus and icons? A short tour shows how the app works.")
+# Translators: Answer to “A short tour shows how the app works.”
+TOUR_OFFER_YES = T("Show the tour")
+# Translators: Answer to “A short tour shows how the app works.”
+TOUR_OFFER_NO = T("No, thanks")
+# Translators: {0} = number of this step, {1} = how many steps there are
+TOUR_COUNT = T("Step {0} of {1}")
+# Translators: Button that ends the tour
+TOUR_STOP = T("Stop")
+# Translators: Button, to the previous step of the tour
+TOUR_BACK = TC("tour", "Back")
+# Translators: Button, to the next step of the tour
+TOUR_NEXT = TC("tour", "Next")
+# Translators: Button at the last step of the tour
+TOUR_DONE = TC("tour", "Done")
+TOUR_START_TITLE = T("Start with an orchestra")
+# Translators: {0} and {1} = the names of the buttons Standard and Open
+TOUR_START = T(
+    "Choose your type of orchestra with “{0}”. You get all the chairs at once, as a starting point. "
+    "An arrangement you saved before opens with “{1}”."
+)
+TOUR_MUSICIANS_TITLE = T("Enter the musicians")
+TOUR_MUSICIANS = T(
+    "Type a name, choose the instrument and press Enter. Everyone comes in the list below. "
+    "Double-click a name to change it."
+)
+TOUR_SEAT_TITLE = T("Give everyone a chair")
+# Translators: {0} = the name of the button Seat
+TOUR_SEAT = T(
+    "Drag a name from the list onto a chair. Or let the app do it: “{0}” puts everyone on a free chair "
+    "for their instrument."
+)
+TOUR_CHAIRS_TITLE = T("Make the arrangement your own")
+# Translators: {0} and {1} = the names of the buttons Align and Undo
+TOUR_CHAIRS = T(
+    "Add chairs here and drag them to their place on the stage. Right-click a chair to empty or remove it. "
+    "“{0}” makes the rows neat again, and “{1}” takes back a mistake."
+)
+TOUR_SAVE_TITLE = T("Save, print and share")
+# Translators: {0}, {1} and {2} = the names of the buttons Save, PDF and Export
+TOUR_SAVE = T(
+    "Give the arrangement a name and choose “{0}”. “{1}” makes a seating plan to print, and “{2}” a file "
+    "for someone else with this app. More is in the manual, in the Help menu."
+)
+
 # --- About the app ---
 
 # Translators: In the Help menu
