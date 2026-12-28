@@ -12,7 +12,7 @@ from orchestra_seating.core.arrangement import Arrangement, Chair
 from orchestra_seating.core.standard_arrangements import OrchestraType
 from orchestra_seating.settings import Settings
 from orchestra_seating.storage import seating_file
-from orchestra_seating.ui import stage
+from orchestra_seating.ui import stage, widgets
 from orchestra_seating.ui.main_window import MainWindow, suggested_file_name
 from orchestra_seating.ui.open_arrangement import OpenArrangementDialog
 from orchestra_seating.ui.stage import TEXT_WIDTH, wrap_name
@@ -236,6 +236,18 @@ def test_words_below_the_icons_can_be_switched_off(qtbot, session):
     qtbot.addWidget(again)
     assert not again.toolbar_text_action.isChecked()
     assert again.tool_buttons[0].toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonIconOnly
+
+
+def test_buttons_drawn_for_macos_have_no_border(window, monkeypatch):
+    monkeypatch.setattr(widgets, "_DRAW_TOOL_BUTTONS", True)
+    for button in window.tool_buttons:
+        image = button.grab().toImage()
+        background = image.pixelColor(0, 0)
+        edge = [image.pixelColor(x, 0) for x in range(image.width())]
+        edge += [image.pixelColor(0, y) for y in range(image.height())]
+        assert set(c.name() for c in edge) == {background.name()}, button.text()
+        inside = {image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())}
+        assert len(inside) > 5, "the icon and the word are there"
 
 
 def test_icons_follow_the_text_colour(window):

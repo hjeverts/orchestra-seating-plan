@@ -37,7 +37,7 @@ from .musician_list import MusicianList
 from .open_arrangement import OpenArrangementDialog
 from .stage import StageView
 from .updates import UpdateBar, UpdatesDialog
-from .widgets import ElidedLabel, FlowLayout, LineEdit, line, plain_tooltip
+from .widgets import ElidedLabel, FlowLayout, LineEdit, ToolButton, line, plain_tooltip
 
 
 class MainWindow(QWidget):
@@ -266,9 +266,8 @@ class MainWindow(QWidget):
     def _tool_button(self, action: QAction, short: Text) -> QToolButton:
         """A button with the icon of the action and a short word; the tooltip tells more."""
         self._translate(action.setIconText, short)
-        button = QToolButton()
+        button = ToolButton()
         button.setDefaultAction(action)
-        button.setAutoRaise(True)
         button.setIconSize(QSize(24, 24))
         button.setFont(style.font(12))
         button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)

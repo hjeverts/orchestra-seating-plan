@@ -2,11 +2,28 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Small general building blocks for the windows."""
 
+import sys
 from html import escape
 
 from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt
 from PyQt6.QtGui import QKeySequence, QPainter
-from PyQt6.QtWidgets import QFrame, QLabel, QLayout, QLayoutItem, QLineEdit, QSizePolicy, QWidget
+from PyQt6.QtWidgets import (
+    QFrame,
+    QLabel,
+    QLayout,
+    QLayoutItem,
+    QLineEdit,
+    QSizePolicy,
+    QStyle,
+    QStyleOption,
+    QStyleOptionToolButton,
+    QStylePainter,
+    QToolButton,
+    QWidget,
+)
+
+#: macOS draws a border around every button that is not in a QToolBar.
+_DRAW_TOOL_BUTTONS = sys.platform == "darwin"
 
 
 def plain_tooltip(text: str) -> str:
@@ -34,6 +51,35 @@ class LineEdit(QLineEdit):
             event.ignore()
             return False
         return super().event(event)
+
+
+class ToolButton(QToolButton):
+    """A button for the toolbar without a border, on macOS too."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setAutoRaise(True)
+
+    def paintEvent(self, event) -> None:
+        if not _DRAW_TOOL_BUTTONS:
+            super().paintEvent(event)
+            return
+        option = QStyleOptionToolButton()
+        self.initStyleOption(option)
+        painter = QStylePainter(self)
+        if self.isEnabled() and (self.isDown() or self.underMouse() or self.hasFocus()):
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            color = self.palette().buttonText().color()
+            color.setAlphaF(0.2 if self.isDown() else 0.1)
+            painter.setBrush(color)
+            painter.drawRoundedRect(self.rect(), 5, 5)
+        painter.drawControl(QStyle.ControlElement.CE_ToolButtonLabel, option)
+        if self.menu():
+            arrow = QStyleOption()
+            arrow.initFrom(self)
+            arrow.rect = QRect(self.width() - 10, self.height() - 10, 8, 8)
+            painter.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowDown, arrow)
 
 
 class ElidedLabel(QLabel):
